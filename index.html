@@ -659,7 +659,7 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
     const day = Math.floor(Date.parse(today()) / 86400000);
     return picks.map((pool, index) => {
       const [id, title, detail, picture] = pool[(day + index) % pool.length];
-      return { id: 'mission-' + id, title, detail, picture, coins: [10, 15, 20][index], kind: kinds[index] };
+      return { id: 'mission-' + id, title, detail, picture, coins: missionCoins('mission-' + id), kind: kinds[index] };
     });
   };
 
@@ -686,7 +686,7 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
     .em p{font-size:1rem;font-weight:700}
     .em .em-head{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;margin-bottom:1.25rem}
     .em .em-head p{color:#c8d5ff;margin-top:.5rem}
-    .em .em-total{font-size:1.25rem;font-weight:900;color:#c1ff4c}
+    .em .em-week{display:flex;align-items:center;gap:12px;font-size:1.15rem;color:#c1ff4c}
     .em .em-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:16px}
     .em .em-card{display:flex;flex-direction:column;align-items:flex-start;gap:.85rem;border-radius:28px;padding:clamp(18px,2vw,30px);background:#8edeff;color:#111931}
     .em .em-card:nth-child(2){background:#ffd26d}
@@ -740,14 +740,13 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
     const date = today();
     const tasks = dailyTasks();
     const done = id => state.log.some(row => row.date === date && row.id === id);
-    const total = tasks.filter(task => done(task.id)).length;
     root.innerHTML = `<style>${css}</style><section class="em">
       <div class="em-head"><div><h1>Daily missions</h1>
-      <p>Do a good deed with a grown-up. New missions arrive at midnight in Singapore.</p></div>
-      <div class="em-total">${total} of 3 done</div></div>
+      <p>Pick one and do it with a grown-up!</p></div>
+      <div class="em-week"><b>${greenDays() < COINS.greenDays ? COINS.greenDays + ' green days = +' + COINS.greenBonus + ' coins' : 'You did it this week!'}</b>${greenDots()}</div></div>
       <div class="em-grid">${tasks.map(({kind,title,detail,coins,id,picture},i) => `
       <article class="em-card">
-        <div class="em-top">${kind}<b>+${coins} coins</b></div>
+        <div class="em-top">${kind}<b>${coins ? '+' + coins + ' coins' : 'Extra good deed'}</b></div>
         ${art(picture)}
         <h2>${title}</h2><p>${detail}</p>
         <button class="em-dark" data-task="${i}" aria-label="${title}, ${done(id) ? 'completed' : 'check in'}" ${done(id) ? 'disabled' : ''}>${done(id) ? '✓ Completed' : 'I did it!'}</button>
@@ -768,8 +767,9 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
     const fmt = new Intl.DateTimeFormat('en-SG',{day:'numeric', month:'short', year:'numeric',timeZone:'Asia/Singapore'});
     function drawLog() {
       list.replaceChildren();
-      if (!state.log.length) list.innerHTML = '<li>Your first check-in will appear here.</li>';
-      state.log.forEach(row => {
+      const rows = state.log.filter(row => !row.id.startsWith('question-')); // Quiz answers stay out of the diary.
+      if (!rows.length) list.innerHTML = '<li>Your first check-in will appear here.</li>';
+      rows.forEach(row => {
         const item = document.createElement('li');
         const desc = document.createElement('div');
         const when = document.createElement('small');
@@ -840,7 +840,7 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
         <input type="file" accept="video/*" aria-label="Choose a video to preview">
         <video controls playsinline hidden aria-label="Clip preview"></video>
         <p role="status"></p></details>
-        <button class="btn">Grown-up confirms · +${task.coins} coins</button>
+        <button class="btn">Grown-up confirms${task.coins ? ' · +' + task.coins + ' coins' : ''}</button>
         <button class="em-link">Not yet</button>`;
       const video = dialog.querySelector('video');
       const message = dialog.querySelector('[role=status]');
@@ -884,13 +884,13 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
       dialog.querySelector('.em-link').onclick = () => dialog.close();
       dialog.querySelector('.btn').onclick = () => {
         const changed = date !== today();
-        const awarded = !changed && earn(task.id, task.title, task.coins);
+        const awarded = !changed && earn(task.id, task.title, task.coins), bonus = awarded ? payGreenDays() : 0;
         dialog.close();
         clean();
         missions(root);
         const status = root.querySelector('.em-status');
         status.textContent = changed ? 'A new day has started! Try today’s missions.' : awarded ?
-          'Nice work! You earned ' + task.coins + ' coins for “' + task.title + '”.' : 'Already checked in today.';
+          'Nice work! ' + (task.coins ? 'You earned ' + task.coins + ' coins.' : 'It’s in your diary.') + (bonus ? ' And ' + bonus + ' more for ' + COINS.greenDays + ' green days!' : '') : 'Already checked in today.';
         status.focus();
       };
       dialog.showModal();
@@ -987,7 +987,7 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
         <div class="bz-finish" hidden></div>
         <div class="bz-actions"></div>
       </div>
-      <p class="bz-info">Finish all six for 10 coins once a day.</p>
+      <p class="bz-info">Finish for ${COINS.gameFinish} coins. Get 5 right first try for ${COINS.gameGoal} more! Once a day.</p>
       <a class="bz-source" href="https://www.cgs.gov.sg/recycleright/know-your-contaminants/" target="_blank" rel="noopener noreferrer">Singapore’s blue bin guide ↗</a>
     </section>`;
     const $ = s => root.querySelector(s);
@@ -1029,6 +1029,8 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
       const [, ok, fact, hint] = deck[index];
       if (yes !== ok) {
         missed = true;
+        const id = {'Clean cereal box': 'cereal', 'Used tissue': 'tissue', 'Old newspaper': 'newspaper', 'Old battery': 'battery', 'Washed milk carton': 'milk'}[deck[index][0]];
+        if (id) window.missed([id]);
         heading.textContent = 'Try again!';
         tip.textContent = hint;
         return;
@@ -1043,12 +1045,12 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
       actions.firstChild.onclick = () => ++index < deck.length ? show() : results();
     }
     function results() {
-      const paid = earn('game','Sorting game',10);
+      const goal = firstTry >= 5, paid = payGame('game', 'Bin Blitz', true, goal);
       card.parentElement.hidden = true;
       heading.textContent = 'All six sorted!';
-      tip.textContent = firstTry + ' right on your first try. ' + (paid ? 'You earned 10 coins!' : 'You already got today’s coins. Come back tomorrow!');
+      tip.textContent = firstTry + ' right on your first try. ' + gameCoinsText(paid, goal, 'Get 5 right for ' + COINS.gameGoal + ' more!');
       finish.hidden = false;
-      finish.textContent = paid ? "★ +10" : "★ 6/6";
+      finish.textContent = paid ? "★ +" + paid : "★ 6/6";
       actions.innerHTML = '<button>Play again</button><button>Home</button>';
       actions.firstChild.focus({preventScroll:true});
       actions.firstChild.onclick = () => {reset(); actions.firstChild.focus({preventScroll:true})};
@@ -1153,6 +1155,7 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
 
   const svg = body => `<svg viewBox="0 0 100 100" aria-hidden="true">${body}</svg>`;
   const picture = id => svg(pictures[id]);
+  window.sorting = {picture, binIcon: (kind, size) => binIcon(kind, size)}; // For Buddy's questions.
   const line = (body, size = 24) => `<svg class="ar-ic" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
   const binIcon = (kind, size) => line(bins[kind][3], size);
   const drop = line('<path d="M12 3q7 8 7 12a7 7 0 01-14 0q0-4 7-12z"/>', 14);
@@ -1642,24 +1645,24 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
 
   const games = [
     {
-      id: 'ninja', name: 'Waste Ninja', play: ninja, coins: 10,
+      id: 'ninja', name: 'Waste Ninja', play: ninja,
       about: '45 seconds. Flick each thing to its corner bin. Three in a row starts a combo.',
-      reward: 'Sort 5 things right for 10 coins once a day.',
+      goal: 'Sort 5 things right for',
       art: () => `<div class="ar-art">${[['shampoo', 6, 14, -16], ['bulb', 29, 44, 12], ['chips', 46, 4, -8], ['spray', 66, 46, 18], ['jar', 80, 4, 8]].map(([id, x, y, r]) => `<span style="--x:${x}%;--y:${y}%;--r:${r}deg">${picture(id)}</span>`).join('')}<svg viewBox="0 0 400 200" aria-hidden="true"><path d="M20 180Q200 120 385 14 220 150 20 180z" fill="#fff"/></svg></div>`,
       best: score => score ? 'Best score: ' + score : '',
       result: r => ({
-        value: r.score, earned: r.right >= 5,
+        value: r.score, finished: r.right > 0, earned: r.right >= 5,
         title: r.score + ' points', text: `${r.right} sorted, best combo ${r.best}.`
       })
     },
     {
-      id: 'defense', name: 'Eco-Defense', play: defense, coins: 10,
+      id: 'defense', name: 'Eco-Defense', play: defense,
       about: 'Trash is rolling at your garden. Put the right sorter in its lane, or the flowers wilt.',
-      reward: 'Save the garden for 10 coins once a day.',
+      goal: 'Save the garden for',
       art: () => `<div class="ar-art ar-garden">${['cereal', 'phone', 'foam', 'paint'].map((id, i) => `<div style="--gap:${[0, 24, 12, 0][i]}%">${plantArt(i === 2 ? 1 : 2, i)}${sorterArt(kinds[i])}${picture(id)}</div>`).join('')}</div>`,
       best: saved => saved ? `Most flowers saved: ${saved} of 4` : '',
       result: r => ({
-        value: r.win ? r.saved : 0, earned: r.win,
+        value: r.win ? r.saved : 0, finished: r.sorted > 0, earned: r.win,
         title: r.win ? `${r.saved} of 4 flowers saved` : 'The garden wilted',
         text: r.win ? `You sorted ${r.sorted} of ${r.total}. Clean sorting, happy garden.` : 'Wrong or missed sorting spoils the good stuff. Have another go.'
       })
@@ -1670,7 +1673,7 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
     const best = game.best(state.best[game.id]);
     panel.innerHTML = `<section class="ar-card" aria-label="${game.name}">${game.art()}<div class="ar-body">
       <h1>${game.name}</h1><p>${game.about}</p>
-      ${best ? `<p><b>${best}</b></p>` : ''}<p class="ar-note">${game.reward}</p>
+      ${best ? `<p><b>${best}</b></p>` : ''}<p class="ar-note">Finish for ${COINS.gameFinish} coins. ${game.goal} ${COINS.gameGoal} more! Once a day.</p>
       <div class="ar-row"><button class="btn">Play calm</button><button class="ask">Play fast</button></div>
     </div></section>`;
     const [calm, fast] = panel.querySelectorAll('.ar-row button');
@@ -1721,13 +1724,13 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
   }
 
   function results(panel, game, fast, outcome) {
-    const {value, earned, title, text} = game.result(outcome);
+    const {value, finished, earned, title, text} = game.result(outcome);
+    missed(outcome.mistakes.map(item => item.id));
     if (value > (state.best[game.id] || 0)) {
       state.best[game.id] = value;
       save();
     }
-    const paid = earned && earn(game.id, game.name, game.coins);
-    const coins = paid ? `You earned ${game.coins} coins!` : earned ? 'You already got today’s coins. Come back tomorrow!' : game.reward;
+    const coins = gameCoinsText(payGame(game.id, game.name, finished, earned), earned, `${game.goal} ${COINS.gameGoal} more!`);
     panel.innerHTML = `<section class="ar-card" aria-label="${game.name} results"><div class="ar-body">
       <h1 tabindex="-1">${title}</h1><p>${text}</p><p class="ar-note">${coins}</p>
       ${outcome.mistakes.length ? `<h2>Remember these</h2><ul class="ar-missed">${outcome.mistakes.slice(0, 4).map(item => `<li>${picture(item.id)}<b>${item.name}</b><span style="--c:${binColor(item.bin)}">${binName(item.bin)}</span></li>`).join('')}</ul>` : ''}
@@ -2032,6 +2035,8 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
 
 </script>
 <script src="mascot.js"></script>
+<script src="coins.js"></script>
+<script src="questions.js"></script>
 <script>
 // app.js
 const $=q=>document.querySelector(q)
@@ -2046,8 +2051,8 @@ const icons={
  gear:'M10 2h4l1 3 3 1 2-1 2 4-2 2v2l2 2-2 4-3-1-2 1-1 3h-4l-1-3-2-1-3 1-2-4 2-2v-2L2 9l2-4 3 1 2-1ZM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0'
 }
 function icon(k){return `<svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[k]}"/></svg>`}
-const base=()=>({log:[],owned:[],best:{},coins:0,still:false,name:'EcoBuddy',wear:{}})
-let state=base(),local=true
+const base=()=>({log:[],owned:[],best:{},coins:0,still:false,name:'EcoBuddy',wear:{},know:{}})
+let state=base(),local=true,skipped=0
 // Demo link (index.html?demo): starts fresh with 500 coins on every load and never touches saved progress.
 const demo=new URLSearchParams(location.search).has('demo')
 if(demo)state.coins=500
@@ -2055,35 +2060,33 @@ else try{Object.assign(state,JSON.parse(localStorage.getItem('eco-v1')))}catch{l
 // The first shop's stickers and pass are gone, so give their coins back.
 const gone={bud:10,sun:20,pass:80}
 state.owned=state.owned.filter(id=>{state.coins+=gone[id]||0;return !gone[id]})
-function today(){return new Date(Date.now()+28800000).toISOString().slice(0,10)}
-function streak(){
- const days=new Set(state.log.filter(x=>x.id.startsWith('mission-')).map(x=>x.date))
- let day=Date.parse(today()), n=0
- if(!days.has(today()))day-=86400000
- while(days.has(new Date(day).toISOString().slice(0,10))){n++;day-=86400000}
- return n
-}
+function today(){return new Date(Date.now()+28800000+skipped*86400000).toISOString().slice(0,10)}
+// Demo only: jump ahead a day to show what Buddy remembers.
+function nextDay(){if(demo)skipped++}
 function save(){
  if(!demo)try{localStorage.setItem('eco-v1',JSON.stringify(state))}catch{local=false}
  document.body.classList.toggle('still',state.still)
  document.documentElement.classList.toggle('reduced',state.still)
- $('#stats').innerHTML=`<button aria-label="${streak()} day streak, view missions" onclick="go('missions')"><svg viewBox="0 0 24 24"><path fill="#ff7546" d="M6 7q1 4 3 3Q13 6 11 0C27 10 22 23 12 23Q-2 22 6 7"/><path fill="#ffdb46" d="M12 12q9 10 0 10-7 0 0-10"/></svg>${streak()}</button><button aria-label="${state.coins} coins, open My Buddy" onclick="go('rewards')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffbe1b" stroke="#ffeb66" stroke-width="3"/><path fill="#ffec80" d="m12 4 2 5 5 1-4 4 1 5-4-3-4 3 1-5-4-4 5-1Z"/></svg>${state.coins}</button>`
+ $('#stats').innerHTML=`<button aria-label="${Math.min(greenDays(),COINS.greenDays)} of ${COINS.greenDays} green days this week, view missions" onclick="go('missions')"><span style="display:contents;fill:#7ddc3c">${leaf}</span>${Math.min(greenDays(),COINS.greenDays)}/${COINS.greenDays}</button><button aria-label="${state.coins} coins, open My Buddy" onclick="go('rewards')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffbe1b" stroke="#ffeb66" stroke-width="3"/><path fill="#ffec80" d="m12 4 2 5 5 1-4 4 1 5-4-3-4 3 1-5-4-4 5-1Z"/></svg>${state.coins}</button>`
 }
 let timer
 function earn(id,title,coins){
  const date=today()
  if(state.log.some(x=>x.date===date&&x.id===id))return false
  state.log.unshift({id,title,coins,date});state.coins+=coins;save()
- $('#toast').textContent='Well done! +'+coins+' coins'
- clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',2600)
+ toast(coins?'Well done! +'+coins+' coins':'Well done!')
  return true
+}
+function toast(text){
+ $('#toast').textContent=text
+ clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',2600)
 }
 const labels={home:'Home',explore:'Explore',game:'Play',missions:'Missions',map:'Map',rewards:'My Buddy'}
 $('.brand').innerHTML=mascotHead()+'EcoBuddy'
 $('.settings').innerHTML=icon('gear')
 $('nav').innerHTML=Object.entries(labels).map(([k,v])=>`<button data-page="${k}" onclick="go('${k}')">${icon(k)}${v}</button>`).join('')
 function home(root){
- const tasks=dailyTasks(), count=tasks.filter(t=>state.log.some(x=>x.id===t.id&&x.date===today())).length
+ const tasks=dailyTasks()
  root.innerHTML=`<section class="hero mc-hero">
  <div class="intro"><h1>Small acts.<br><span>Big impact!</span></h1>
  <p>Ready to make Singapore greener?</p>
@@ -2091,18 +2094,20 @@ function home(root){
  <button class="ask" onclick="go('buddy')">${icon('chat')} Ask ${buddyName()}</button></div></div>
  ${mascotScene()}
  </section>
+ ${questionCard()}
  <div class="sectionTitle"><h2>What’s inside?</h2><button onclick="go('explore')">Explore all ${icon('right')}</button></div>
  <section class="collection">${['Plastic bottle','Drink can','Drink carton','Phone'].map((name,i)=>`<button onclick="go('explore',${i})" style="--tile:${['#7ae4ff','#ff897b','#ffdb63','#bdabff'][i]}"><span>${['Plastic','Metal','Mixed','E-waste'][i]}</span>${specimen(i)}<strong>${name}</strong>${icon('right')}</button>`).join('')}</section>
- <div class="sectionTitle"><h2>Today’s missions</h2><b>${count} of 3 done</b></div>
- <section class="days">${tasks.map((x,i)=>`<button onclick="go('missions',${i})"><b>${x.kind}</b><strong>${x.title}</strong><span>${state.log.some(r=>r.date===today()&&r.id===x.id)?'✓ Done':'+'+x.coins+' coins'}</span></button>`).join('')}</section>
+ <div class="sectionTitle"><h2>Today’s missions</h2>${greenDots()}</div>
+ <section class="days">${tasks.map((x,i)=>`<button onclick="go('missions',${i})"><b>${x.kind}</b><strong>${x.title}</strong><span>${state.log.some(r=>r.date===today()&&r.id===x.id)?'✓ Done':x.coins?'+'+x.coins+' coins':'Extra good deed'}</span></button>`).join('')}</section>
  <div class="more"><button onclick="go('game')">${icon('game')} Play Bin Blitz ${icon('right')}</button><button onclick="go('map')">${icon('map')} Find a recycling point ${icon('right')}</button></div>`
 }
 function settings(){
  const box=$('#info')
  box.innerHTML=`<button class="close" aria-label="Close" onclick="this.closest('dialog').close()">×</button><h2>Family guide</h2>
- <p>Pick an object, pull it apart, then practise in Bin Blitz. Complete a mission each day to grow your streak. Days reset at midnight in Singapore.</p>
+ <p>Pick an object, pull it apart, then practise in Bin Blitz. Days reset at midnight in Singapore.</p>
  <p>Ask Buddy matches keywords offline. The map shows examples. Check the linked directories with a grown-up before travelling.</p>
  <p>Videos stay on this device and are for a grown-up to review. Coins, rankings and outfits are for play. ${local?'Progress is saved in this browser.':'Storage unavailable. Progress lasts for this visit.'}</p>
+ <h3>How coins work</h3><p>Buddy’s questions: ${COINS.question} coins each, ${COINS.questionsPerDay} a day. Games: up to ${COINS.gameFinish+COINS.gameGoal} coins each, once a day. The first mission each day: ${COINS.mission} coins. Missions on ${COINS.greenDays} days, Monday to Sunday: ${COINS.greenBonus} more. Exploring is always free, and coins are never taken away.</p>
  <h3>For grown-ups</h3><p>Plan a recycling walk with other families. Share the meeting point privately and keep children’s videos off group chats.</p>
  <label><input type="checkbox" ${state.still?'checked':''} onchange="state.still=this.checked;save()"> Reduce motion</label><button class="reset">Reset progress</button>
  <div class="resetAsk" hidden><p>Clear all coins, rewards and diary entries on this device?</p><button class="btn">Clear everything</button> <button class="ask">Keep them</button></div>`
@@ -2114,7 +2119,7 @@ function settings(){
  clear.onclick=()=>{state=base();save();box.close();go('home')}
  box.showModal()
 }
-const views={home,game,missions,explore,map:mapView,rewards,buddy}
+const views={home,game,missions,explore,map:mapView,rewards,buddy,quiz}
 // Embedded previews can refuse history changes. Pages should still open there.
 function remember(method,page,index){
  try{history[method]({index},'','#'+page)}catch{}
@@ -2125,7 +2130,7 @@ function go(page,index,back=false){
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.page===page?'page':'false'))
  const root=$('main')
  root.replaceChildren();root.focus({preventScroll:true});views[page](root,index)
- document.title=(labels[page]||'Ask '+state.name)+' · EcoBuddy'
+ document.title=(labels[page]||(page==='quiz'?'Buddy’s questions':'Ask '+state.name))+' · EcoBuddy'
  scrollTo(0,0)
 }
 function route(){go(location.hash.slice(1)||'home',history.state?.index,true)}
