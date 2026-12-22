@@ -685,6 +685,7 @@ function planet(){return `<svg viewBox="0 0 620 410" aria-hidden="true">
       ['card', 'Flatten a box', 'Find a clean, dry cardboard box. Ask a grown-up to help flatten it and take it to a blue bin.', 'box']
     ]
   ];
+  const kindOf = row => row.kind || kinds[picks.findIndex(pool => pool.some(([id]) => row.id === 'mission-' + id))];
   window.dailyTasks = () => {
     const day = Math.floor(Date.parse(today()) / 86400000);
     return picks.map((pool, index) => {
@@ -734,6 +735,20 @@ function planet(){return `<svg viewBox="0 0 620 410" aria-hidden="true">
     .em .em-log{list-style:none;margin:0;padding:8px 18px;background:#1b2849;border-radius:20px}
     .em .em-log li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;font-size:1.05rem;font-weight:800}
     .em .em-log li+li{border-top:1px solid #394566}
+    .em .em-log div{flex:1;min-width:0}
+    .em .em-kind{background:#8edeff;color:#111931;border-radius:99px;padding:3px 10px;font-size:.85rem}
+    .em .em-reuse{background:#ffd26d}
+    .em .em-recycle{background:#a9ecbb}
+    .em .em-write{background:#1b2849;border-radius:20px;padding:18px;margin-bottom:12px;display:grid;gap:12px}
+    .em .em-write p{font-size:.9rem;color:#c8d5ff}
+    .em .em-kinds,.em .em-row{display:flex;gap:8px}
+    .em .em-kinds label{flex:1;position:relative}
+    .em .em-kinds input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}
+    .em .em-kinds span{display:grid;place-items:center;min-height:44px;border-radius:14px;background:#101831}
+    .em .em-kinds input:checked+span{background:#c1ff4c;color:#101831}
+    .em .em-kinds input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}
+    .em #em-what{flex:1;min-width:0;background:white;color:#101831;border:0;border-radius:14px;padding:6px 14px}
+    .em .em-add{background:#c1ff4c;color:#101831}
     .em .em-log small{display:block;color:#c8d5ff}
     .em .em-log strong{color:#c1ff4c}
     .em dialog{background:#1b2849;color:white;border:2px solid #5066a5;border-radius:26px;width:min(90vw,430px);padding:22px;max-height:85dvh;overflow:auto;margin:auto;box-sizing:border-box}
@@ -770,25 +785,56 @@ function planet(){return `<svg viewBox="0 0 620 410" aria-hidden="true">
       </article>`).join('')}</div>
       <p role="status" class="em-status" tabindex="-1"></p>
       <div class="em-nav"><h2>My diary</h2><button class="em-link">Find a recycling bin →</button></div>
+      <form class="em-write" autocomplete="off">
+        <div class="em-kinds" role="radiogroup" aria-label="Kind">${kinds.map((kind, i) => `<label><input type="radio" name="kind" value="${kind}" ${i === 1 ? 'checked' : ''}><span>${kind}</span></label>`).join('')}</div>
+        <label for="em-what">What did you do?</label>
+        <div class="em-row"><input id="em-what" name="what" maxlength="60" placeholder="I used my own cup" required><button class="em-add">Log it</button></div>
+        <p>Your own entries are just for your diary. Missions earn the coins. Leave names and addresses out.</p>
+      </form>
       <ul class="em-log"></ul>
       <dialog aria-labelledby="em-title"></dialog>
     </section>`;
     const page = root.querySelector('.em');
     const list = page.querySelector('.em-log');
     const fmt = new Intl.DateTimeFormat('en-SG',{day:'numeric', month:'short', year:'numeric',timeZone:'Asia/Singapore'});
-    if (!state.log.length) list.innerHTML = '<li>Your first check-in will appear here.</li>';
-    state.log.forEach(row => {
-      const item = document.createElement('li');
-      const desc = document.createElement('div');
-      const when = document.createElement('small');
-      const amount = document.createElement('strong');
-      desc.textContent = row.title;
-      when.textContent = row.date === date ? 'Today' : fmt.format(new Date(row.date));
-      amount.textContent = '+' + row.coins + ' coins';
-      desc.append(when);
-      item.append(desc, amount);
-      list.append(item);
-    });
+    function drawLog() {
+      list.replaceChildren();
+      if (!state.log.length) list.innerHTML = '<li>Your first check-in will appear here.</li>';
+      state.log.forEach(row => {
+        const item = document.createElement('li');
+        const desc = document.createElement('div');
+        const when = document.createElement('small');
+        const kind = kindOf(row);
+        desc.textContent = row.title;
+        when.textContent = row.date === today() ? 'Today' : fmt.format(new Date(row.date));
+        desc.append(when);
+        if (kind) {
+          const tag = document.createElement('span');
+          tag.className = 'em-kind em-' + kind.toLowerCase();
+          tag.textContent = kind;
+          item.append(tag);
+        }
+        item.append(desc);
+        if (row.coins) {
+          const amount = document.createElement('strong');
+          amount.textContent = '+' + row.coins + ' coins';
+          item.append(amount);
+        }
+        list.append(item);
+      });
+    }
+    drawLog();
+    const form = page.querySelector('.em-write');
+    form.onsubmit = event => {
+      event.preventDefault();
+      const title = form.what.value.trim();
+      if (!title) return;
+      state.log.unshift({id: 'own-' + Date.now(), title, kind: form.kind.value, coins: 0, date: today()});
+      save();
+      drawLog();
+      form.what.value = '';
+      page.querySelector('.em-status').textContent = 'Added “' + title + '” to your diary.';
+    };
     page.querySelector('.em-nav button').onclick = () => go('map');
     const dialog = page.querySelector('dialog');
     // Refresh at Singapore midnight, deferring replacement while a family is checking in.
@@ -952,7 +998,7 @@ function planet(){return `<svg viewBox="0 0 620 410" aria-hidden="true">
     .blitz .bz-info{margin:12px auto 0;line-height:1.3}
     @media(prefers-reduced-motion:reduce){.blitz button{transition:none}}
   `;
-  window.game = root => {
+  window.blitz = root => {
     root.innerHTML = `<style>${css}</style><section class="blitz" aria-label="Bin Blitz">
       <div class="bz-title"><h1>Bin Blitz</h1><span class="bz-score"></span></div>
       <div class="bz-field">
@@ -1061,6 +1107,669 @@ function planet(){return `<svg viewBox="0 0 620 410" aria-hidden="true">
       }
     };
     reset();
+  };
+})();
+
+</script>
+<script>
+// arcade.js
+// Play page: game picker, plus Waste Ninja and Eco-Defense.
+// Item rules follow NEA's guides to blue bins and e-waste, like Bin Blitz.
+(() => {
+  const bins = {
+    recycle: ['Blue bin', 'Recycle', '#1f5bff', '<path d="M8 8l4-5 4 6M13 9h3V6M18 12l3 5-3 3h-6M14.500 17L12 20l2.500 2M8 20H5l-2-4 4-6M3 11h4v3.500"/>'],
+    ewaste: ['E-waste bin', 'E-waste', '#6d35dd', '<path d="M9 3v5M15 3v5M6 8h12v3q0 5-6 5t-6-5zM12 16v5"/>'],
+    general: ['General waste', 'General', '#465070', '<path d="M5 7h14M9 7V4h6v3M7 7l1 14h8l1-14"/>'],
+    hazard: ['Grown-up help', 'Hazard', '#cf3418', '<path d="M12 3l10 18H2zM12 10v5M12 18h.01"/>']
+  };
+  const kinds = Object.keys(bins);
+  const binName = kind => bins[kind][0], shortName = kind => bins[kind][1], binColor = kind => bins[kind][2];
+
+  // id, name, bin, why
+  const items = [
+    ['shampoo', 'Shampoo bottle', 'recycle', 'Rigid plastic bottles can be recycled when they are clean.'],
+    ['jar', 'Glass jar', 'recycle', 'Glass jars and bottles go in the blue bin when they are clean and whole.'],
+    ['cereal', 'Cereal box', 'recycle', 'Clean, dry cardboard becomes new paper.'],
+    ['tin', 'Food tin', 'recycle', 'Metal tins can be melted and used again.'],
+    ['newspaper', 'Newspaper', 'recycle', 'Dry paper is good for recycling. Wet or oily paper is not.'],
+    ['milk', 'Milk carton', 'recycle', 'Cartons are mostly paper. They have no Deposit Mark, so they go in the blue bin.'],
+    ['phone', 'Old phone', 'ewaste', 'Phones hold useful metals and a battery that can catch fire if crushed.'],
+    ['battery', 'Used batteries', 'ewaste', 'Batteries can start fires in bins and trucks.'],
+    ['powerbank', 'Power bank', 'ewaste', 'There is a lithium-ion battery inside.'],
+    ['bulb', 'Light bulb', 'ewaste', 'Bulbs need special recycling, so they are not blue bin glass.'],
+    ['laptop', 'Old laptop', 'ewaste', 'It must fit the slot of a 3-in-1 e-waste bin. Never leave it beside the bin.'],
+    ['tissue', 'Used tissue', 'general', 'Tissue is not recyclable, even when it looks clean.'],
+    ['foam', 'Styrofoam box', 'general', 'Styrofoam is not accepted in the blue bin.'],
+    ['chips', 'Chip packet', 'general', 'It is plastic and metal stuck together, and very hard to separate.'],
+    ['pizza', 'Greasy pizza box', 'general', 'Food and oil spoil other paper.'],
+    ['banana', 'Banana peel', 'general', 'Food in the blue bin makes everything else dirty.'],
+    ['spray', 'Half-full spray can', 'hazard', 'The can is under pressure and may burn or burst.'],
+    ['paint', 'Oil paint tin', 'hazard', 'Oil-based paint needs a licensed collector.'],
+    ['lighter', 'Lighter', 'hazard', 'It can start a fire.'],
+    ['broken', 'Broken glass', 'hazard', 'It can cut you and the people who sort waste.']
+  ].map(([id, name, bin, why]) => ({id, name, bin, why}));
+
+  const pictures = {
+    shampoo: '<path d="M40 8h20v14H40z" fill="#fff"/><path d="M52 8h8v14h-8z" fill="#d5dcf0"/><path d="M30 34q0-12 12-12h16q12 0 12 12v50q0 9-9 9H39q-9 0-9-9z" fill="#ff8fc0"/><path d="M58 22q12 0 12 12v50q0 9-9 9h-5q6-3 6-12V34q0-9-4-12z" fill="#e35f9d"/><rect x="36" y="46" width="28" height="28" rx="6" fill="#fff"/><path d="M50 51q9 10 0 17-9-7 0-17" fill="#1f5bff"/><path d="M36 32v8" stroke="#fff" stroke-width="4" stroke-linecap="round"/>',
+    jar: '<rect x="26" y="10" width="48" height="16" rx="5" fill="#ffc21a"/><path d="M60 10h9q5 0 5 5v6q0 5-5 5h-9z" fill="#e59a00"/><path d="M28 28h44q8 6 8 16v38q0 10-10 10H30q-10 0-10-10V44q0-10 8-16z" fill="#bfeaf5"/><path d="M66 28h6q8 6 8 16v38q0 10-10 10h-8q8-4 8-14V44q0-10-4-16z" fill="#8fcfe3"/><rect x="20" y="48" width="60" height="26" fill="#fff"/><circle cx="44" cy="61" r="8" fill="#e0402b"/><circle cx="56" cy="61" r="8" fill="#ff6a4d"/><path d="M29 38q0-5 4-7" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>',
+    cereal: '<path d="M20 14l52-4v78l-52 4z" fill="#ff7a2f"/><path d="M72 10l12 8v72l-12-2z" fill="#c74e0c"/><path d="M20 14l52-4v16l-52 5z" fill="#ffd43b"/><path d="M27 60q19 24 38 0z" fill="#fff"/><g fill="none" stroke="#ffd43b" stroke-width="4"><circle cx="38" cy="52" r="5"/><circle cx="50" cy="47" r="5"/><circle cx="58" cy="54" r="4"/></g>',
+    tin: '<path d="M22 22v58q0 10 28 10t28-10V22z" fill="#c9d2e3"/><path d="M62 22v66q16-2 16-8V22z" fill="#97a4bf"/><path d="M22 34q28 10 56 0v38q-28 10-56 0z" fill="#e0402b"/><path d="M62 38q12-1 16-4v38q-6 3-16 4z" fill="#b02a19"/><ellipse cx="50" cy="22" rx="28" ry="9" fill="#eef2fa"/><ellipse cx="50" cy="22" rx="21" ry="6" fill="#a9b5cc"/><path d="M36 58q14-16 26 0-12 14-26 0m26 0l8-7v14z" fill="#fff"/>',
+    newspaper: '<path d="M12 30l64-10 12 50-64 12z" fill="#d9deea"/><path d="M12 24l64-10 12 50-64 12z" fill="#fff"/><path d="M19 29l48-7 2 8-48 7z" fill="#14204a"/><path d="M23 42l22-3 5 20-22 4z" fill="#8fcfff"/><g stroke="#8a95b5" stroke-width="3"><path d="M51 38l22-3M53 45l22-3M54 52l22-3M56 59l22-3M29 70l51-8"/></g>',
+    milk: '<path d="M26 36l10-20h32l8 20v54H26z" fill="#fff"/><path d="M62 36l6-20 14 16v50l-20 8z" fill="#cfd9ee"/><path d="M26 36h36v54H26z" fill="#eaf4ff"/><path d="M36 10h32v8H36z" fill="#dfe6f5"/><path d="M26 58q9-8 18 0t18 0v32H26z" fill="#1f5bff"/><path d="M62 58l20-7v31l-20 8z" fill="#1440c4"/><circle cx="43" cy="28" r="6" fill="#e0402b"/><path d="M36 44h16" stroke="#1f5bff" stroke-width="5" stroke-linecap="round"/>',
+    phone: '<rect x="27" y="6" width="50" height="88" rx="10" fill="#0c1430"/><rect x="23" y="6" width="50" height="88" rx="10" fill="#33406e"/><rect x="28" y="13" width="40" height="73" rx="5" fill="#7a3ff2"/><path d="M28 60l40-34v55q0 5-5 5H33q-5 0-5-5z" fill="#a77bff"/><path d="M42 40l5 9-7 5 9 12" stroke="#fff" stroke-width="2.5" fill="none"/><circle cx="48" cy="9.5" r="1.6" fill="#0c1430"/>',
+    battery: '<g transform="rotate(-18 50 50)"><rect x="24" y="16" width="22" height="70" rx="5" fill="#14204a"/><path d="M38 16h3q5 0 5 5v60q0 5-5 5h-3z" fill="#080f28"/><rect x="24" y="16" width="22" height="24" rx="5" fill="#ffb01a"/><rect x="30" y="10" width="10" height="7" rx="2" fill="#c9d2e3"/><rect x="54" y="16" width="22" height="70" rx="5" fill="#14204a"/><path d="M68 16h3q5 0 5 5v60q0 5-5 5h-3z" fill="#080f28"/><rect x="54" y="62" width="22" height="24" rx="5" fill="#ffb01a"/><rect x="60" y="86" width="10" height="6" rx="2" fill="#c9d2e3"/><path d="M31 28h8M35 24v8M61 74h8" stroke="#14204a" stroke-width="3"/></g>',
+    powerbank: '<rect x="22" y="14" width="56" height="74" rx="12" fill="#17806f"/><rect x="18" y="12" width="56" height="74" rx="12" fill="#35c3ab"/><path d="M50 28L34 52h11l-4 20 18-26H47z" fill="#fff"/><g fill="#14204a"><rect x="30" y="78" width="10" height="4" rx="2"/><rect x="50" y="78" width="10" height="4" rx="2"/></g><g fill="#ffd43b"><circle cx="27" cy="21" r="2.5"/><circle cx="35" cy="21" r="2.5"/><circle cx="43" cy="21" r="2.5"/></g>',
+    bulb: '<path d="M50 8q28 0 28 27 0 13-9 22-5 6-5 13H36q0-7-5-13-9-9-9-22Q22 8 50 8z" fill="#fff0a8"/><path d="M58 9q20 4 20 26 0 13-9 22-5 6-5 13h-8q0-9 6-16 8-10 7-22 0-15-11-23z" fill="#ffd43b"/><path d="M42 68V46l8-7 8 7v22" fill="none" stroke="#e59a00" stroke-width="3"/><rect x="36" y="70" width="28" height="16" rx="4" fill="#a9b5cc"/><path d="M36 76h28M37 82h26" stroke="#6d7a99" stroke-width="2.5"/><rect x="43" y="86" width="14" height="7" rx="3" fill="#33406e"/><path d="M32 30q2-9 10-12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>',
+    laptop: '<path d="M22 18q0-5 5-5h46q5 0 5 5v44H22z" fill="#33406e"/><path d="M27 18h46v39H27z" fill="#4fc3ff"/><path d="M27 57l46-30v30z" fill="#9adfff"/><path d="M8 66l14-6h56l14 6v6q0 6-6 6H14q-6 0-6-6z" fill="#c9d2e3"/><path d="M8 70h84v2q0 6-6 6H14q-6 0-6-6z" fill="#97a4bf"/><path d="M40 66h20l3 4H37z" fill="#6d7a99"/>',
+    tissue: '<path d="M18 60q-6-16 9-19 0-18 18-13 11-14 22 0 18-1 14 16 12 10 0 22-2 18-20 13-11 12-22 1-20 4-21-20z" fill="#f4f7ff"/><path d="M81 44q12 10 0 22-2 18-20 13-11 12-22 1-14 3-19-8 20 4 28-6 6 8 16 0 14 2 17-22z" fill="#cbd5ec"/><path d="M34 45q8 6 4 15M54 36q-4 10 6 14M60 66q6-2 12 2" stroke="#a9b5d4" stroke-width="3" fill="none" stroke-linecap="round"/>',
+    foam: '<path d="M16 36L30 12h48l8 24z" fill="#fff"/><path d="M22 34l12-17h40l6 17z" fill="#dfe6f5"/><path d="M12 40h78l-8 40q-1 7-8 7H28q-7 0-8-7z" fill="#fff"/><path d="M70 40h20l-8 40q-1 7-8 7H60q8-3 9-12z" fill="#cbd5ec"/><rect x="9" y="35" width="84" height="9" rx="4" fill="#eaf0fb"/><path d="M32 40q8-8 17 0 8-9 18 0z" fill="#ff7a2f"/><g fill="#c3cde4"><circle cx="34" cy="60" r="2"/><circle cx="46" cy="70" r="2"/><circle cx="55" cy="56" r="2"/></g>',
+    chips: '<path d="M20 14l6 4 6-4 6 4 6-4 6 4 6-4 6 4 6-4 6 4 6-4q-6 36 0 74l-6-4-6 4-6-4-6 4-6-4-6 4-6-4-6 4-6-4-6 4q6-38 0-74z" fill="#ff5c3e"/><path d="M68 18l6-4 6 4v-4q-6 36 0 74l-6-4-6 4q8-36 0-70z" fill="#c93419"/><circle cx="49" cy="52" r="19" fill="#ffd43b"/><path d="M36 56q10-20 26-8-4 16-26 8z" fill="#fff0a8"/><path d="M30 24h36" stroke="#fff" stroke-width="6" stroke-linecap="round"/>',
+    pizza: '<path d="M10 42L50 26l40 16-40 18z" fill="#f2cf9a"/><path d="M10 42l40 18v26L10 66z" fill="#d9a55f"/><path d="M90 42L50 60v26l40-20z" fill="#b57f3c"/><path d="M26 41l24-10 22 9-22 11z" fill="#c98f49"/><path d="M36 40l16-4 6 10z" fill="#ffc21a"/><circle cx="48" cy="40" r="3" fill="#e0402b"/><path d="M22 60q6-4 9 4t-6 5-3-9M64 66q8-8 11-2t-8 8-3-6" fill="#8b5a1e"/>',
+    banana: '<path d="M44 14h10l2 14q22 10 32 46-18-6-28-26 2 26-10 42-14-16-10-42-10 18-28 26 8-36 30-46z" fill="#ffd43b"/><path d="M54 28q24 12 34 46-18-6-28-26z" fill="#e8b400"/><path d="M40 48q10 6 20 0 2 26-10 42-14-16-10-42" fill="#fff0a8"/><path d="M44 14h10l1 8H43z" fill="#7a5414"/>',
+    spray: '<path d="M40 8h20v12H40z" fill="#14204a"/><path d="M34 22h32v6H34z" fill="#c9d2e3"/><rect x="28" y="28" width="44" height="64" rx="7" fill="#19b7d8"/><path d="M60 28h5q7 0 7 7v50q0 7-7 7h-5z" fill="#0c7f99"/><path d="M50 42l17 29H33z" fill="#ffd43b"/><path d="M50 50q8 8 4 15-4 3-8 0-4-6 4-15" fill="#e0402b"/><path d="M62 12h8M64 7l7-3M64 17l7 3" stroke="#8fcfe3" stroke-width="3" stroke-linecap="round"/>',
+    paint: '<path d="M24 34q26-46 52 0" fill="none" stroke="#6d7a99" stroke-width="4"/><path d="M20 34v46q0 10 30 10t30-10V34z" fill="#c9d2e3"/><path d="M64 34v54q16-2 16-8V34z" fill="#97a4bf"/><ellipse cx="50" cy="34" rx="30" ry="9" fill="#eef2fa"/><ellipse cx="50" cy="34" rx="24" ry="6" fill="#e0402b"/><path d="M26 36q3 4 8 5v22q-4 6-8 0zM40 42h9v12q-4 5-9 0z" fill="#e0402b"/>',
+    lighter: '<rect x="34" y="38" width="34" height="54" rx="7" fill="#ff5c3e"/><path d="M56 38h5q7 0 7 7v40q0 7-7 7h-5z" fill="#c02f16"/><path d="M36 26h28v12H36z" fill="#c9d2e3"/><circle cx="60" cy="24" r="7" fill="#6d7a99"/><path d="M42 26q-12-10 2-24 12 12 6 24z" fill="#ffc21a"/><path d="M43 26q-5-6 2-12 6 6 3 12z" fill="#fff"/>',
+    broken: '<path d="M14 80l12-46 16 20z" fill="#bfeaf5"/><path d="M26 34l16 20-8 10z" fill="#8fcfe3"/><path d="M40 84l8-62 22 40z" fill="#d8f4fb"/><path d="M48 22l22 40-14 6z" fill="#8fcfe3"/><path d="M62 86l24-32 4 30z" fill="#bfeaf5"/><path d="M86 54l4 30-10-6z" fill="#7cc0d6"/><path d="M8 88h86" stroke="#97a4bf" stroke-width="4" stroke-linecap="round"/>'
+  };
+
+  const svg = body => `<svg viewBox="0 0 100 100" aria-hidden="true">${body}</svg>`;
+  const picture = id => svg(pictures[id]);
+  const line = (body, size = 24) => `<svg class="ar-ic" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+  const binIcon = (kind, size) => line(bins[kind][3], size);
+  const drop = line('<path d="M12 3q7 8 7 12a7 7 0 01-14 0q0-4 7-12z"/>', 14);
+  const cross = line('<path d="M6 6l12 12M18 6L6 18"/>');
+  const stillMotion = () => state.still || matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function shuffle(list) {
+    const copy = [...list];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+  // Deals every item once before any item comes back.
+  function dealer() {
+    let bag = [];
+    return () => {
+      if (!bag.length) bag = shuffle(items);
+      return bag.pop();
+    };
+  }
+  function messenger(arena) {
+    const box = arena.querySelector('.ar-msg');
+    return (text, tone = '') => {
+      box.textContent = text;
+      box.className = 'ar-msg ' + tone;
+    };
+  }
+  // Runs step(seconds) every frame until stopped, paused or taken off the page.
+  function ticker(arena, step) {
+    let last = 0, frame = 0, running = true, paused = false;
+    const stop = () => {
+      running = false;
+      cancelAnimationFrame(frame);
+    };
+    function tick(now) {
+      if (!running) return;
+      if (!arena.isConnected) return stop();
+      frame = requestAnimationFrame(tick);
+      const seconds = Math.min(.05, (now - last) / 1000 || 0);
+      last = now;
+      if (!paused && !document.hidden) step(seconds);
+    }
+    frame = requestAnimationFrame(tick);
+    return {stop, pause: value => { paused = value; }, isPaused: () => paused};
+  }
+
+  // Waste Ninja: flick each flying item to the right corner bin.
+  function ninja(arena, fast, done) {
+    const length = 45;
+    let time = length, score = 0, combo = 0, best = 0, right = 0, wait = .3, selected = null;
+    const mistakes = new Map(), flying = [], deal = dealer();
+    arena.className = 'ar-arena ar-ninja';
+    arena.innerHTML = `<canvas></canvas>
+      <div class="ar-hud"><span><small>Time</small><b data-time>${length}</b></span><span><small>Score</small><b data-score>0</b></span><span><small>Combo</small><b data-combo>0</b></span></div>
+      ${kinds.map((kind, i) => `<button class="ar-corner ar-c${i}" style="--c:${binColor(kind)}">${binIcon(kind, 38)}<b>${shortName(kind)}</b></button>`).join('')}
+      <p class="ar-msg" aria-live="polite">Flick each thing towards its bin</p>`;
+    const $ = selector => arena.querySelector(selector);
+    const canvas = $('canvas'), pen = canvas.getContext('2d'), say = messenger(arena);
+    const corners = [...arena.querySelectorAll('.ar-corner')];
+    let width = 0, height = 0;
+    function measure() {
+      if (width === arena.clientWidth && height === arena.clientHeight) return;
+      width = canvas.width = arena.clientWidth;
+      height = canvas.height = arena.clientHeight;
+    }
+    const cornerAt = i => [i % 2 ? width - 60 : 60, height * (i < 2 ? .17 : .86)];
+    function report() {
+      $('[data-score]').textContent = score;
+      $('[data-combo]').textContent = combo;
+      $('[data-combo]').parentElement.classList.toggle('ar-hot', combo >= 3);
+    }
+    function toss() {
+      const item = deal(), size = Math.max(78, Math.min(120, width * .2));
+      const el = document.createElement('div');
+      el.className = 'ar-toss';
+      el.style.width = size + 'px';
+      el.innerHTML = picture(item.id) + `<i>${item.name}</i>`;
+      arena.append(el);
+      const gravity = height * (fast ? .62 : .3), peak = height * (.42 + Math.random() * .2);
+      const x = width * (.3 + Math.random() * .4);
+      flying.push({
+        item, el, size, x, y: height + size / 2, gravity,
+        vx: (width / 2 - x) * .1 + (Math.random() - .5) * width * .06,
+        vy: -Math.sqrt(2 * gravity * peak),
+        angle: 0, spin: stillMotion() ? 0 : (Math.random() - .5) * 50
+      });
+    }
+    function forget(thing) {
+      flying.splice(flying.indexOf(thing), 1);
+      if (selected === thing) selected = null;
+    }
+    function send(thing, i) {
+      const {item, el, size} = thing, ok = item.bin === kinds[i], [x, y] = cornerAt(i);
+      forget(thing);
+      el.classList.remove('ar-selected');
+      el.style.transition = 'transform .28s cubic-bezier(.4,0,.8,.6),opacity .28s';
+      el.style.transform = `translate(${x - size / 2}px,${y - size / 2}px) scale(.25)`;
+      el.style.opacity = .2;
+      setTimeout(() => el.remove(), 300);
+      const corner = corners[i];
+      corner.classList.remove('ar-yes', 'ar-no');
+      void corner.offsetWidth; // Restart the animation.
+      corner.classList.add(ok ? 'ar-yes' : 'ar-no');
+      if (ok) {
+        combo++;
+        right++;
+        best = Math.max(best, combo);
+        const points = 10 * Math.min(5, 1 + Math.floor(combo / 3));
+        score += points;
+        say(`${item.name}: yes! +${points}`, 'ar-good');
+      } else {
+        combo = 0;
+        mistakes.set(item.id, item);
+        say(`${item.name}: ${binName(item.bin)}. ${item.why}`, 'ar-bad');
+      }
+      report();
+    }
+
+    // The first item the finger crosses is thrown the way the finger goes.
+    // A tap picks an item instead, then a tap on a bin sends it.
+    let trail = [], down = false, held = null, startX = 0, startY = 0;
+    const thingAt = (x, y) => [...flying].reverse().find(o => Math.hypot(o.x - x, o.y - y) < o.size * .55);
+    const point = event => {
+      const box = arena.getBoundingClientRect();
+      return [event.clientX - box.left, event.clientY - box.top];
+    };
+    arena.onpointerdown = event => {
+      if (!event.isPrimary || event.target.closest('button') || loop.isPaused()) return;
+      const [x, y] = point(event);
+      arena.setPointerCapture(event.pointerId);
+      down = true;
+      trail = [{x, y, age: 0}];
+      held = thingAt(x, y);
+      startX = x;
+      startY = y;
+    };
+    arena.onpointermove = event => {
+      if (!down || !event.isPrimary || loop.isPaused()) return;
+      const [x, y] = point(event);
+      trail.push({x, y, age: 0});
+      if (!held) {
+        held = thingAt(x, y);
+        if (held) ({x: startX, y: startY} = trail[Math.max(0, trail.length - 4)]);
+      }
+      if (!held || !flying.includes(held)) return;
+      const dx = x - startX, dy = y - startY;
+      if (Math.hypot(dx, dy) <= 44) return;
+      const aim = corners.map((_, i) => {
+        const [cx, cy] = cornerAt(i), ax = cx - held.x, ay = cy - held.y;
+        return (ax * dx + ay * dy) / Math.hypot(ax, ay);
+      });
+      send(held, aim.indexOf(Math.max(...aim)));
+      held = null;
+      down = false;
+    };
+    arena.onpointerup = () => {
+      if (held && flying.includes(held)) {
+        selected?.el.classList.remove('ar-selected');
+        selected = held;
+        held.el.classList.add('ar-selected');
+        say(`${held.item.name}: now tap its bin`);
+      }
+      down = false;
+      held = null;
+    };
+    arena.onpointercancel = () => {
+      down = false;
+      held = null;
+    };
+    function sendTo(i) {
+      if (loop.isPaused()) return;
+      const next = selected || [...flying].sort((a, b) => (b.vy > 0) - (a.vy > 0))[0];
+      if (next) send(next, i);
+    }
+    corners.forEach((corner, i) => corner.onclick = () => sendTo(i));
+
+    function drawTrail(seconds) {
+      trail.forEach(p => { p.age += seconds; });
+      trail = trail.filter(p => p.age < .18);
+      pen.clearRect(0, 0, width, height);
+      pen.lineCap = 'round';
+      pen.strokeStyle = '#fff';
+      for (let i = 1; i < trail.length; i++) {
+        pen.lineWidth = 11 * (1 - trail[i].age / .18);
+        pen.beginPath();
+        pen.moveTo(trail[i - 1].x, trail[i - 1].y);
+        pen.lineTo(trail[i].x, trail[i].y);
+        pen.stroke();
+      }
+    }
+    measure();
+    const loop = ticker(arena, seconds => {
+      measure();
+      time -= seconds;
+      wait -= seconds;
+      $('[data-time]').textContent = Math.max(0, Math.ceil(time));
+      if (wait <= 0 && time > 2 && flying.length < (fast ? 4 : 2)) {
+        toss();
+        wait = fast ? .75 + Math.random() * .4 : 2.1;
+      }
+      for (const o of [...flying]) {
+        o.vy += o.gravity * seconds;
+        o.x += o.vx * seconds;
+        o.y += o.vy * seconds;
+        o.angle += o.spin * seconds;
+        o.el.style.transform = `translate(${o.x - o.size / 2}px,${o.y - o.size / 2}px)`;
+        o.el.firstChild.style.transform = `rotate(${o.angle}deg)`;
+        if (o.vy > 0 && o.y > height + o.size) {
+          o.el.remove();
+          forget(o);
+          combo = 0;
+          report();
+        }
+      }
+      drawTrail(seconds);
+      if (time <= 0) {
+        loop.stop();
+        done({score, best, right, mistakes: [...mistakes.values()]});
+      }
+    });
+    return {
+      ...loop,
+      key: event => {
+        const i = ['1', '2', '3', '4'].indexOf(event.key);
+        if (i >= 0 && !event.repeat) sendTo(i);
+      }
+    };
+  }
+
+  // Eco-Defense: place sorters in four lanes before the trash reaches the garden.
+  function defense(arena, fast, done) {
+    const rows = 4, columns = 5, price = 3, swapPrice = 2, waves = [5, 8, 11];
+    let drops = 7, tool = 'recycle', sorted = 0, refill = 0, clock = 0, wave = 0, over = false;
+    const cells = Array.from({length: rows}, () => Array(columns).fill(null));
+    const health = Array(rows).fill(2), trash = [], mistakes = new Map(), plan = [], deal = dealer();
+    let at = 3;
+    waves.forEach((count, w) => {
+      for (let i = 0; i < count; i++) {
+        plan.push({at, item: deal(), row: Math.floor(Math.random() * rows), wave: w});
+        at += (fast ? 2.6 : 4.6) - w * .35;
+      }
+      at += fast ? 4 : 6;
+    });
+    const total = plan.length;
+    arena.className = 'ar-arena ar-defense';
+    arena.innerHTML = `
+      <div class="ar-hud"><span><small>Drops</small><b data-drops></b></span><span><small>Wave</small><b data-wave>1 of 3</b></span><span><small>Sorted</small><b data-sorted></b></span></div>
+      <div class="ar-field">${cells.map((cellsInRow, r) => `<div class="ar-lane"><div class="ar-plant">${plantArt(2, r)}</div>${cellsInRow.map((_, c) => `<button class="ar-cell" data-r="${r}" data-c="${c}" aria-label="Lane ${r + 1}, spot ${c + 1}, empty"></button>`).join('')}<div class="ar-gate"></div></div>`).join('')}</div>
+      <p class="ar-msg" aria-live="polite">Pick a sorter, then tap a spot in the lane that needs it</p>
+      <div class="ar-tray" role="group" aria-label="Sorters, ${price} drops each">${kinds.map(kind => `<button data-kind="${kind}" aria-pressed="${kind === tool}" style="--c:${binColor(kind)}">${binIcon(kind)}<b>${shortName(kind)}</b><small>${price} ${drop}</small></button>`).join('')}</div>`;
+    const $ = selector => arena.querySelector(selector), say = messenger(arena);
+    const lanes = [...arena.querySelectorAll('.ar-lane')], tools = [...arena.querySelectorAll('.ar-tray button')];
+    function report() {
+      $('[data-drops]').textContent = drops;
+      $('[data-sorted]').textContent = `${sorted} of ${total}`;
+      tools.forEach(button => button.classList.toggle('ar-poor', drops < price));
+    }
+    function drawCell(r, c) {
+      const button = lanes[r].querySelectorAll('.ar-cell')[c], sorter = cells[r][c];
+      button.innerHTML = sorter ? sorterArt(sorter.kind) : '';
+      button.setAttribute('aria-label', `Lane ${r + 1}, spot ${c + 1}, ${sorter ? shortName(sorter.kind) + ' sorter' : 'empty'}`);
+    }
+    tools.forEach(button => button.onclick = () => {
+      tool = button.dataset.kind;
+      tools.forEach(other => other.setAttribute('aria-pressed', other === button));
+    });
+    $('.ar-field').onclick = event => {
+      const button = event.target.closest('.ar-cell');
+      if (!button || loop.isPaused()) return;
+      const r = Number(button.dataset.r), c = Number(button.dataset.c), sorter = cells[r][c];
+      if (!sorter) {
+        if (drops < price) return say('Not enough drops yet. Sort things to earn more.', 'ar-bad');
+        drops -= price;
+        cells[r][c] = {kind: tool, rest: .4};
+      } else if (sorter.kind === tool) {
+        drops++;
+        cells[r][c] = null;
+        say('Sorter packed away. 1 drop back.');
+      } else {
+        if (drops < swapPrice) return say(`You need ${swapPrice} drops to swap.`, 'ar-bad');
+        drops -= swapPrice;
+        cells[r][c] = {kind: tool, rest: .3};
+        say(`Swapped to ${shortName(tool)}.`);
+      }
+      drawCell(r, c);
+      report();
+    };
+    function clear(thing) {
+      trash.splice(trash.indexOf(thing), 1);
+      thing.el.classList.add('ar-pop');
+      setTimeout(() => thing.el.remove(), 260);
+      sorted++;
+      drops = Math.min(20, drops + 1);
+      say(`${thing.item.name} sorted: ${binName(thing.item.bin)}`, 'ar-good');
+      report();
+    }
+    function finish(win) {
+      over = true;
+      loop.stop();
+      done({win, sorted, total, saved: health.filter(Boolean).length, mistakes: [...mistakes.values()]});
+    }
+    function hurt(thing) {
+      const {item, row, el} = thing, plant = lanes[row].querySelector('.ar-plant');
+      trash.splice(trash.indexOf(thing), 1);
+      el.remove();
+      mistakes.set(item.id, item);
+      health[row] = Math.max(0, health[row] - 1);
+      plant.innerHTML = plantArt(health[row], row);
+      plant.classList.remove('ar-no');
+      void plant.offsetWidth; // Restart the animation.
+      plant.classList.add('ar-no');
+      say(`${item.name} reached the garden. It needed: ${binName(item.bin)}.`, 'ar-bad');
+      if (!health.some(Boolean)) finish(false);
+    }
+    const loop = ticker(arena, seconds => {
+      clock += seconds;
+      refill += seconds;
+      if (refill > 2.4) {
+        refill = 0;
+        drops = Math.min(20, drops + 1);
+        report();
+      }
+      while (plan.length && plan[0].at <= clock) {
+        const next = plan.shift(), el = document.createElement('div');
+        el.className = 'ar-trash';
+        el.innerHTML = picture(next.item.id) + `<i>${next.item.name}</i>`;
+        lanes[next.row].append(el);
+        trash.push({...next, el, x: 1.02, hits: 2});
+        wave = next.wave;
+        $('[data-wave]').textContent = `${wave + 1} of ${waves.length}`;
+      }
+      // Trash positions are fractions of the lane, so they survive a resize.
+      const laneWidth = lanes[0].clientWidth, first = lanes[0].querySelector('.ar-cell');
+      const start = first.offsetLeft / laneWidth, step = lanes[0].querySelectorAll('.ar-cell')[1].offsetLeft / laneWidth - start;
+      for (const thing of [...trash]) {
+        const {item, row, el} = thing;
+        thing.x -= (fast ? .082 : .05) * seconds * (1 + wave * .12);
+        el.style.transform = `translateX(${thing.x * laneWidth}px)`;
+        const c = Math.floor((thing.x - start) / step), sorter = cells[row][c];
+        if (sorter && sorter.kind !== item.bin && thing.x < start + step * (c + .55)) {
+          cells[row][c] = null;
+          drawCell(row, c);
+          mistakes.set(item.id, item);
+          say(`${item.name} jammed the ${shortName(sorter.kind)} sorter. It needs: ${binName(item.bin)}.`, 'ar-bad');
+        }
+        if (thing.x < start * .62) hurt(thing);
+        if (over) return;
+      }
+      cells.forEach((sorters, r) => sorters.forEach((sorter, c) => {
+        if (!sorter || (sorter.rest -= seconds) > 0) return;
+        const x = start + step * (c + .5);
+        const target = trash.filter(o => o.row === r && o.item.bin === sorter.kind && o.x > x - step * .3 && o.x < 1).sort((a, b) => a.x - b.x)[0];
+        if (!target) return;
+        sorter.rest = 1.1;
+        const shot = document.createElement('i');
+        shot.className = 'ar-shot';
+        shot.style.cssText = `--c:${binColor(sorter.kind)};left:${x * 100}%;--d:${(target.x - x) * laneWidth}px`;
+        lanes[r].append(shot);
+        setTimeout(() => shot.remove(), 240);
+        if (--target.hits <= 0) clear(target);
+      }));
+      if (!plan.length && !trash.length) finish(true);
+    });
+    report();
+    return loop;
+  }
+  function plantArt(health, row) {
+    const petals = ['#ff8fc0', '#ffd43b', '#ff7a55', '#c79bff'][row];
+    const soil = '<ellipse cx="50" cy="92" rx="26" ry="6" fill="#8a5a34"/>';
+    if (health === 0) return svg('<path d="M50 92q-2-26 14-34" stroke="#9a7b4f" stroke-width="6" fill="none"/><path d="M64 58q18 0 16 16-14 0-16-16z" fill="#a98f63"/>' + soil);
+    if (health === 1) return svg(`<path d="M50 92q-4-34 10-48" stroke="#8aa04a" stroke-width="6" fill="none"/><path d="M50 74q-22 2-24-12 20-4 24 12z" fill="#a9b85a"/><g transform="translate(64 40) rotate(50)" fill="${petals}" opacity=".75"><ellipse cy="-12" rx="8" ry="11"/><ellipse cx="11" rx="11" ry="8"/><ellipse cy="12" rx="8" ry="11"/><circle r="6" fill="#8a5a34"/></g>${soil}`);
+    return svg(`<path d="M50 92V44" stroke="#1f8c44" stroke-width="6"/><path d="M50 76q-26 0-28-18 24-2 28 18zM50 68q26 0 28-18-24-2-28 18z" fill="#2fb75d"/><g transform="translate(50 32)" fill="${petals}">${[0, 60, 120, 180, 240, 300].map(a => `<ellipse cy="-15" rx="9" ry="13" transform="rotate(${a})"/>`).join('')}<circle r="9" fill="#14204a"/><circle r="6" fill="#ffd43b"/></g>${soil}`);
+  }
+  function sorterArt(kind) {
+    const color = binColor(kind);
+    return svg(`<ellipse cx="50" cy="92" rx="32" ry="6" fill="#14204a" opacity=".25"/><rect x="22" y="34" width="54" height="56" rx="10" fill="${color}"/><path d="M62 34h4q10 0 10 10v36q0 10-10 10h-4z" fill="#14204a" opacity=".25"/><rect x="16" y="22" width="66" height="16" rx="8" fill="${color}"/><rect x="16" y="22" width="66" height="8" rx="4" fill="#fff" opacity=".3"/><g fill="#fff"><circle cx="40" cy="54" r="6"/><circle cx="60" cy="54" r="6"/></g><g fill="#14204a"><circle cx="42" cy="54" r="3"/><circle cx="62" cy="54" r="3"/></g><g transform="translate(37 63)" color="#fff">${binIcon(kind, 26)}</g>`);
+  }
+
+  const css = `
+    .ar{max-width:780px;margin:auto;color:white}
+    .ar-tabs{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+    .ar-tabs button{background:#273559;border-radius:30px;padding:8px 16px;font-weight:900}
+    .ar-tabs button[aria-pressed=true]{background:#c8ff3d;color:#101831}
+    .ar :focus-visible{outline:3px solid white;outline-offset:3px}
+    .ar-card{background:#1b284d;border-radius:28px;overflow:hidden}
+    .ar-body{padding:clamp(18px,3vw,30px);display:grid;gap:14px}
+    .ar-body h1{font-size:clamp(36px,6vw,60px);letter-spacing:-.04em}
+    .ar-body h2{font-size:24px}
+    .ar-body p{margin:0;font-size:18px}
+    .ar-body .ar-note{color:#c8ff3d}
+    .ar-row{display:flex;flex-wrap:wrap;gap:12px}
+    .ar-row .ask{background:#101831}
+    .ar-art{height:190px;position:relative;background:#1440c4;overflow:hidden}
+    .ar-art>span{position:absolute;width:88px;top:var(--y);left:var(--x);transform:rotate(var(--r))}
+    .ar-art>svg{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
+    .ar-art.ar-garden{display:grid;grid-template-rows:repeat(4,1fr);background:#7fd6a0}
+    .ar-garden div{display:flex;align-items:center;gap:22px;padding:0 16px}
+    .ar-garden div:nth-child(odd){background:#69c78c}
+    .ar-garden svg{width:44px;height:44px}
+    .ar-garden svg:last-child{margin-left:auto;margin-right:var(--gap)}
+    .ar-missed{list-style:none;margin:0;padding:0}
+    .ar-missed li{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid #394566}
+    .ar-missed span{background:var(--c);border-radius:30px;padding:5px 12px;font-size:15px}
+
+    dialog.ar-screen{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:#1440c4;user-select:none;-webkit-user-select:none}
+    .ar-screen button:not(:disabled):hover{transform:none}
+    .ar-screen button:focus-visible{outline:4px solid #ffbf47;outline-offset:2px}
+    .ar-arena{position:absolute;inset:0}
+    .ar-arena b{font-family:Fredoka,Nunito,sans-serif}
+    .ar-quit{position:absolute;right:12px;top:12px;z-index:9;width:46px;height:46px;border-radius:50%;background:white;color:#101831;display:grid;place-items:center}
+    .ar-stop{position:absolute;inset:0;z-index:20;display:grid;place-content:center;background:#020620b8;padding:20px}
+    .ar-stop[hidden]{display:none}
+    .ar-stop>div{background:#1c2849;border-radius:26px;padding:26px;display:grid;gap:16px;max-width:430px}
+    .ar-stop p{margin:0}
+    .ar-hud{position:absolute;left:12px;right:70px;top:12px;display:flex;gap:8px;z-index:5;pointer-events:none}
+    .ar-hud span{background:white;color:#101831;border-radius:14px;padding:5px 13px;line-height:1.05;min-width:62px}
+    .ar-hud small{display:block;font-size:13px}
+    .ar-hud b{font-size:23px;line-height:1;font-variant-numeric:tabular-nums}
+    .ar-hud .ar-hot{background:#ffd43b}
+    .ar-msg{position:absolute;left:50%;transform:translateX(-50%);width:min(440px,92%);margin:0;text-align:center;background:#101831;color:white;border-radius:16px;padding:9px 14px;font-size:16px;line-height:1.25;z-index:5;pointer-events:none}
+    .ar-msg.ar-good{background:white;color:#101831}
+    .ar-msg.ar-bad{background:#ffd43b;color:#101831}
+    .ar-yes{animation:ar-yes .35s}
+    .ar-no{animation:ar-shake .35s}
+    @keyframes ar-yes{40%{transform:scale(1.18)}}
+    @keyframes ar-shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+
+    .ar-ninja{background:radial-gradient(90% 60% at 50% 45%,#4b8dff,#1440c4);touch-action:none}
+    .ar-ninja canvas{position:absolute;inset:0;pointer-events:none;z-index:4}
+    .ar-ninja .ar-msg{top:calc(17% + 74px)}
+    .ar-corner{position:absolute;width:112px;height:112px;background:var(--c);color:white;display:grid;place-items:center;align-content:center;gap:4px;border-radius:28px;border:4px solid white;z-index:3}
+    .ar-c0,.ar-c1{top:calc(17% - 48px)}.ar-c2,.ar-c3{top:calc(86% - 56px)}
+    .ar-c0,.ar-c2{left:8px}.ar-c1,.ar-c3{right:8px}
+    .ar-toss{position:absolute;left:0;top:0;pointer-events:none;z-index:3;text-align:center}
+    .ar-toss svg{display:block;width:100%}
+    .ar-toss i,.ar-trash i{font-style:normal;font-size:14px;line-height:1.1;display:inline-block;background:white;color:#101831;padding:3px 9px;border-radius:9px}
+    .ar-selected svg{outline:5px solid #ffd43b;outline-offset:4px;border-radius:24px}
+
+    .ar-defense{background:#8bd9f7;display:grid;grid-template-rows:74px 1fr auto auto;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+    .ar-field{grid-row:2;display:grid;grid-template-rows:repeat(4,1fr);border-block:8px solid #ffe2a0;overflow:hidden;min-height:0}
+    .ar-lane{position:relative;display:grid;grid-template-columns:1.1fr repeat(5,1fr) .5fr;background:#7fd6a0;min-height:0}
+    .ar-lane:nth-child(even){background:#69c78c}
+    .ar-plant,.ar-cell{display:grid;place-items:center;min-height:0;min-width:0}
+    .ar-plant{background:#e9bd6c}
+    .ar-plant svg,.ar-cell svg:not(.ar-ic){width:min(100%,92px);max-height:15vh}
+    .ar-cell{margin:4px;border-radius:14px;border:3px dashed #ffffff70}
+    .ar-cell:not(:empty){border-color:transparent}
+    .ar-gate{background:#0000001f}
+    .ar-trash{position:absolute;left:0;top:50%;width:0;z-index:2;pointer-events:none}
+    .ar-trash svg{position:absolute;width:clamp(48px,9vh,78px);left:clamp(-39px,-4.5vh,-24px);bottom:-16px}
+    .ar-trash i{position:absolute;top:18px;left:0;transform:translateX(-50%);font-size:13px;white-space:nowrap;padding:2px 7px}
+    .ar-trash.ar-pop{transition:opacity .25s;opacity:0}
+    .ar-shot{position:absolute;top:44%;width:16px;height:16px;border-radius:50%;background:var(--c);border:3px solid white;z-index:3;animation:ar-shot .22s linear both}
+    @keyframes ar-shot{to{transform:translateX(var(--d))}}
+    .ar-defense .ar-msg{position:static;transform:none;grid-row:3;width:auto;margin:10px;min-height:58px;display:grid;place-items:center}
+    .ar-tray{grid-row:4;display:flex;gap:6px;padding:0 8px;max-width:640px;width:100%;margin:auto}
+    .ar-tray button{flex:1;background:var(--c);color:white;border-radius:18px;padding:9px 2px;display:grid;justify-items:center;gap:1px;border:4px solid transparent;min-height:84px}
+    .ar-tray b{font-size:14px}
+    .ar-tray small{display:flex;align-items:center;font-size:13px}
+    .ar-tray [aria-pressed=true]{border-color:#101831;box-shadow:0 0 0 3px white inset}
+    .ar-tray .ar-poor small{opacity:.6}
+    @media(min-width:900px){
+      .ar-corner{width:140px;height:140px}
+      .ar-c0,.ar-c1{top:calc(17% - 58px)}.ar-c2,.ar-c3{top:calc(86% - 70px)}
+      .ar-ninja .ar-msg{top:18px}
+    }
+    @media(max-width:480px){
+      .ar-tabs{display:grid;grid-template-columns:repeat(3,auto);gap:6px}
+      .ar-tabs button{padding:8px 6px;font-size:15px}
+    }
+    @media(max-height:520px){
+      .ar-corner{width:92px;height:84px}
+      .ar-c0,.ar-c1{top:76px}.ar-c2,.ar-c3{top:auto;bottom:10px}
+      .ar-ninja .ar-msg{top:18px;left:auto;right:70px;transform:none;width:calc(100% - 370px)}
+      .ar-defense{grid-template-rows:64px 1fr auto auto}
+      .ar-trash svg{width:34px;left:-17px;bottom:-4px}
+      .ar-trash i{top:4px;font-size:12px;padding:1px 6px}
+      .ar-defense .ar-msg{min-height:0;margin:5px 10px;padding:4px 14px}
+      .ar-tray button{min-height:44px;padding:2px;grid-auto-flow:column;align-items:center;justify-content:center;gap:6px}
+    }
+  `;
+
+  const games = [
+    {
+      id: 'ninja', name: 'Waste Ninja', play: ninja, coins: 10,
+      about: '45 seconds. Flick each thing to its corner bin. Three in a row starts a combo.',
+      reward: 'Sort 5 things right for 10 coins once a day.',
+      art: () => `<div class="ar-art">${[['shampoo', 6, 14, -16], ['bulb', 29, 44, 12], ['chips', 46, 4, -8], ['spray', 66, 46, 18], ['jar', 80, 4, 8]].map(([id, x, y, r]) => `<span style="--x:${x}%;--y:${y}%;--r:${r}deg">${picture(id)}</span>`).join('')}<svg viewBox="0 0 400 200" aria-hidden="true"><path d="M20 180Q200 120 385 14 220 150 20 180z" fill="#fff"/></svg></div>`,
+      best: score => score ? 'Best score: ' + score : '',
+      result: r => ({
+        value: r.score, earned: r.right >= 5,
+        title: r.score + ' points', text: `${r.right} sorted, best combo ${r.best}.`
+      })
+    },
+    {
+      id: 'defense', name: 'Eco-Defense', play: defense, coins: 10,
+      about: 'Trash is rolling at your garden. Put the right sorter in its lane, or the flowers wilt.',
+      reward: 'Save the garden for 10 coins once a day.',
+      art: () => `<div class="ar-art ar-garden">${['cereal', 'phone', 'foam', 'paint'].map((id, i) => `<div style="--gap:${[0, 24, 12, 0][i]}%">${plantArt(i === 2 ? 1 : 2, i)}${sorterArt(kinds[i])}${picture(id)}</div>`).join('')}</div>`,
+      best: saved => saved ? `Most flowers saved: ${saved} of 4` : '',
+      result: r => ({
+        value: r.win ? r.saved : 0, earned: r.win,
+        title: r.win ? `${r.saved} of 4 flowers saved` : 'The garden wilted',
+        text: r.win ? `You sorted ${r.sorted} of ${r.total}. Clean sorting, happy garden.` : 'Wrong or missed sorting spoils the good stuff. Have another go.'
+      })
+    }
+  ];
+
+  function intro(panel, game) {
+    const best = game.best(state.best[game.id]);
+    panel.innerHTML = `<section class="ar-card" aria-label="${game.name}">${game.art()}<div class="ar-body">
+      <h1>${game.name}</h1><p>${game.about}</p>
+      ${best ? `<p><b>${best}</b></p>` : ''}<p class="ar-note">${game.reward}</p>
+      <div class="ar-row"><button class="btn">Play calm</button><button class="ask">Play fast</button></div>
+    </div></section>`;
+    const [calm, fast] = panel.querySelectorAll('.ar-row button');
+    calm.onclick = () => start(panel, game, false);
+    fast.onclick = () => start(panel, game, true);
+  }
+
+  function start(panel, game, fast) {
+    const screen = document.createElement('dialog');
+    screen.className = 'ar-screen';
+    screen.setAttribute('aria-label', game.name);
+    screen.innerHTML = `<div></div><button class="ar-quit" aria-label="Stop the game">${cross}</button>
+      <div class="ar-stop" hidden><div><h2>Stop this game?</h2><p>You will not get coins for it.</p>
+      <div class="ar-row"><button class="btn">Keep playing</button><button class="ask">Stop</button></div></div></div>`;
+    const stopBox = screen.querySelector('.ar-stop'), arena = screen.firstChild, quit = screen.querySelector('.ar-quit');
+    const [keep, stop] = stopBox.querySelectorAll('button');
+    let outcome = null;
+    panel.append(screen);
+    screen.showModal();
+    const running = game.play(arena, fast, result => {
+      outcome = result;
+      screen.close();
+    });
+    function ask(open) {
+      running.pause(open);
+      stopBox.hidden = !open;
+      arena.inert = quit.inert = open;
+      (open ? keep : quit).focus();
+    }
+    quit.onclick = () => ask(true);
+    keep.onclick = () => ask(false);
+    stop.onclick = () => screen.close();
+    screen.onkeydown = event => running.key?.(event);
+    screen.oncancel = event => {
+      event.preventDefault();
+      ask(stopBox.hidden);
+    };
+    screen.onclose = () => {
+      running.stop();
+      screen.remove();
+      if (!panel.isConnected) return;
+      if (outcome) results(panel, game, fast, outcome);
+      else {
+        intro(panel, game);
+        panel.querySelector('.btn').focus({preventScroll: true});
+      }
+    };
+  }
+
+  function results(panel, game, fast, outcome) {
+    const {value, earned, title, text} = game.result(outcome);
+    if (value > (state.best[game.id] || 0)) {
+      state.best[game.id] = value;
+      save();
+    }
+    const paid = earned && earn(game.id, game.name, game.coins);
+    const coins = paid ? `You earned ${game.coins} coins!` : earned ? 'You already got today’s coins. Come back tomorrow!' : game.reward;
+    panel.innerHTML = `<section class="ar-card" aria-label="${game.name} results"><div class="ar-body">
+      <h1 tabindex="-1">${title}</h1><p>${text}</p><p class="ar-note">${coins}</p>
+      ${outcome.mistakes.length ? `<h2>Remember these</h2><ul class="ar-missed">${outcome.mistakes.slice(0, 4).map(item => `<li>${picture(item.id)}<b>${item.name}</b><span style="--c:${binColor(item.bin)}">${binName(item.bin)}</span></li>`).join('')}</ul>` : ''}
+      <div class="ar-row"><button class="btn">Play again</button><button class="ask">Now do it for real</button></div>
+    </div></section>`;
+    const [again, real] = panel.querySelectorAll('.ar-row button');
+    again.onclick = () => start(panel, game, fast);
+    real.onclick = () => go('missions');
+    panel.querySelector('h1').focus({preventScroll: true});
+    scrollTo(0, 0);
+  }
+
+  window.game = (root, index = 0) => {
+    const current = Number(index) || 0;
+    root.innerHTML = `<style>${css}</style><div class="ar">
+      <div class="ar-tabs" role="group" aria-label="Choose a game">${['Bin Blitz', ...games.map(game => game.name)].map((name, i) => `<button aria-pressed="${i === current}">${name}</button>`).join('')}</div>
+      <div class="ar-panel"></div></div>`;
+    const panel = root.querySelector('.ar-panel');
+    root.querySelectorAll('.ar-tabs button').forEach((button, i) => button.onclick = () => {
+      window.game(root, i);
+      root.querySelectorAll('.ar-tabs button')[i].focus({preventScroll: true});
+    });
+    if (current) intro(panel, games[current - 1]);
+    else blitz(panel);
   };
 })();
 
@@ -1500,7 +2209,7 @@ const icons={
  gear:'M10 2h4l1 3 3 1 2-1 2 4-2 2v2l2 2-2 4-3-1-2 1-1 3h-4l-1-3-2-1-3 1-2-4 2-2v-2L2 9l2-4 3 1 2-1ZM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0'
 }
 function icon(k){return `<svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[k]}"/></svg>`}
-const base=()=>({log:[],owned:[],coins:0,still:false})
+const base=()=>({log:[],owned:[],best:{},coins:0,still:false})
 let state=base(),local=true
 try{Object.assign(state,JSON.parse(localStorage.getItem('eco-v1')))}catch{local=false}
 function today(){return new Date(Date.now()+28800000).toISOString().slice(0,10)}
