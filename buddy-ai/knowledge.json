@@ -1,0 +1,1597 @@
+{
+ "_readme": "Learning designer: you can edit this file in any text editor. Keep \"why\" and \"hint\" to 8 words or fewer, and whole spoken lines to 12. After you check an item against its source link, change its \"checked\" to true. Run the tests afterwards.",
+ "updated": "2026-12-22",
+ "bins": {
+  "blue": {
+   "label": "Blue bin",
+   "spoken": "Blue bin",
+   "words": [
+    "blue",
+    "blue bin",
+    "recycle",
+    "recycling",
+    "recycling bin",
+    "recycle bin",
+    "bloobin"
+   ]
+  },
+  "trash": {
+   "label": "Rubbish bin",
+   "spoken": "Rubbish bin",
+   "words": [
+    "rubbish",
+    "rubbish bin",
+    "trash",
+    "trash bin",
+    "general waste",
+    "dustbin",
+    "garbage",
+    "throw away",
+    "throw it away",
+    "rubbish chute",
+    "chute"
+   ]
+  },
+  "ewaste": {
+   "label": "E-waste bin",
+   "spoken": "E-waste bin",
+   "words": [
+    "e waste",
+    "ewaste",
+    "electronic waste",
+    "e waste bin",
+    "purple bin",
+    "electronic bin",
+    "alba"
+   ]
+  },
+  "give": {
+   "label": "Give it away",
+   "spoken": "Give it away",
+   "words": [
+    "give",
+    "give away",
+    "give it away",
+    "donate",
+    "donation",
+    "share it",
+    "pass it on",
+    "cloop",
+    "textile bin"
+   ]
+  }
+ },
+ "whichOne": [
+  {
+   "words": [
+    "cup"
+   ],
+   "ask": "Lots of cups! Which one is it?",
+   "items": [
+    "bubble-tea",
+    "plastic-cup",
+    "paper-cup",
+    "mug"
+   ]
+  },
+  {
+   "words": [
+    "bottle"
+   ],
+   "ask": "Which bottle is it?",
+   "items": [
+    "plastic-bottle",
+    "shampoo-bottle",
+    "glass-jar"
+   ]
+  },
+  {
+   "words": [
+    "box"
+   ],
+   "ask": "Which box is it?",
+   "items": [
+    "cardboard-box",
+    "pizza-box",
+    "juice-box",
+    "food-container"
+   ]
+  },
+  {
+   "words": [
+    "packet"
+   ],
+   "ask": "Which packet is it?",
+   "items": [
+    "juice-box",
+    "milo-packet",
+    "snack-packet"
+   ]
+  },
+  {
+   "words": [
+    "wrapper",
+    "wrapping"
+   ],
+   "ask": "Which wrapper is it?",
+   "items": [
+    "sweet-wrapper",
+    "snack-packet"
+   ]
+  },
+  {
+   "words": [
+    "bag"
+   ],
+   "ask": "Which bag is it?",
+   "items": [
+    "plastic-bag",
+    "snack-packet"
+   ]
+  },
+  {
+   "words": [
+    "glass"
+   ],
+   "ask": "Is it a glass jar or bottle?",
+   "items": [
+    "glass-jar"
+   ]
+  }
+ ],
+ "hazards": [
+  {
+   "id": "broken-glass",
+   "any": [
+    "broken",
+    "smashed",
+    "cracked",
+    "crack",
+    "shattered",
+    "shard",
+    "broke",
+    "chipped",
+    "break",
+    "sharp"
+   ],
+   "with": [
+    "glass",
+    "bottle",
+    "jar",
+    "mirror",
+    "bulb",
+    "cup",
+    "mug",
+    "plate",
+    "bowl",
+    "window",
+    "screen",
+    "lamp",
+    "tube",
+    "thermometer",
+    "vase",
+    "aquarium",
+    "shard"
+   ],
+   "unless": [
+    "plastic",
+    "paper",
+    "foam"
+   ],
+   "line": "Stop! Don't touch it. Call a grown-up now.",
+   "source": "https://www.recycle.gov.sg/items/broken-glass",
+   "sourceSays": "No. Broken glass can contaminate the recycling stream and is a safety hazard. Please dispose of broken glass as trash carefully. Throw as trash. Donate if can be reused.",
+   "checked": false
+  },
+  {
+   "id": "bad-battery",
+   "any": [
+    "leaking",
+    "leak",
+    "leaked",
+    "swollen",
+    "swell",
+    "puffy",
+    "fat",
+    "hot",
+    "smoking",
+    "smoke",
+    "burst",
+    "bulging",
+    "bulge",
+    "bloated",
+    "exploded",
+    "explode",
+    "rusty",
+    "corroded",
+    "spark",
+    "liquid",
+    "powder",
+    "powdery",
+    "coming out",
+    "come out",
+    "oozing",
+    "dripping",
+    "funny smell",
+    "smell",
+    "brown water",
+    "sticky stuff",
+    "water coming out",
+    "burning"
+   ],
+   "with": [
+    "battery",
+    "power bank",
+    "phone",
+    "ipad",
+    "tablet",
+    "laptop",
+    "charger"
+   ],
+   "line": "Don't touch it. Call a grown-up now.",
+   "source": "https://www.nea.gov.sg/ways-to-get-involved/recycle-e-waste",
+   "sourceSays": null,
+   "checked": false
+  },
+  {
+   "id": "medicine",
+   "any": [
+    "medicine",
+    "medication",
+    "pill",
+    "panadol",
+    "paracetamol",
+    "cough syrup",
+    "ointment",
+    "needle",
+    "syringe",
+    "injection",
+    "inhaler",
+    "eye drop",
+    "antibiotic",
+    "vitamin",
+    "thermometer",
+    "mercury"
+   ],
+   "line": "Medicine is a grown-up job. Give it to one now.",
+   "source": "https://www.recycle.gov.sg/items/medicine-blister-pack",
+   "sourceSays": null,
+   "checked": false
+  },
+  {
+   "id": "chemicals",
+   "any": [
+    "chemical",
+    "bleach",
+    "clorox",
+    "poison",
+    "paint",
+    "spray can",
+    "aerosol",
+    "insecticide",
+    "insect spray",
+    "mosquito spray",
+    "baygon",
+    "hair spray",
+    "petrol",
+    "thinner",
+    "lighter",
+    "firework",
+    "sparkler",
+    "gas can",
+    "gas canister",
+    "gas cylinder",
+    "acid",
+    "detergent pod",
+    "toilet cleaner",
+    "drain cleaner",
+    "floor cleaner",
+    "rat poison",
+    "skull",
+    "danger sign",
+    "warning sign",
+    "strange liquid",
+    "engine oil",
+    "super glue",
+    "mothball",
+    "unknown liquid"
+   ],
+   "line": "Don't touch or smell it. Call a grown-up.",
+   "source": "https://www.nea.gov.sg/ways-to-get-involved/how-to-recycle-right",
+   "sourceSays": "Aerosol cans should be emptied fully first.",
+   "checked": false
+  },
+  {
+   "id": "sharp",
+   "any": [
+    "knife",
+    "penknife",
+    "blade",
+    "razor",
+    "sharp",
+    "scissor",
+    "cutter",
+    "thumbtack",
+    "drawing pin",
+    "saw",
+    "rusty nail",
+    "broken metal"
+   ],
+   "unless": [
+    "plastic",
+    "toy"
+   ],
+   "line": "That could cut you. Call a grown-up.",
+   "source": null,
+   "sourceSays": null,
+   "checked": false
+  }
+ ],
+ "items": [
+  {
+   "id": "bubble-tea",
+   "say": "bubble tea",
+   "emoji": "🧋",
+   "aliases": [
+    "bubble tea",
+    "bubble tea cup",
+    "bubble tea drink",
+    "milk tea",
+    "boba",
+    "boba tea",
+    "bbt",
+    "pearl milk tea"
+   ],
+   "steps": [
+    {
+     "id": "straw",
+     "part": "straw",
+     "ask": "Ooh, bubble tea! Where do you think the straw goes?",
+     "askAgain": "Where do you think the straw goes?",
+     "bin": "trash",
+     "hint": "Is a straw big or tiny?",
+     "why": "Straws are too small to be recycled.",
+     "source": "https://www.recycle.gov.sg/items/bubble-tea-straw",
+     "sourceSays": "No. These are too small to be recycled. Throw as trash.",
+     "readOn": "2026-12-22",
+     "checked": false
+    },
+    {
+     "id": "film",
+     "part": "lid film",
+     "ask": "Peel off the lid film. Where does it go?",
+     "bin": "trash",
+     "hint": "It is thin, torn and sticky.",
+     "why": "Torn, sticky film cannot be recycled.",
+     "source": null,
+     "sourceSays": null,
+     "readOn": null,
+     "checked": false,
+     "note": "DRAFT. recycle.gov.sg has no page for the sealed lid film. Its page for \"plastic packaging\" says clean plastic packaging CAN go in the blue bin, so please confirm this answer with NEA."
+    },
+    {
+     "id": "pearls",
+     "part": "pearls",
+     "ask": "Some pearls are left. Where do they go?",
+     "bin": "trash",
+     "hint": "Do blue bins like food?",
+     "why": "Food makes the clean recycling dirty.",
+     "source": "https://www.nea.gov.sg/ways-to-get-involved/know-your-recycling-contaminants",
+     "sourceSays": "Food and liquid waste is a common contaminant and should not go in the blue recycling bin.",
+     "readOn": "2026-12-22",
+     "checked": false
+    },
+    {
+     "id": "rinse",
+     "part": "rinse",
+     "ask": "The cup is sticky. What should we do first?",
+     "answer": "rinse",
+     "choices": [
+      {
+       "id": "rinse",
+       "label": "Rinse it",
+       "icon": "💧",
+       "words": [
+        "rinse",
+        "wash",
+        "clean",
+        "water",
+        "tap"
+       ]
+      },
+      {
+       "id": "now",
+       "label": "Blue bin now",
+       "icon": "blue",
+       "words": [
+        "blue",
+        "recycle",
+        "recycling",
+        "now"
+       ]
+      },
+      {
+       "id": "ants",
+       "label": "Leave it for ants",
+       "icon": "🐜",
+       "words": [
+        "ant",
+        "leave",
+        "nothing"
+       ]
+      }
+     ],
+     "hint": "Sticky tea can spill on paper.",
+     "why": "Now the cup is clean and dry.",
+     "right": "Splash!",
+     "source": "https://www.recycle.gov.sg/items/bubble-tea-cup",
+     "sourceSays": "Yes. blue recycling bins Empty, rinse and dry.",
+     "readOn": "2026-12-22",
+     "checked": false
+    },
+    {
+     "id": "cup",
+     "part": "cup",
+     "ask": "Last part! Where does the clean cup go?",
+     "bin": "blue",
+     "hint": "It is clean, dry plastic.",
+     "why": "Clean plastic cups can be recycled.",
+     "source": "https://www.recycle.gov.sg/items/bubble-tea-cup",
+     "sourceSays": "Yes. blue recycling bins Empty, rinse and dry.",
+     "readOn": "2026-12-22",
+     "checked": false,
+     "note": "An older NEA guide listed disposable food and drink packaging as not OK for the blue bin. The current recycle.gov.sg page says yes. Please confirm."
+    }
+   ],
+   "finish": "We did it! Next time, could you skip the straw?"
+  },
+  {
+   "id": "milk-carton",
+   "say": "a milk carton",
+   "emoji": "🥛",
+   "aliases": [
+    "milk carton",
+    "milk box",
+    "carton",
+    "milk packet",
+    "carton of milk"
+   ],
+   "bin": "blue",
+   "hint": "Is it empty, rinsed and flat?",
+   "why": "Empty, rinse and flatten it first.",
+   "source": "https://www.recycle.gov.sg/items/milk-carton",
+   "sourceSays": "Yes. blue recycling bins Empty, rinse and dry. Flatten and fold.",
+   "readOn": "2026-12-22",
+   "checked": false
+  },
+  {
+   "id": "milo-packet",
+   "say": "a Milo packet",
+   "emoji": "🧃",
+   "aliases": [
+    "milo",
+    "milo packet",
+    "milo carton",
+    "milo box",
+    "milo drink",
+    "milo pack",
+    "packet milo",
+    "packet of milo"
+   ],
+   "bin": "blue",
+   "hint": "Is it empty, rinsed and flat?",
+   "why": "Empty, rinse and flatten it first.",
+   "source": "https://www.recycle.gov.sg/items/milo-packet-drink",
+   "sourceSays": "Yes. blue recycling bins Empty, rinse and dry. Flatten and fold.",
+   "readOn": "2026-12-22",
+   "checked": false
+  },
+  {
+   "id": "juice-box",
+   "say": "a juice box",
+   "emoji": "🧃",
+   "aliases": [
+    "juice box",
+    "juice packet",
+    "juice carton",
+    "drink packet",
+    "packet drink",
+    "drink box",
+    "ribena packet",
+    "chrysanthemum tea packet",
+    "tetra pak",
+    "soya milk packet"
+   ],
+   "bin": "blue",
+   "hint": "Is it empty, rinsed and flat?",
+   "why": "Empty, rinse and flatten it first.",
+   "source": "https://www.recycle.gov.sg/items/drink-packet",
+   "sourceSays": "Yes. blue recycling bins Empty, rinse and dry. Flatten and fold.",
+   "readOn": "2026-12-22",
+   "checked": false
+  },
+  {
+   "id": "milo-tin",
+   "say": "a Milo tin",
+   "emoji": "🥫",
+   "aliases": [
+    "milo tin",
+    "milo can"
+   ],
+   "bin": "blue",
+   "hint": "Metal can be used again.",
+   "why": "Empty, rinse and dry it first.",
+   "source": "https://www.recycle.gov.sg/items/milo-tin",
+   "sourceSays": "Yes. blue recycling bins Empty, rinse and dry.",
+   "readOn": "2026-12-22",
+   "checked": false
+  },
+  {
+   "id": "straw",
+   "say": "a straw",
+   "emoji": "🥤",
+   "aliases": [
+    "straw",
+    "plastic straw",
+    "drinking straw",
+    "bubble tea straw",
+    "boba straw",
+    "milo straw"
+   ],
+   "bin": "trash",
+   "hint": "Is a straw big or tiny?",
+   "why": "Straws are too small to be recycled.",
+   "source": "https://www.recycle.gov.sg/items/straw",
+   "sourceSays": "No. These are too small to be recycled. Throw as trash.",
+   "readOn": "2026-12-22",
+   "checked": false
+  },
+  {
+   "id": "phone-case",
+   "say": "a phone case",
+   "emoji": "📱",
+   "aliases": [
+    "phone case",
+    "phone cover",
+    "handphone case",
+    "handphone cover",
+    "phone casing",
+    "iphone case"
+   ],
+   "bin": "trash",
+   "hint": "It has many materials stuck together.",
+   "why": "Its mixed materials are hard to separate.",
+   "source": "https://www.recycle.gov.sg/items/phone-cover",
+   "sourceSays": "No. These are made of mixed materials, and they can be difficult to separate. Throw as trash. Donate if can be reused.",
+   "readOn": "2026-12-22",
+   "checked": false
+  },
+  {
+   "id": "plastic-cup",
+   "say": "a plastic cup",
+   "emoji": "🥤",
+   "aliases": [
+    "plastic cup",
+    "party cup",
+    "smoothie cup",
+    "clear cup"
+   ],
+   "bin": "blue",
+   "hint": "Is it empty, clean and dry?",
+   "why": "Empty, rinse and dry it first.",
+   "source": "https://www.recycle.gov.sg/items/plastic-cup",
+   "sourceSays": "Yes. blue recycling bins Empty, rinse and dry.",
+   "readOn": "2026-12-22",
+   "checked": false
+  },
+  {
+   "id": "paper-cup",
+   "say": "a paper cup",
+   "emoji": "🥤",
+   "aliases": [
+    "paper cup",
+    "cardboard cup"
+   ],
+   "bin": "trash",
+   "hint": "Something waterproof hides inside the paper.",
+   "why": "It is not just made of paper.",
+   "source": "https://www.recycle.gov.sg/items/paper-cup",
+   "sourceSays": "No. Paper cups are not just made of paper, and often include other materials to waterproof it. Throw as trash.",
+   "readOn": "2026-12-22",
+   "checked": false,
+   "note": "recycle.gov.sg says no for \"paper cup\" but yes for \"coffee cup\" and \"takeaway kopi cup\". Buddy only answers for \"paper cup\" and asks which cup it is otherwise."
+  },
+  {
+   "id": "plastic-bottle",
+   "say": "a plastic bottle",
+   "emoji": "🧴",
+   "aliases": [
+    "plastic bottle",
+    "water bottle",
+    "drink bottle",
+    "soda bottle",
+    "coke bottle",
+    "soft drink bottle",
+    "yakult bottle",
+    "yakult"
+   ],
+   "bin": "blue",
+   "hint": "First, look for a 10-cent mark.",
+   "why": "See a 10-cent mark? Use Return Right.",
+   "source": "https://www.recycle.gov.sg/items/water-bottle",
+   "sourceSays": "Yes. blue recycling bins Empty, rinse and dry.",
+   "readOn": "2026-12-22",
+   "checked": false,
+   "alsoSee": "https://www.returnright.sg/faq",
+   "note": "Bottles with the Deposit Mark can go back to a Return Right machine for 10 cents."
+  },
+  {
+   "id": "drink-can",
+   "say": "a drink can",
+   "emoji": "🥫",
+   "aliases": [
+    "drink can",
+    "soda can",
+    "coke can",
+    "soft drink can",
+    "beverage can",
+    "aluminium can",
+    "coke",
+    "100 plus can"
+   ],
+   "bin": "blue",
+   "hint": "First, look for a 10-cent mark.",
+   "why": "See a 10-cent mark? Use Return Right.",
+   "source": "https://www.recycle.gov.sg/items/drink-can",
+   "sourceSays": "Yes. blue recycling bins Empty, rinse and dry. Throw as trash if rusted.",
+   "readOn": "2026-12-22",
+   "checked": false,
+   "exactAliases": [
+    "can",
+    "a can",
+    "cans"
+   ],
+   "alsoSee": "https://www.returnright.sg/faq"
+  },
+  {
+   "id": "food-can",
+   "say": "a food can",
+   "emoji": "🥫",
+   "aliases": [
+    "food can",
+    "tin can",
+    "soup can",
+    "tuna can",
+    "sardine can",
+    "tin"
+   ],
+   "bin": "blue",
+   "hint": "Metal can be used again.",
+   "why": "Empty, rinse and dry it first.",
+   "source": "https://www.recycle.gov.sg/items/canned-food-can",
+   "sourceSays": "Yes. blue recycling bins Empty, rinse and dry. Throw as trash if rusted.",
+   "readOn": "2026-12-22",
+   "checked": false
+  },
+  {
+   "id": "shampoo-bottle",
+   "say": "a shampoo bottle",
+   "emoji": "🧴",
+   "aliases": [
+    "shampoo bottle",
+    "soap bottle",
+    "body wash bottle",
+    "conditioner bottle",
+    "shampoo"
+   ],
+   "bin": "blue",
+   "hint": "Is it empty, clean and dry?",
+   "why": "Empty, rinse and dry it first.",
+   "source": "https://www.recycle.gov.sg/items/shampoo-bottle",
+   "sourceSays": "Yes. blue recycling bins Empty, rinse and dry.",
+   "readOn": "2026-12-22",
+   "checked": false
+  },
+  {
+   "id": "glass-jar",
+   "say": "a glass jar",
+   "emoji": "🫙",
+   "aliases": [
+    "glass jar",
+    "jam jar",
+    "jar",
+    "glass bottle",
+    "kaya jar"
+   ],
+   "bin": "blue",
+   "hint": "Let a grown-up hold it. Clean glass?",
+   "why": "Rinse it. Let a grown-up carry it.",
+   "source": "https://www.recycle.gov.sg/items/glass-jar",
+   "sourceSays": "Yes. blue recycling bins Empty, rinse and dry.",
+   "readOn": "2026-12-22",
+   "checked": false
+  },
+  {
+   "id": "newspaper",
+   "say": "a newspaper",
+   "emoji": "📰",
+   "aliases": [
+    "newspaper",
+    "newspapers",
+    "news paper",
+    "magazine"
+   ],
+   "bin": "blue",
+   "hint": "It is clean, dry paper.",
+   "why": "Clean, dry paper can be recycled.",
+   "source": "https://www.recycle.gov.sg/items/newspaper",
+   "sourceSays": "Yes. blue recycling bins Recycle if clean.",
+   "readOn": "2026-12-22",
+   "checked": false
+  },
+  {
+   "id": "paper",
+   "say": "clean paper",
+   "emoji": "📄",
+   "aliases": [
+    "paper",
+    "worksheet",
+    "homework paper",
+    "writing paper",
+    "drawing paper",
+    "envelope"
+   ],
+   "bin": "blue",
+   "hint": "Is it clean and dry?",
+   "why": "Clean, dry paper can be recycled.",
+   "source": "https://www.recycle.gov.sg/items/paper",
+   "sourceSays": "Yes. blue recycling bins Recycle if clean.",
+   "readOn": "2026-12-22",
+   "checked": false
+  },
+  {
+   "id": "notebook",
+   "say": "an old notebook",
+   "emoji": "📓",
+   "aliases": [
+    "notebook",
+    "exercise book",
+    "jotter book"
+   ],
+   "bin": "blue",
+   "hint": "Is it clean paper inside?",
+   "why": "Use every page, then recycle it.",
+   "source": "https://www.recycle.gov.sg/items/notebook",
+   "sourceSays": "Yes. blue recycling bins Recycle if clean. Donate if can be reused.",
+   "readOn": "2026-12-22",
+   "checked": false
+  },
+  {
+   "id": "book",
+   "say": "an old book",
+   "emoji": "📚",
+   "aliases": [
+    "book",
+    "storybook",
+    "story book",
+    "textbook",
+    "comic"
+   ],
+   "bin": "give",
+   "hint": "Could another child read it?",
+   "why": "Someone else can read it next.",
+   "source": "https://www.recycle.gov.sg/items/book",
+   "sourceSays": "Yes. blue recycling bins Recycle if clean. Donate if can be reused.",
+   "readOn": "2026-12-22",
+   "checked": false,
+   "accept": [
+    "blue"
+   ],
+   "note": "The page says recycle if clean, donate if it can be reused. Buddy accepts both and prefers giving it away."
+  },
+  {
+   "id": "cardboard-box",
+   "say": "a cardboard box",
+   "emoji": "📦",
+   "aliases": [
+    "cardboard box",
+    "cardboard",
+    "cereal box",
+    "shoe box",
+    "shoebox",
+    "parcel box",
+    "amazon box",
+    "carton box"
+   ],
+   "bin": "blue",
+   "hint": "Is it clean, dry and flat?",
+   "why": "Flatten it so more can fit.",
+   "source": "https://www.recycle.gov.sg/items/cardboard-box",
+   "sourceSays": "Yes. blue recycling bins Flatten and fold.",
+   "readOn": "2026-12-22",
+   "checked": false
+  },
+  {
+   "id": "egg-tray",
+   "say": "a paper egg tray",
+   "emoji": "🥚",
+   "aliases": [
+    "egg tray",
+    "egg carton",
+    "egg box",
+    "paper egg tray"
+   ],
+   "bin": "blue",
+   "hint": "It is made of paper.",
+   "why": "Clean, dry paper can be recycled.",
+   "source": "https://www.recycle.gov.sg/items/paper-egg-tray",
+   "sourceSays": "Yes. blue recycling bins Recycle if clean.",
+   "readOn": "2026-12-22",
+   "checked": false,
+   "note": "This page is about PAPER egg trays only."
+  },
+  {
+   "id": "toilet-roll",
+   "say": "a toilet roll tube",
+   "emoji": "🧻",
+   "aliases": [
+    "toilet roll",
+    "toilet roll tube",
+    "cardboard tube",
+    "roll tube",
+    "tissue roll tube"
+   ],
+   "bin": "blue",
+   "hint": "The tube is cardboard, not tissue.",
+   "why": "The clean cardboard tube can be recycled.",
+   "source": "https://www.recycle.gov.sg/items/toilet-roll-tube",
+   "sourceSays": "Yes. blue recycling bins Recycle if clean.",
+   "readOn": "2026-12-22",
+   "checked": false
+  },
+  {
+   "id": "pizza-box",
+   "say": "a pizza box",
+   "emoji": "🍕",
+   "aliases": [
+    "pizza box",
+    "pizza carton"
+   ],
+   "bin": "trash",
+   "hint": "Can you see oily spots?",
+   "why": "Oily food stains spoil the paper.",
+   "source": "https://www.recycle.gov.sg/items/pizza-box",
+   "sourceSays": "No. The oily food stains that coat the surface makes it difficult to recycle. Throw as trash.",
+   "readOn": "2026-12-22",
+   "checked": false
+  },
+  {
+   "id": "crayon-drawing",
+   "say": "a crayon drawing",
+   "emoji": "🖍️",
+   "aliases": [
+    "crayon drawing",
+    "crayon picture",
+    "crayon paper",
+    "crayon"
+   ],
+   "bin": "trash",
+   "hint": "Crayons are made of wax.",
+   "why": "Wax will not come off the paper.",
+   "source": "https://www.recycle.gov.sg/items/crayon-drawing",
+   "sourceSays": "No. The wax layer from the crayons cannot easily be separated from the paper. Throw as trash.",
+   "readOn": "2026-12-22",
+   "checked": false
+  },
+  {
+   "id": "glitter-paper",
+   "say": "glitter paper",
+   "emoji": "✨",
+   "aliases": [
+    "glitter paper",
+    "glitter card",
+    "glitter"
+   ],
+   "bin": "trash",
+   "hint": "Can glue and glitter come off?",
+   "why": "Glue and glitter are stuck on tight.",
+   "source": "https://www.recycle.gov.sg/items/glitter-paper",
+   "sourceSays": "No. The glue and glitter cannot easily be separated from the paper. Throw as trash.",
+   "readOn": "2026-12-22",
+   "checked": false
+  },
+  {
+   "id": "tissue",
+   "say": "a tissue",
+   "emoji": "🤧",
+   "aliases": [
+    "tissue",
+    "tissue paper",
+    "toilet paper",
+    "paper towel",
+    "napkin",
+    "serviette",
+    "kitchen paper"
+   ],
+   "bin": "trash",
+   "hint": "Its paper bits are very short.",
+   "why": "Tissue bits are too short to reuse.",
+   "source": "https://www.recycle.gov.sg/items/tissue-paper",
+   "sourceSays": "No. The fibres in tissue paper are too short and will result in poor pulp in the recycling process. Throw as trash.",
+   "readOn": "2026-12-22",
+   "checked": false
+  },
+  {
+   "id": "food",
+   "say": "leftover food",
+   "emoji": "🍎",
+   "aliases": [
+    "food",
+    "apple",
+    "apple core",
+    "banana",
+    "banana peel",
+    "fruit peel",
+    "orange peel",
+    "rice",
+    "chicken bone",
+    "leftover",
+    "pearls",
+    "pearl",
+    "bread",
+    "noodle",
+    "vegetable"
+   ],
+   "bin": "trash",
+   "hint": "Do blue bins like food?",
+   "why": "Food makes the clean recycling dirty.",
+   "source": "https://www.nea.gov.sg/ways-to-get-involved/know-your-recycling-contaminants",
+   "sourceSays": "Food and liquid waste is a common contaminant and should not go in the blue recycling bin.",
+   "readOn": "2026-12-22",
+   "checked": false
+  },
+  {
+   "id": "foam-box",
+   "say": "a foam box",
+   "emoji": "🍱",
+   "aliases": [
+    "foam box",
+    "foam",
+    "styrofoam",
+    "styrofoam box",
+    "styrofoam cup",
+    "foam cup",
+    "polystyrene"
+   ],
+   "bin": "trash",
+   "hint": "It is too bubbly to clean well.",
+   "why": "Foam is too hard to clean well.",
+   "source": "https://www.recycle.gov.sg/items/styrofoam-container",
+   "sourceSays": "No. Due to the porous and flimsy nature of styrofoam, it's hard to clean it enough to be recycled. Throw as trash.",
+   "readOn": "2026-12-22",
+   "checked": false
+  },
+  {
+   "id": "plastic-spoon",
+   "say": "a plastic spoon",
+   "emoji": "🥄",
+   "aliases": [
+    "plastic spoon",
+    "plastic fork",
+    "plastic knife",
+    "plastic cutlery",
+    "plastic utensil",
+    "disposable spoon",
+    "disposable fork"
+   ],
+   "bin": "trash",
+   "hint": "Is it big or tiny?",
+   "why": "It is too small to be recycled.",
+   "source": "https://www.recycle.gov.sg/items/plastic-spoon",
+   "sourceSays": "No. These are too small to be recycled. Throw as trash.",
+   "readOn": "2026-12-22",
+   "checked": false
+  },
+  {
+   "id": "chopsticks",
+   "say": "wooden chopsticks",
+   "emoji": "🥢",
+   "aliases": [
+    "chopstick",
+    "chopsticks",
+    "wooden chopsticks"
+   ],
+   "bin": "trash",
+   "hint": "Do they have oily food on them?",
+   "why": "Oily food stains make them hard to recycle.",
+   "source": "https://www.recycle.gov.sg/items/disposable-wooden-chopsticks",
+   "sourceSays": "No. The oily food stains that coat the surface makes it difficult to recycle. Throw as trash.",
+   "readOn": "2026-12-22",
+   "checked": false,
+   "plural": true
+  },
+  {
+   "id": "food-container",
+   "say": "a plastic food box",
+   "emoji": "🍱",
+   "aliases": [
+    "plastic food box",
+    "takeaway box",
+    "takeaway container",
+    "food container",
+    "plastic container",
+    "lunch container"
+   ],
+   "bin": "blue",
+   "hint": "Is it empty, clean and dry?",
+   "why": "Rinse it well first. No oily bits!",
+   "source": "https://www.recycle.gov.sg/items/plastic-takeaway-food-container",
+   "sourceSays": "Yes. blue recycling bins Empty, rinse and dry. Throw as trash if dirty/contaminated.",
+   "readOn": "2026-12-22",
+   "checked": false,
+   "note": "The page says: throw as trash if dirty or contaminated."
+  },
+  {
+   "id": "plastic-bag",
+   "say": "a plastic bag",
+   "emoji": "🛍️",
+   "aliases": [
+    "plastic bag",
+    "shopping bag",
+    "ziplock bag",
+    "ntuc bag",
+    "sandwich bag"
+   ],
+   "bin": "blue",
+   "hint": "Is it clean, dry and empty?",
+   "why": "Only clean, dry bags can be recycled.",
+   "source": "https://www.recycle.gov.sg/items/plastic-bag",
+   "sourceSays": "Yes. blue recycling bins Recycle if clean.",
+   "readOn": "2026-12-22",
+   "checked": false
+  },
+  {
+   "id": "snack-packet",
+   "say": "a snack packet",
+   "emoji": "🍿",
+   "aliases": [
+    "snack packet",
+    "snack bag",
+    "chip packet",
+    "chips packet",
+    "chip bag",
+    "crisp packet",
+    "potato chip bag",
+    "snack wrapper",
+    "biscuit wrapper"
+   ],
+   "bin": "trash",
+   "hint": "Look inside. Is it shiny?",
+   "why": "Its mixed layers are hard to separate.",
+   "source": "https://www.recycle.gov.sg/items/snacks-bag",
+   "sourceSays": "No. These are made of mixed materials, and they can be difficult to separate. Throw as trash.",
+   "readOn": "2026-12-22",
+   "checked": false
+  },
+  {
+   "id": "sweet-wrapper",
+   "say": "a sweet wrapper",
+   "emoji": "🍬",
+   "aliases": [
+    "sweet wrapper",
+    "candy wrapper",
+    "chocolate wrapper",
+    "wrapper"
+   ],
+   "bin": "trash",
+   "hint": "It mixes different thin materials.",
+   "why": "Its mixed layers are hard to separate.",
+   "source": "https://www.recycle.gov.sg/items/sweet-wrapper",
+   "sourceSays": "No. These are made of mixed materials, and they can be difficult to separate. Throw as trash.",
+   "readOn": "2026-12-22",
+   "checked": false
+  },
+  {
+   "id": "foil",
+   "say": "clean foil",
+   "emoji": "🍫",
+   "aliases": [
+    "foil",
+    "aluminium foil",
+    "tin foil",
+    "foil tray",
+    "aluminium tray"
+   ],
+   "bin": "blue",
+   "hint": "Foil is metal. Is it clean?",
+   "why": "Only clean, dry foil can be recycled.",
+   "source": "https://www.recycle.gov.sg/items/aluminium-foil",
+   "sourceSays": "Yes. blue recycling bins Empty, rinse and dry. Throw as trash if dirty/contaminated.",
+   "readOn": "2026-12-22",
+   "checked": false
+  },
+  {
+   "id": "phone",
+   "say": "an old phone",
+   "emoji": "📱",
+   "aliases": [
+    "phone",
+    "mobile phone",
+    "handphone",
+    "hand phone",
+    "iphone",
+    "smartphone"
+   ],
+   "bin": "ewaste",
+   "hint": "Does it use power?",
+   "why": "Take it there with a grown-up.",
+   "source": "https://www.recycle.gov.sg/items/mobile-phone",
+   "sourceSays": "Yes. E-waste collection points (ALBA, SGRecycle-Virogreen, Shell-Metalo or KGS) Recycle at e-waste bins that accept ICT equipments.",
+   "readOn": "2026-12-22",
+   "checked": false
+  },
+  {
+   "id": "tablet",
+   "say": "an old tablet",
+   "emoji": "📱",
+   "aliases": [
+    "ipad",
+    "tablet computer",
+    "tablet",
+    "laptop",
+    "computer"
+   ],
+   "bin": "ewaste",
+   "hint": "Does it use power?",
+   "why": "Take it there with a grown-up.",
+   "source": "https://www.recycle.gov.sg/items/tablet-computer",
+   "sourceSays": "Yes. E-waste collection points (ALBA, SGRecycle-Virogreen, Shell-Metalo or KGS) Recycle at e-waste bins that accept ICT equipments.",
+   "readOn": "2026-12-22",
+   "checked": false,
+   "note": "Source page is for tablets. The site also lists laptops and computers separately."
+  },
+  {
+   "id": "charger",
+   "say": "an old charger",
+   "emoji": "🔌",
+   "aliases": [
+    "charger",
+    "cable",
+    "charging cable",
+    "plug",
+    "adapter",
+    "earphone",
+    "headphone",
+    "power bank"
+   ],
+   "bin": "ewaste",
+   "hint": "Does it use power?",
+   "why": "Take it there with a grown-up.",
+   "source": "https://www.recycle.gov.sg/items/charger",
+   "sourceSays": "Yes. E-waste collection points (ALBA, SGRecycle-Virogreen, Shell-Metalo or KGS) Recycle at e-waste bins that accept ICT equipments.",
+   "readOn": "2026-12-22",
+   "checked": false
+  },
+  {
+   "id": "battery",
+   "say": "an old battery",
+   "emoji": "🔋",
+   "aliases": [
+    "battery",
+    "batteries",
+    "aa battery",
+    "rechargeable battery",
+    "dead battery",
+    "toy battery"
+   ],
+   "bin": "ewaste",
+   "hint": "Batteries can start fires in bins.",
+   "why": "Take it there with a grown-up.",
+   "source": "https://www.recycle.gov.sg/items/alkaline-battery",
+   "sourceSays": "Yes. E-waste collection points (ALBA, SGRecycle-Virogreen, Shell-Metalo or KGS) Recycle at e-waste bins that accept ICT equipments.",
+   "readOn": "2026-12-22",
+   "checked": false,
+   "alsoSee": "https://www.nea.gov.sg/ways-to-get-involved/how-to-recycle-right"
+  },
+  {
+   "id": "light-bulb",
+   "say": "an old light bulb",
+   "emoji": "💡",
+   "aliases": [
+    "light bulb",
+    "bulb",
+    "lamp"
+   ],
+   "bin": "ewaste",
+   "hint": "It is a lamp. It used power.",
+   "why": "Let a grown-up take it there.",
+   "source": "https://www.recycle.gov.sg/items/light-bulb",
+   "sourceSays": "Yes. E-waste collection points (ALBA, SGRecycle-Virogreen, Shell-Metalo or KGS) Recycle at e-waste bins that accept lamps/lighting.",
+   "readOn": "2026-12-22",
+   "checked": false
+  },
+  {
+   "id": "toy",
+   "say": "an old toy",
+   "emoji": "🧸",
+   "aliases": [
+    "toy",
+    "soft toy",
+    "plushie",
+    "teddy",
+    "teddy bear",
+    "toy car",
+    "lego",
+    "doll"
+   ],
+   "bin": "give",
+   "hint": "Could another child play with it?",
+   "why": "Another child can play with it.",
+   "source": "https://www.recycle.gov.sg/items/toy",
+   "sourceSays": "No. These are made of mixed materials, and they can be difficult to separate. Consider donating them instead, if they're in good condition. Donate if can be reused.",
+   "readOn": "2026-12-22",
+   "checked": false,
+   "note": "If it is broken and cannot be reused, NEA says general waste."
+  },
+  {
+   "id": "clothes",
+   "say": "old clothes",
+   "emoji": "👕",
+   "aliases": [
+    "clothes",
+    "clothe",
+    "shirt",
+    "t shirt",
+    "dress",
+    "pants",
+    "shorts",
+    "uniform",
+    "jacket",
+    "sock"
+   ],
+   "bin": "give",
+   "hint": "Could someone else wear them?",
+   "why": "Use a textile bin or donate them.",
+   "source": "https://www.recycle.gov.sg/items/clothes",
+   "sourceSays": "Yes. Cloop textile recycling bins Donate at Cloop recycling bins.",
+   "readOn": "2026-12-22",
+   "checked": false,
+   "plural": true
+  },
+  {
+   "id": "shoes",
+   "say": "old shoes",
+   "emoji": "👟",
+   "aliases": [
+    "shoe",
+    "shoes",
+    "school shoes",
+    "sports shoes",
+    "sneaker"
+   ],
+   "bin": "give",
+   "hint": "Could someone else wear them?",
+   "why": "Use a textile bin or donate them.",
+   "source": "https://www.recycle.gov.sg/items/school-shoes",
+   "sourceSays": "Yes. Cloop textile recycling bins Donate at Cloop recycling bins.",
+   "readOn": "2026-12-22",
+   "checked": false,
+   "plural": true
+  },
+  {
+   "id": "pen",
+   "say": "a pen or pencil",
+   "emoji": "✏️",
+   "aliases": [
+    "pen",
+    "pencil",
+    "marker",
+    "ballpoint pen"
+   ],
+   "bin": "trash",
+   "hint": "It is small, with mixed parts.",
+   "why": "It is small, with mixed parts.",
+   "source": "https://www.recycle.gov.sg/items/pen",
+   "sourceSays": "No. These are made of mixed materials, and they can be difficult to separate. Also too small to recycle. Throw as trash. Donate if can be reused.",
+   "readOn": "2026-12-22",
+   "checked": false
+  },
+  {
+   "id": "eraser",
+   "say": "an eraser",
+   "emoji": "🧽",
+   "aliases": [
+    "eraser",
+    "rubber eraser"
+   ],
+   "bin": "trash",
+   "hint": "Is rubber paper, glass or metal?",
+   "why": "Rubber erasers cannot be recycled here.",
+   "source": "https://www.recycle.gov.sg/items/eraser",
+   "sourceSays": "No. These are made of synthetic materials (rubber) and not recyclable. Throw as trash. Donate if can be reused.",
+   "readOn": "2026-12-22",
+   "checked": false
+  },
+  {
+   "id": "mug",
+   "say": "an old mug",
+   "emoji": "☕",
+   "aliases": [
+    "mug",
+    "ceramic mug",
+    "ceramic cup",
+    "porcelain",
+    "ceramic plate",
+    "ceramic bowl"
+   ],
+   "bin": "trash",
+   "hint": "Is it clay, not glass?",
+   "why": "Ceramics are hard to grind up.",
+   "source": "https://www.recycle.gov.sg/items/ceramic-mug",
+   "sourceSays": "No. It is difficult for recycling centers to grind up ceramics to recycle them. Throw as trash. Donate if can be reused.",
+   "readOn": "2026-12-22",
+   "checked": false,
+   "accept": [
+    "give"
+   ],
+   "note": "Page adds: donate if it can be reused."
+  },
+  {
+   "id": "receipt",
+   "say": "a receipt",
+   "emoji": "🧾",
+   "aliases": [
+    "receipt"
+   ],
+   "bin": "blue",
+   "hint": "Is it clean, dry paper?",
+   "why": "Clean receipts can be recycled here.",
+   "source": "https://www.recycle.gov.sg/items/receipt",
+   "sourceSays": "Yes. blue recycling bins Recycle if clean.",
+   "readOn": "2026-12-22",
+   "checked": false
+  },
+  {
+   "id": "drink-carton",
+   "say": "a drink carton",
+   "emoji": "🧃",
+   "aliases": [
+    "drink carton",
+    "drinks carton"
+   ],
+   "bin": "blue",
+   "hint": "Is it empty, rinsed and flat?",
+   "why": "Empty, rinse and flatten it first.",
+   "source": "https://www.recycle.gov.sg/items/drink-packet",
+   "sourceSays": "Yes. blue recycling bins Empty, rinse and dry. Flatten and fold.",
+   "readOn": "2026-12-22",
+   "checked": false
+  },
+  {
+   "id": "stained-coffee-cup",
+   "say": "a stained coffee cup",
+   "aliases": [
+    "stained coffee cup",
+    "dirty coffee cup",
+    "coffee stained cup"
+   ],
+   "emoji": "☕",
+   "bin": "trash",
+   "why": "Coffee stains can spoil clean paper.",
+   "source": "https://www.recycle.gov.sg/items/coffee-cup",
+   "sourceSays": "Coffee cup: recyclable. The rule for a cup that stays stained is ours, to match the sorting game.",
+   "checked": false,
+   "note": "A clean coffee cup is blue on recycle.gov.sg. Check that a stained one should be rubbish."
+  }
+ ],
+ "whyBin": {
+  "blue": {
+   "lines": [
+    "Clean things can be made into new things.",
+    "Dirty things cannot be recycled."
+   ],
+   "source": "https://www.nea.gov.sg/ways-to-get-involved/how-to-recycle-right",
+   "sourceSays": "Items contaminated with food or liquids [...] cannot be recycled.",
+   "checked": false
+  },
+  "trash": {
+   "lines": [
+    "About 4 in 10 blue bin things are mistakes.",
+    "You just stopped one!"
+   ],
+   "source": "https://www.nea.gov.sg/ways-to-get-involved/know-your-recycling-contaminants",
+   "sourceSays": "About 40 percent of items in recycling bins are contaminants.",
+   "checked": false
+  },
+  "ewaste": {
+   "lines": [
+    "Its parts can be made into new things.",
+    "Some bits inside can be harmful."
+   ],
+   "source": "https://www.nea.gov.sg/ways-to-get-involved/recycle-e-waste",
+   "sourceSays": "Recycled material goes into making new products. It also contains small amounts of heavy metals and substances of concern.",
+   "checked": false
+  },
+  "give": {
+   "lines": [
+    "Someone else can use it.",
+    "That means less rubbish!"
+   ],
+   "source": null,
+   "sourceSays": null,
+   "checked": false
+  }
+ },
+ "asks": [
+  {
+   "id": "start-pizza",
+   "q": "Can I recycle a pizza box?",
+   "item": "pizza-box"
+  },
+  {
+   "id": "rubbish",
+   "q": "Where does our rubbish go?",
+   "any": [
+    "where rubbish go",
+    "rubbish go",
+    "landfill",
+    "semakau",
+    "burn rubbish",
+    "what happens to rubbish",
+    "what happen to rubbish"
+   ],
+   "lines": [
+    "Most of it is burned in special plants.",
+    "The ash goes to Semakau Landfill."
+   ],
+   "next": [
+    "less",
+    "sea",
+    "recycling"
+   ],
+   "source": "https://www.nea.gov.sg/our-services/waste-management/waste-management-infrastructure"
+  },
+  {
+   "id": "tencent",
+   "q": "What is the 10-cent mark?",
+   "any": [
+    "10 cent",
+    "ten cent",
+    "deposit mark",
+    "return right",
+    "10c"
+   ],
+   "lines": [
+    "It is on some drink bottles and cans.",
+    "Return them to a machine and get 10 cents!"
+   ],
+   "next": [
+    "recycling",
+    "less",
+    "mistakes"
+   ],
+   "link": { "page": "map", "label": "Find a machine", "find": "Return Machines" },
+   "source": "https://www.returnright.sg"
+  },
+  {
+   "id": "less",
+   "q": "How can I make less rubbish?",
+   "any": [
+    "less rubbish",
+    "less waste",
+    "help the earth",
+    "help earth",
+    "save the earth",
+    "save earth",
+    "help the planet",
+    "save the planet",
+    "what can i do"
+   ],
+   "lines": [
+    "Bring your own bottle and bag.",
+    "Use things again before you throw them away."
+   ],
+   "next": [
+    "rubbish",
+    "sea",
+    "mistakes"
+   ],
+   "link": {
+    "page": "missions",
+    "label": "See this week's missions"
+   }
+  },
+  {
+   "id": "sea",
+   "q": "Why is the sea dirty?",
+   "any": [
+    "sea",
+    "ocean",
+    "beach",
+    "turtle",
+    "whale"
+   ],
+   "lines": [
+    "Rubbish dropped on land can end up in the sea.",
+    "Using a bin every time helps sea animals."
+   ],
+   "next": [
+    "less",
+    "rubbish",
+    "recycling"
+   ],
+   "source": "https://www.nea.gov.sg/resources/faqs/waste-management"
+  },
+  {
+   "id": "recycling",
+   "q": "What is recycling?",
+   "any": [
+    "why recycle",
+    "why do we recycle",
+    "why should i recycle",
+    "what is recycling",
+    "why must we recycle",
+    "why is recycling"
+   ],
+   "lines": [
+    "Recycling turns old things into new things.",
+    "That means we throw away less."
+   ],
+   "next": [
+    "mistakes",
+    "rubbish",
+    "less"
+   ],
+   "source": "https://www.nea.gov.sg/ways-to-get-involved/how-to-recycle-right"
+  },
+  {
+   "id": "ewaste",
+   "q": "What is e-waste?",
+   "any": [
+    "what is e waste",
+    "what is ewaste",
+    "what e waste"
+   ],
+   "lines": [
+    "E-waste is old stuff that used power.",
+    "Its parts can be made into new things."
+   ],
+   "next": [
+    "rubbish",
+    "less",
+    "recycling"
+   ],
+   "place": "ewaste",
+   "source": "https://www.nea.gov.sg/ways-to-get-involved/recycle-e-waste"
+  },
+  {
+   "id": "mistakes",
+   "q": "Do people put wrong things in?",
+   "any": [
+    "mistake",
+    "wrong thing",
+    "how many"
+   ],
+   "lines": [
+    "Yes! About 4 in 10 blue bin things are mistakes.",
+    "You can practise in Bin Blitz."
+   ],
+   "next": [
+    "less",
+    "rubbish",
+    "tencent"
+   ],
+   "link": {
+    "page": "game",
+    "label": "Play Bin Blitz"
+   },
+   "source": "https://www.nea.gov.sg/ways-to-get-involved/know-your-recycling-contaminants"
+  }
+ ],
+ "starters": [
+  "start-pizza",
+  "rubbish",
+  "tencent",
+  "less"
+ ]
+}

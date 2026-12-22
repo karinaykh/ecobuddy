@@ -1904,131 +1904,45 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
 <script>
 // buddy.js
 (() => {
-  const guide = 'https://www.cgs.gov.sg/recycleright/how-to-recycle-right/';
-  const mistakes = 'https://www.cgs.gov.sg/recycleright/know-your-contaminants/';
-  const deposit = 'https://www.returnright.sg/faq';
+  // Ask Buddy: the helper lives in buddy-ai/. See buddy-ai/README.md.
+  // leaveBuddy() closes its camera, microphone and paid voice. go() calls it on every page change.
+  let helper = null, visit = 0;
+  window.leaveBuddy = () => { visit++; helper?.destroy(); helper = null; };
+  async function openBuddy(place, question) {
+    const mine = ++visit;
+    place.innerHTML = `<div class="eb-wait"><span>${mascot({view:'front', pose:'think'})}</span><p role="status">Buddy is coming…</p></div>`;
+    try {
+      const { mountBuddy } = await import('./buddy-ai/buddy.js');
+      if (mine !== visit) return;
+      const next = await mountBuddy(place, { name: state.name, ask: typeof question === 'string' ? question : undefined });
+      if (mine !== visit) return next.destroy();
+      helper = next;
+    } catch (error) {
+      console.error(error);
+      if (mine !== visit) return;
+      place.innerHTML = `<div class="eb-wait"><span>${mascot({view:'front', pose:'oops'})}</span><p role="status">Oops! Buddy can’t chat right now.</p><button>Try again</button></div>`;
+      place.querySelector('button').onclick = () => openBuddy(place, question);
+    }
+  }
+  window.addEventListener('pagehide', () => leaveBuddy());
 
-  // First match wins. Check hazards, exceptions and contaminants before materials.
-  const tips = [
-    [/\b(broken|sharp|shards?|cracked|leaking|swollen|chemicals?|medicines?|needles?|paint|hazardous|dangerous)\b/i,
-      'Leave it where it is. Keep your hands away and ask a grown-up to help check the right disposal method.'],
-    [/\b(batter(y|ies)|phones?|mobiles?|electronics?|e-waste|chargers?|power ?banks?|bulbs?|laptops?|tablets?|computers?)\b/i,
-      'Keep electronics and batteries out of blue bins. Ask a grown-up to find an e-waste point that takes your item.', 'Find a point', 'map'],
-    [/\b(shoes?|clothes|clothing|shirts?|toys?|plushies?|tedd(y|ies)|furniture|luggage)\b/i,
-      'Keep these out of blue bins. If yours is still in good shape, who could use it next? Ask a grown-up about donating it.'],
-    [/\b(tissues?|napkins?|paper towels?|toilet paper|kitchen roll)\b/i,
-      'Even clean tissues and paper towels go in general waste. Try a washable cloth for little spills.'],
-    [/\b(pizza|greasy|oily|stained|soggy|dirty|wet)\b/i,
-      'Keep dirty things out of the blue bin. Tear off any clean, dry cardboard to recycle. Greasy pizza box pieces go in general waste.'],
-    [/\b(styrofoam|polystyrene|foam|plastic (spoons?|forks?|utensils?|knives|cutlery))\b/i,
-      'Foam boxes and plastic cutlery go in general waste. Try bringing your own lunch box and spoon tomorrow.'],
-    [/\b(food waste|scraps?|fruit|bananas?|peels?|leftovers?|rice|apples?|chicken|bread)\b/i,
-      'No food in the blue bin. Even a little sauce can spoil clean paper. Try taking a small serving first and going back for more if you’re hungry.'],
-    [/\b(glass (bottles?|jars?)|jars?)\b/i,
-      'Ask a grown-up to handle glass. An empty, clean glass food jar or drink bottle can go in the blue bin.', '', '', guide],
-    [/\b(plastic bottles?|water bottles?|drink bottles?|drink cans?|soda cans?|deposit|return right|refund|cans)\b|^(can|bottles?)[?!.]*$/i,
-      'Check your plastic drink bottle or metal drink can for the 10¢ mark. If marked, empty it, keep its shape and barcode, and use a Return Right machine to get the deposit back. Unmarked? Recycle it clean and empty in the blue bin.', 'Find a point', 'map', deposit],
-    [/\bcartons?\b/i,
-      'Singapore accepts empty, washed drink cartons in the blue bin. Flatten yours first!', '', '', guide],
-    [/\b(newspapers?|cardboard|magazines?|office paper|drawing paper|printer paper|paper boxes?)\b|^paper[?!.]*$/i,
-      'Clean, dry paper and cardboard can go in the blue bin. Try drawing on both sides before you recycle a sheet.', '', '', guide],
-    [/\b(reuse|reduce|less waste|save waste|cut waste|refill)\b/i,
-      'Pick a refillable bottle and fill it before school. Use it for five school days instead of buying one bottle a day. That’s five bottles skipped!', 'Try a mission', 'missions', guide],
-    [/\b(why|after|sorted|sorting|truck|journey|what happens|how does)\b/i,
-      'A truck takes recycling to a sorting centre. Machines and people separate materials like paper and metal. Clean material can become something new!', 'Look inside a bottle', 'explore', guide],
-    [/\b(where|map|nearby|points?|locations?)\b/i,
-      'Let’s look for a place with a grown-up. Check what it takes before you head out.', 'Open map', 'map', guide]
-  ];
-
-
-  // Opens the chat with a question already asked. A game can pass the answer it already knows.
-  window.askBuddy = (question, answer = '') => go('buddy', {question, answer});
+  // Opens the chat with a question already asked.
+  window.askBuddy = question => go('buddy', question);
   // Games: why does this thing go in that bin?
-  window.askWhy = (name, bin, answer) => {
+  window.askWhy = (name, bin) => {
     const thing = name.toLowerCase(), many = /ies$/.test(thing), one = many ? thing : (/^(?!us)[aeiou]/.test(thing) ? 'an ' : 'a ') + thing;
-    askBuddy(bin === 'recycle' ? `Why can I recycle ${one}?` : bin === 'ewaste' ? `Why ${many ? 'do' : 'does'} ${one} need the e-waste bin?` : `Why can’t I recycle ${one}?`, answer);
+    askBuddy(bin === 'recycle' ? `Why can I recycle ${one}?` : bin === 'ewaste' ? `Why ${many ? 'do' : 'does'} ${one} need the e-waste bin?` : `Why can’t I recycle ${one}?`);
   };
 
-  window.buddy = (root, {question, answer: known} = {}) => {
+  window.buddy = (root, question) => {
     root.innerHTML = `<style>
-      .eb-tutor{display:grid;max-width:860px;margin:0 auto;color:white;text-align:left;line-height:1.4}
-      .eb-tutor>section{min-width:0;padding:clamp(18px,3vw,36px);border-radius:30px}
-      .eb-tutor h1,.eb-tutor h2,.eb-tutor p{margin:0}
-      .eb-tutor h1,.eb-tutor h2{font-size:clamp(35px,5vw,60px);letter-spacing:-.045em;line-height:1.02;font-weight:1000;color:inherit}
-      .eb-tutor p{font-size:17px;font-weight:750}
-      .eb-tutor button,.eb-tutor input{font:inherit;min-height:46px;cursor:pointer;font-weight:850}
-      .eb-tutor a{color:inherit;font-size:15px;text-underline-offset:3px;font-weight:800;display:inline-flex;align-items:center;min-height:44px}
-      .eb-chat{background:linear-gradient(145deg,#1951e3,#162e84);display:flex;flex-direction:column;gap:18px}
-      .eb-chat header{display:flex;align-items:center;gap:14px;position:static;background:none;width:auto;height:auto;padding:0}
-      .eb-face{width:clamp(90px,11vw,130px);aspect-ratio:86/69;flex-shrink:0}.eb-chat header h1{overflow-wrap:anywhere}
-      .eb-chat header p{color:#c1ff56;font-weight:900}
-      .eb-chat-log{overflow:auto;max-height:320px;overflow-wrap:anywhere;scrollbar-width:thin;padding-right:4px}
-      .eb-chat-log p{background:white;color:#0c1e49;border-radius:21px 21px 21px 4px;padding:14px 17px;width:fit-content;max-width:94%}
-      .eb-chat-log p+ p{margin-top:12px}
-      .eb-chat-log p.eb-sent{margin-left:auto;background:#c2ff5a;border-radius:21px 21px 4px 21px}
-      .eb-chat-log button{display:block;margin-top:10px;border:0;border-radius:16px;padding:5px 13px;background:#133281;color:white}
-      .eb-chat-options{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
-      .eb-chat-options button{background:#112a76;border:1px solid #88aeff;color:white;border-radius:24px;padding:7px 14px}
-      .eb-chat-options button:hover,.eb-chat-log button:hover{background:#c2ff5a;color:#101831}
-      .eb-chat form{display:flex;gap:8px}
-      .eb-chat form input{min-width:0;flex:1;border:0;background:white;color:#101831;border-radius:17px;cursor:text;padding:12px}
-      .eb-chat form button{border-radius:17px;padding:10px 17px;background:#c2ff5a;color:#101831;border:0}
-      .eb-chat small{font-size:15px;line-height:1.35;font-weight:700}
-      .eb-tutor :focus-visible{outline:3px solid white;outline-offset:3px;box-shadow:0 0 0 6px #152052}
-      @media(max-width:800px){.eb-chat-log{max-height:260px}}
-    </style>
-    <div class="eb-tutor">
-      <section class="eb-chat" aria-label="Recycling helper">
-        <header><span class="eb-face">${mascotHead()}</span><div><h1>Ask ${buddyName()}</h1><p>Singapore recycling helper</p></div></header>
-        <div class="eb-chat-log" role="log" aria-label="Your chat with ${buddyName()}" tabindex="0">
-          <p>Hi! What’s in your hand? Pick a question or type one item to see where it goes.</p>
-        </div>
-        <div class="eb-chat-options">
-          ${['Pizza box?', 'Plastic bottle?', 'Old phone?', 'Tissues?', 'How can I reuse?', 'What happens next?'].map(q=>`<button type="button">${q}</button>`).join('')}
-        </div>
-        <form autocomplete="off"><input type="text" maxlength="90" required aria-label="Ask about one item" placeholder="Try “old toys”"><button>Ask ↗</button></form>
-        <small>${buddyName()} matches words to tips on this device. Leave names and addresses out. Your chat clears when you leave this page.</small>
-      </section>
-    </div>`;
-
-    const chat = root.querySelector('.eb-chat-log');
-    const input = root.querySelector('.eb-chat input');
-    function ask(question, known) {
-      if (!question) return input.focus();
-      const tip = known ? [null, known] : tips.find(([pattern]) => pattern.test(question));
-      const [, answer, action, route, source = mistakes] = tip ||
-        [null, 'I’m not sure. Try just one word like “cardboard”, or check the guide with a grown-up before you put it in the blue bin.', '', '', guide];
-      const sent = document.createElement('p');
-      sent.className = 'eb-sent';
-      sent.textContent = question;
-      const reply = document.createElement('p');
-      reply.textContent = answer;
-      if (action) {
-        const button = document.createElement('button');
-        button.textContent = action + ' →';
-        button.onclick = () => go(route);
-        reply.append(button);
-      }
-      const link = document.createElement('a');
-      link.href = source;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.textContent = source === deposit ? 'Return Right ↗' : 'Clean & Green SG ↗';
-      if (!action) reply.append(document.createElement('br'));
-      reply.append(link);
-      chat.append(sent, reply);
-      chat.scrollTop = chat.scrollHeight;
-    }
-    // A click also covers Enter, and works in previews that block form submission.
-    root.querySelector('.eb-chat form button').onclick = event => {
-      event.preventDefault();
-      ask(input.value.trim());
-      input.value = '';
-    };
-    root.querySelectorAll('.eb-chat-options button').forEach(button => {
-      button.onclick = () => ask(button.textContent);
-    });
-    if (question) ask(question, known);
+      .eb-live{min-width:0;min-height:640px}
+      .eb-wait{min-height:640px;border-radius:32px;background:#cbfaf3;color:#0c4a20;display:grid;place-content:center;justify-items:center;gap:14px}
+      .eb-wait span{width:210px;aspect-ratio:930/1110}.eb-wait p{margin:0;font:700 28px Fredoka,Nunito,sans-serif}
+      .eb-wait button{border-radius:30px;padding:10px 26px;background:#0f4a22;color:#fff}
+      @media(max-width:720px){.eb-live{overflow:hidden;border-radius:26px}.eb-live,.eb-wait{min-height:calc(100dvh - 158px)}}
+    </style><div class="eb-live"></div>`;
+    openBuddy(root.querySelector('.eb-live'), question);
   };
 })();
 
@@ -2248,7 +2162,7 @@ function settings(){
  const box=$('#info')
  box.innerHTML=`<button class="close" aria-label="Close" onclick="this.closest('dialog').close()">×</button><h2>Family guide</h2>
  <p>Pick an object, pull it apart, then practise in Bin Blitz. Questions and games reset at midnight in Singapore. New missions come every Monday.</p>
- <p>Ask Buddy matches keywords offline. The map shows listed recycling places. Places can change, so check with a grown-up before travelling.</p>
+ <p>Ask Buddy helps your child choose the right bin. Without live AI, answers come from our built-in list. With live AI on, voice and photos go to OpenAI, so let a grown-up do the talking. The map shows listed recycling places. Places can change, so check with a grown-up before travelling.</p>
  <p>Videos stay on this device and are for a grown-up to review. Coins, rankings and outfits are for play. ${local?'Progress is saved in this browser.':'Storage unavailable. Progress lasts for this visit.'}</p>
  <h3>How coins work</h3><p>Buddy’s questions: ${COINS.question} coins each, ${COINS.questionsPerDay} a day. Games: up to ${COINS.gameFinish+COINS.gameGoal} coins each, once a day. Missions: ${COINS.mission} coins each. All ${weeklyTasks().length} in one week, Monday to Sunday: ${COINS.weekBonus} more. Exploring is always free, and coins are never taken away.</p>
  <h3>For grown-ups</h3><p>Plan a recycling walk with other families. Share the meeting point privately and keep children’s videos off group chats.</p>
@@ -2274,7 +2188,7 @@ function go(page,index,back=false){
  const root=$('main')
  drawStats() // The missions count starts again every Monday.
  window.EcoAtlas?.unmount()
- root.replaceChildren();root.focus({preventScroll:true});views[page](root,index)
+ leaveBuddy();root.replaceChildren();root.focus({preventScroll:true});views[page](root,index)
  document.title=(labels[page]||(page==='quiz'?'Buddy’s questions':'Ask '+state.name))+' · EcoBuddy'
  scrollTo(0,0)
 }

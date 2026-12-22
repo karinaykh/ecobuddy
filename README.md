@@ -29,7 +29,15 @@ git clone https://github.com/karinaykh/ecobuddy.git
 cd ecobuddy
 ```
 
-Open `index.html` in a browser. Keep `mascot.js`, `coins.js` and `questions.js` in the same folder: the app stays blank without them.
+Start the app from this folder, then open http://localhost:8800 in a browser:
+
+```bash
+python3 -m http.server 8800 --bind 127.0.0.1
+```
+
+Opening `index.html` by double-clicking also works, except for Ask Buddy. For Buddy's live AI (camera, voice and open questions), follow [`buddy-ai/README.md`](buddy-ai/README.md). Never put an API key in this repo.
+
+Keep `mascot.js`, `coins.js` and `questions.js` in the same folder: the app stays blank without them.
 
 - Try the shop with 500 coins: add `?demo` to the address (`index.html?demo#rewards`). Nothing is saved, and a refresh starts again.
 - Change shop names and prices: edit `OUTFITS` and `SPOTS` in `mascot.js`.

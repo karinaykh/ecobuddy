@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ask Buddy</title>
+<style>body{margin:0;background:#101831;padding:clamp(8px,2vw,24px)}main{max-width:1220px;margin:auto}</style></head>
+<body><main id="buddy"></main>
+<script type="module">
+  // The chat by itself, for the team. Children use it inside the app: Home, then "Ask Buddy".
+  import { mountBuddy } from './buddy.js'
+  const q = new URLSearchParams(location.search)
+  window.events = []
+  window.buddyTest = await mountBuddy(document.getElementById('buddy'), { name: q.get('name') || undefined, ask: q.get('ask') || undefined, onEvent: (type, detail) => window.events.push({ type, ...detail }) })
+</script></body></html>
