@@ -153,3 +153,16 @@ test('reader gets the first line before the audio, and keeps it when audio fails
     }
   }
 })
+
+test('an audio stream has a separate eight-second allowance after a slow text response', async t => {
+  const timeouts = []
+  t.mock.method(AbortSignal, 'timeout', ms => {
+    timeouts.push(ms)
+    return new AbortController().signal
+  })
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ reply: checked }))
+  await ask(question.text, { k, ai:true })
+  await ask(question.text, { k, ai:true, readAloud:true })
+  await ask('', { k, ai:true, photo:'mock' })
+  assert.deepEqual(timeouts, [16_000, 24_000, 26_000])
+})
