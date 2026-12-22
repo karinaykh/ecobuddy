@@ -203,12 +203,47 @@ const V=(...v)=>new T.Vector3(...v),pi=Math.PI, navy=0x182547,ink=0x101a3a,cyan=
 const group=(parent,x=0,y=0,z=0)=>{let g=new T.Group();parent.add(g);g.position.set(x,y,z);return g}
 const materials=new Map(),geos=new Map()
 function geo(key,create){if(!geos.has(key))geos.set(key,create());return geos.get(key)}
+// Build the two flat faces explicitly. Keep Three's bevel and side walls.
+// The frame joins corresponding inner and outer points, leaving the centre open.
+function capped(shape,opts,triangles){
+ const shell=new T.ExtrudeGeometry(shape,opts)
+ const walls=shell.groups[1].start
+ const points=shape.extractPoints(opts.curveSegments||12)
+ function ring(list){
+  if(list[0].equals(list.at(-1)))list.pop()
+  return list
+ }
+ const outer=ring(points.shape),inner=points.holes.length?ring(points.holes[0]):[]
+ const coords=[],n=outer.length,bevel=opts.bevelEnabled===false?0:opts.bevelThickness
+ function face(a,b,c){
+  if((b.x-a.x)*(c.y-a.y)<(b.y-a.y)*(c.x-a.x))[b,c]=[c,b]
+  for(const p of [a,b,c])coords.push(p.x,p.y,opts.depth+bevel)
+  for(const p of [c,b,a])coords.push(p.x,p.y,-bevel)
+ }
+ if(triangles){
+  for(const [a,b,c] of triangles)face(outer[a],outer[b],outer[c])
+ }else for(let i=0;i<n;i++){
+  const j=(i+1)%n
+  if(inner.length){
+   face(outer[i],outer[j],inner[i])
+   face(inner[i],outer[j],inner[j])
+  }else face({x:0,y:0},outer[i],outer[j])
+ }
+ const pos=shell.attributes.position.array
+ for(let i=walls*3;i<pos.length;i++)coords.push(pos[i])
+ const solid=new T.BufferGeometry()
+ solid.setAttribute('position',new T.Float32BufferAttribute(coords,3))
+ solid.computeVertexNormals()
+ solid.setIndex(Array.from({length:coords.length/3},(_,i)=>i))
+ solid.userData.panel=true
+ return solid
+}
 function mesh(g,shape,c,x=0,y=0,z=0,a=1){
  let key=c+':'+a
  if(!materials.has(key))materials.set(key,new T.MeshStandardMaterial({color:c,roughness:c===metal?.32:.55,metalness:c===metal?.32:0,transparent:a<1,opacity:a,depthWrite:a===1,side:a<1?T.DoubleSide:T.FrontSide}))
  let m=new T.Mesh(shape,materials.get(key))
  // Add a subtle colour ramp to the polished display faces.
- if((c===cyan||c===lav||c===green||c===navy||c===lime)&&shape.type==='ExtrudeGeometry'){
+ if((c===cyan||c===lav||c===green||c===navy||c===lime)&&shape.userData.panel){
   if(!shape.attributes.color){
    shape.computeBoundingBox()
    let b=shape.boundingBox,attr=shape.attributes.position,colors=[]
@@ -234,7 +269,7 @@ function box(g,c,x,y,z,w,h,d,r=.035,a=1){
 function slab(g,c,w,h,d,r,z=0,x=0,y=0,a=1){
  let shape=geo('s'+[w,h,d,r],()=>{let s=new T.Shape(),u=w/2,v=h/2
  s.moveTo(-u+r,-v);s.lineTo(u-r,-v);s.quadraticCurveTo(u,-v,u,-v+r);s.lineTo(u,v-r);s.quadraticCurveTo(u,v,u-r,v);s.lineTo(-u+r,v);s.quadraticCurveTo(-u,v,-u,v-r);s.lineTo(-u,-v+r);s.quadraticCurveTo(-u,-v,-u+r,-v)
- return new T.ExtrudeGeometry(s,{depth:d,bevelThickness:.012,bevelSize:.012,bevelSegments:2,curveSegments:6}).translate(0,0,-d/2)})
+ return capped(s,{depth:d,bevelThickness:.012,bevelSize:.012,bevelSegments:2,curveSegments:6}).translate(0,0,-d/2)})
  return mesh(g,shape,c,x,y,z,a)
 }
 function ball(g,c,x,y,z,w,h=w,d=w,a=1){let m=mesh(g,geo('ball',()=>new T.SphereGeometry(1,26,18)),c,x,y,z,a);m.scale.set(w,h,d);return m}
@@ -253,7 +288,7 @@ function face(g,x,y,z,r=.47,base=lime){
 function bolt(g,z,s=1){
  let f=group(g,0,0,z);f.scale.setScalar(s)
  let pts=[[.2,.65],[-.37,-.07],[.01,-.07],[-.18,-.65],[.38,.12],[.02,.12]]
- mesh(f,geo('bolt',()=>new T.ExtrudeGeometry(new T.Shape(pts.map(([x,y])=>new T.Vector2(x,y))),{depth:.015,bevelEnabled:false})),lime)
+ mesh(f,geo('bolt',()=>capped(new T.Shape(pts.map(([x,y])=>new T.Vector2(x,y))),{depth:.015,bevelEnabled:false},[[0,1,2],[0,2,5],[2,3,4],[2,4,5]])),lime)
 }
 function board(g,w,h){
  slab(g,green,w,h,.09,.12)
@@ -267,7 +302,7 @@ function board(g,w,h){
 function cell(g){cyl(g,navy,0,0,0,.28,1.44);for(let i of [-1,1])cyl(g,metal,0,.71*i,0,.286,.12);cyl(g,gold,0,.81,0,.11,.1);bolt(g,.29,.61)}
 function shape(g,c,points,d,a=1){
  let s=new T.Shape(points.map(v=>new T.Vector2(...v)))
- return mesh(g,geo('p'+points.flat()+d,()=>new T.ExtrudeGeometry(s,{depth:d,bevelThickness:.028,bevelSize:.028,bevelSegments:3}).center()),c,0,0,0,a)}
+ return mesh(g,geo('p'+points.flat()+d,()=>capped(s,{depth:d,bevelThickness:.028,bevelSize:.028,bevelSegments:3},[[0,1,2],[0,2,3],[0,3,4],[0,4,5],[0,5,9],[9,5,6],[9,6,7],[9,7,8]]).center()),c,0,0,0,a)}
 function bag(g){
  shape(g,0x69e4ff,[[-1,-1.25],[-.95,1.25],[-.58,1.25],[-.53,.62],[-.4,.46],[.4,.46],[.53,.62],[.58,1.25],[.95,1.25],[1,-1.25]],.36,.66)
  for(let i of [-1,1]){line(g,0xb5f9ff,[[i*.76,1.22,.22],[i*.9,.35,.25],[i*.78,-.69,.27],[i*.96,-1.21,.23]],.024);line(g,white,[[i*.63,1.19,.22],[i*.59,.75,.22],[i*.49,.51,.22]],.018)}
@@ -294,7 +329,7 @@ function model(id){
  let frame=new T.Shape()
  function rounded(s,w,h,r){s.moveTo(-w+r,-h);s.lineTo(w-r,-h);s.quadraticCurveTo(w,-h,w,-h+r);s.lineTo(w,h-r);s.quadraticCurveTo(w,h,w-r,h);s.lineTo(-w+r,h);s.quadraticCurveTo(-w,h,-w,h-r);s.lineTo(-w,-h+r);s.quadraticCurveTo(-w,-h,-w+r,-h)}
  rounded(frame,.91,1.77,.27);let hole=new T.Path();rounded(hole,.795,1.66,.2);frame.holes.push(hole)
- mesh(g,geo('frame',()=>new T.ExtrudeGeometry(frame,{depth:.21,bevelThickness:.025,bevelSize:.018,bevelSegments:3})),metal,0,0,-.105)
+ mesh(g,geo('frame',()=>capped(frame,{depth:.21,bevelThickness:.025,bevelSize:.018,bevelSegments:3})),metal,0,0,-.105)
  for(let y of [.4,.9])box(g,navy,.92,y,0,.045,.32,.1)
  part([0,-.31,.075],[-1,-.04,.08],[0,-.88,.09])
  slab(g,gold,1.43,2.45,.13,.14);slab(g,0x243354,1.39,2.34,.04,.12,.079);bolt(g,.119)
