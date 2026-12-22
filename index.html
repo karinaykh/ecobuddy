@@ -1876,11 +1876,11 @@ ${friend?bookExchange():`    <g stroke="#273355">
       add('script', {src: 'map/atlas.js'})
     ])
   })()
-  window.mapView = root => {
+  window.mapView = (root, entry) => {
     root.innerHTML = '<div><p role="status" style="padding:3rem 1rem;text-align:center;font-weight:800">Opening the map…</p></div>'
     const box = root.lastElementChild, waiting = box.firstChild
     load().then(() => {
-      if (waiting.isConnected) window.EcoAtlas.mount(box, {still: state.still, go})
+      if (waiting.isConnected) window.EcoAtlas.mount(box, {still: state.still, go, dropOff: entry?.dropOff})
     }).catch(error => {
       console.warn('Full map unavailable, showing the simple one.', error)
       ready = undefined
