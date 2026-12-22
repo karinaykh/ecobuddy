@@ -2034,6 +2034,37 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
 })();
 
 </script>
+<script>
+// map/ loader: the full Singapore map lives in its own files. Falls back to the simple map above if they cannot load.
+(() => {
+  const simple = window.mapView
+  const add = (tag, props) => new Promise((ok, fail) => {
+    document.head.append(Object.assign(document.createElement(tag), props, {onload: ok, onerror: fail}))
+    setTimeout(fail, 12000, new Error('Map file took too long')) // Does nothing once the file has loaded.
+  })
+  let ready
+  const load = () => ready ||= (async () => {
+    await Promise.all([
+      add('link', {rel: 'stylesheet', href: 'map/atlas.css'}),
+      ...['points', 'guides'].map(name => add('script', {src: `map/${name}.js`})),
+      add('script', {src: 'map/island.js'}).catch(() => {}) // Pins still work without the picture.
+    ])
+    await add('script', {src: 'map/services.js'}).catch(() => {}) // Only the collection list goes missing.
+    await add('script', {src: 'map/atlas.js'})
+  })()
+  window.mapView = root => {
+    root.innerHTML = '<p role="status" style="padding:3rem 1rem;text-align:center;font-weight:800">Opening the map…</p>'
+    const waiting = root.firstChild
+    load().then(() => {
+      if (waiting.isConnected) window.EcoAtlas.mount(root, {still: state.still, go})
+    }).catch(error => {
+      console.warn('Full map unavailable, showing the simple one.', error)
+      ready = undefined
+      if (root.isConnected && document.title.startsWith('Map')) simple(root)
+    })
+  }
+})();
+</script>
 <script src="mascot.js"></script>
 <script src="coins.js"></script>
 <script src="questions.js"></script>
@@ -2105,7 +2136,7 @@ function settings(){
  const box=$('#info')
  box.innerHTML=`<button class="close" aria-label="Close" onclick="this.closest('dialog').close()">×</button><h2>Family guide</h2>
  <p>Pick an object, pull it apart, then practise in Bin Blitz. Days reset at midnight in Singapore.</p>
- <p>Ask Buddy matches keywords offline. The map shows examples. Check the linked directories with a grown-up before travelling.</p>
+ <p>Ask Buddy matches keywords offline. The map shows listed recycling places. Places can change, so check with a grown-up before travelling.</p>
  <p>Videos stay on this device and are for a grown-up to review. Coins, rankings and outfits are for play. ${local?'Progress is saved in this browser.':'Storage unavailable. Progress lasts for this visit.'}</p>
  <h3>How coins work</h3><p>Buddy’s questions: ${COINS.question} coins each, ${COINS.questionsPerDay} a day. Games: up to ${COINS.gameFinish+COINS.gameGoal} coins each, once a day. The first mission each day: ${COINS.mission} coins. Missions on ${COINS.greenDays} days, Monday to Sunday: ${COINS.greenBonus} more. Exploring is always free, and coins are never taken away.</p>
  <h3>For grown-ups</h3><p>Plan a recycling walk with other families. Share the meeting point privately and keep children’s videos off group chats.</p>
@@ -2129,6 +2160,7 @@ function go(page,index,back=false){
  if(!back && location.hash!=='#'+page)remember('pushState',page,index)
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.page===page?'page':'false'))
  const root=$('main')
+ window.EcoAtlas?.unmount()
  root.replaceChildren();root.focus({preventScroll:true});views[page](root,index)
  document.title=(labels[page]||(page==='quiz'?'Buddy’s questions':'Ask '+state.name))+' · EcoBuddy'
  scrollTo(0,0)
