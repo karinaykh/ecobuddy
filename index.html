@@ -71,7 +71,8 @@ footer{justify-content:space-between;font-size:14px;color:#b9c7e6;padding:32px 0
 dialog{background:#1c2849;color:white;max-width:min(92vw,530px);border:1px solid #fff3;border-radius:26px;padding:26px}
 dialog::backdrop{background:#020620b8}
 .close{float:right;font-size:30px;width:44px}
-.reset{display:block;color:#ffaba8;margin-top:12px}
+.reset[hidden]{display:none}
+.reset:not([hidden]){display:block;color:#ffaba8;margin-top:12px}
 #toast:not(:empty){position:fixed;top:15px;left:50%;transform:translateX(-50%);background:var(--green);color:#101831;border-radius:30px;padding:14px 20px;z-index:50;pointer-events:none}
 @media(hover:hover){button:not(:disabled):hover{transform:translateY(-3px)}.collection button:hover svg:not(.ic){transform:rotate(0) scale(1.08)}nav button:hover:not([aria-current=page]){background:#26365b}}
 @media(max-width:1150px){nav button{flex-direction:column;font-size:13px;gap:2px;padding:6px 11px;border-radius:16px}.brand{font-size:26px}.cta button{font-size:17px;padding:12px 16px}.collection,.days{gap:12px}}
@@ -825,10 +826,11 @@ function planet(){return `<svg viewBox="0 0 620 410" aria-hidden="true">
     }
     drawLog();
     const form = page.querySelector('.em-write');
-    form.onsubmit = event => {
+    // A click also covers Enter, and works in previews that block form submission.
+    form.querySelector('.em-add').onclick = event => {
       event.preventDefault();
       const title = form.what.value.trim();
-      if (!title) return;
+      if (!title) return form.what.focus();
       state.log.unshift({id: 'own-' + Date.now(), title, kind: form.kind.value, coins: 0, date: today()});
       save();
       drawLog();
@@ -842,7 +844,16 @@ function planet(){return `<svg viewBox="0 0 620 410" aria-hidden="true">
     const refresh = () => {
       if (!root.contains(page) || date === today()) return;
       if (dialog.open) dialog.addEventListener('close', refresh, {once:true});
-      else missions(root);
+      else {
+        // Keep a half-written diary entry.
+        const {what, kind} = page.querySelector('.em-write'), text = what.value, choice = kind.value;
+        const typing = document.activeElement === what;
+        missions(root);
+        const form = root.querySelector('.em-write');
+        form.what.value = text;
+        form.kind.value = choice;
+        if (typing) form.what.focus({preventScroll: true});
+      }
     };
     const timer = setTimeout(refresh, Math.max(0, midnight - Date.now() + 50));
     const watcher = new MutationObserver(() => {
@@ -1241,7 +1252,10 @@ function planet(){return `<svg viewBox="0 0 620 410" aria-hidden="true">
       width = canvas.width = arena.clientWidth;
       height = canvas.height = arena.clientHeight;
     }
-    const cornerAt = i => [i % 2 ? width - 60 : 60, height * (i < 2 ? .17 : .86)];
+    const cornerAt = i => {
+      const {offsetLeft, offsetTop, offsetWidth, offsetHeight} = corners[i];
+      return [offsetLeft + offsetWidth / 2, offsetTop + offsetHeight / 2];
+    };
     function report() {
       $('[data-score]').textContent = score;
       $('[data-combo]').textContent = combo;
@@ -1583,7 +1597,7 @@ function planet(){return `<svg viewBox="0 0 620 410" aria-hidden="true">
     dialog.ar-screen{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:#1440c4;user-select:none;-webkit-user-select:none}
     .ar-screen button:not(:disabled):hover{transform:none}
     .ar-screen button:focus-visible{outline:4px solid #ffbf47;outline-offset:2px}
-    .ar-arena{position:absolute;inset:0}
+    .ar-arena{position:absolute;inset:0;touch-action:manipulation}
     .ar-arena b{font-family:Fredoka,Nunito,sans-serif}
     .ar-quit{position:absolute;right:12px;top:12px;z-index:9;width:46px;height:46px;border-radius:50%;background:white;color:#101831;display:grid;place-items:center}
     .ar-stop{position:absolute;inset:0;z-index:20;display:grid;place-content:center;background:#020620b8;padding:20px}
@@ -1605,9 +1619,9 @@ function planet(){return `<svg viewBox="0 0 620 410" aria-hidden="true">
 
     .ar-ninja{background:radial-gradient(90% 60% at 50% 45%,#4b8dff,#1440c4);touch-action:none}
     .ar-ninja canvas{position:absolute;inset:0;pointer-events:none;z-index:4}
-    .ar-ninja .ar-msg{top:calc(17% + 74px)}
+    .ar-ninja .ar-msg{top:max(17% + 74px,190px)}
     .ar-corner{position:absolute;width:112px;height:112px;background:var(--c);color:white;display:grid;place-items:center;align-content:center;gap:4px;border-radius:28px;border:4px solid white;z-index:3}
-    .ar-c0,.ar-c1{top:calc(17% - 48px)}.ar-c2,.ar-c3{top:calc(86% - 56px)}
+    .ar-c0,.ar-c1{top:max(17% - 48px,70px)}.ar-c2,.ar-c3{top:calc(86% - 56px)}
     .ar-c0,.ar-c2{left:8px}.ar-c1,.ar-c3{right:8px}
     .ar-toss{position:absolute;left:0;top:0;pointer-events:none;z-index:3;text-align:center}
     .ar-toss svg{display:block;width:100%}
@@ -1639,7 +1653,7 @@ function planet(){return `<svg viewBox="0 0 620 410" aria-hidden="true">
     .ar-tray .ar-poor small{opacity:.6}
     @media(min-width:900px){
       .ar-corner{width:140px;height:140px}
-      .ar-c0,.ar-c1{top:calc(17% - 58px)}.ar-c2,.ar-c3{top:calc(86% - 70px)}
+      .ar-c0,.ar-c1{top:max(17% - 58px,70px)}.ar-c2,.ar-c3{top:calc(86% - 70px)}
       .ar-ninja .ar-msg{top:18px}
     }
     @media(max-width:480px){
@@ -1766,6 +1780,7 @@ function planet(){return `<svg viewBox="0 0 620 410" aria-hidden="true">
     const panel = root.querySelector('.ar-panel');
     root.querySelectorAll('.ar-tabs button').forEach((button, i) => button.onclick = () => {
       window.game(root, i);
+      remember('replaceState', 'game', i); // Back and reload return to this game.
       root.querySelectorAll('.ar-tabs button')[i].focus({preventScroll: true});
     });
     if (current) intro(panel, games[current - 1]);
@@ -1920,7 +1935,8 @@ function planet(){return `<svg viewBox="0 0 620 410" aria-hidden="true">
       chat.append(sent, reply);
       chat.scrollTop = chat.scrollHeight;
     }
-    root.querySelector('.eb-chat form').onsubmit = event => {
+    // A click also covers Enter, and works in previews that block form submission.
+    root.querySelector('.eb-chat form button').onclick = event => {
       event.preventDefault();
       ask(input.value.trim());
       input.value = '';
@@ -2261,14 +2277,24 @@ function settings(){
  <p>Ask Buddy matches keywords offline. The map shows examples. Check the linked directories with a grown-up before travelling.</p>
  <p>Videos stay on this device and are for a grown-up to review. Coins, rankings and prizes are for play. ${local?'Progress is saved in this browser.':'Storage unavailable. Progress lasts for this visit.'}</p>
  <h3>For grown-ups</h3><p>Plan a recycling walk with other families. Share the meeting point privately and keep children’s videos off group chats.</p>
- <label><input type="checkbox" ${state.still?'checked':''} onchange="state.still=this.checked;save()"> Reduce motion</label><button class="reset">Reset progress</button>`
- box.querySelector('.reset').onclick=()=>{if(confirm('Clear all coins, rewards and diary entries on this device?')){state=base();save();box.close();go('home')}}
+ <label><input type="checkbox" ${state.still?'checked':''} onchange="state.still=this.checked;save()"> Reduce motion</label><button class="reset">Reset progress</button>
+ <div class="resetAsk" hidden><p>Clear all coins, rewards and diary entries on this device?</p><button class="btn">Clear everything</button> <button class="ask">Keep them</button></div>`
+ // Asks in the page because embedded previews block confirm().
+ const reset=box.querySelector('.reset'),sure=box.querySelector('.resetAsk'),[clear,keep]=sure.querySelectorAll('button')
+ const askReset=open=>{sure.hidden=!open;reset.hidden=open;(open?keep:reset).focus()}
+ reset.onclick=()=>askReset(true)
+ keep.onclick=()=>askReset(false)
+ clear.onclick=()=>{state=base();save();box.close();go('home')}
  box.showModal()
 }
 const views={home,game,missions,explore,map:mapView,rewards,buddy}
+// Embedded previews can refuse history changes. Pages should still open there.
+function remember(method,page,index){
+ try{history[method]({index},'','#'+page)}catch{}
+}
 function go(page,index,back=false){
  if(!Object.hasOwn(views,page))page='home'
- if(!back && location.hash!=='#'+page)history.pushState({index},'','#'+page)
+ if(!back && location.hash!=='#'+page)remember('pushState',page,index)
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.page===page?'page':'false'))
  const root=$('main')
  root.replaceChildren();root.focus({preventScroll:true});views[page](root,index)
