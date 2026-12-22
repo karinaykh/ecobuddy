@@ -52,13 +52,11 @@ nav [aria-current=page]{background:var(--green);color:#101831}
 .sectionTitle{margin:34px 0 18px;justify-content:space-between}
 .sectionTitle button{font-size:18px}
 .collection,.days,.more{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
-.collection button{background:var(--tile);color:var(--navy);border-radius:26px;position:relative;text-align:left;isolation:isolate;overflow:hidden;padding:18px;display:flex;flex-direction:column;justify-content:flex-end}
-.collection button:before{content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at 51% 44%,#fff3 0 1px,transparent 2px 23px);z-index:-1;mask-image:linear-gradient(transparent,black 35%,transparent 92%)}
-.collection span{position:absolute;left:15px;top:15px;background:#ffffff94;padding:4px 10px;border-radius:22px;font-size:13px}
-.collection svg:not(.ic){height:clamp(132px,13vw,182px);margin:2px auto 10px;transform:rotate(14deg);filter:drop-shadow(3px 9px 0 #19255324);transition:transform .35s}
-.collection button:nth-child(even) svg:not(.ic){transform:rotate(-13deg)}
-.collection strong{font-size:clamp(20px,1.9vw,27px);padding:7px 0}
-.collection .ic{position:absolute;bottom:16px;right:15px;background:#ffffff99;border-radius:50%;padding:8px;width:38px;height:38px;transform:rotate(-40deg)}
+.collection button{background:radial-gradient(#ffffff26 1px,transparent 1.4px) center/17px 17px,radial-gradient(ellipse at 50% 36%,#ffffff30,transparent 69%),linear-gradient(152deg,transparent 22%,#0a0f4070),var(--tile);color:white;border-radius:26px;position:relative;text-align:left;overflow:hidden;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
+.collection span{position:absolute;left:15px;top:15px;background:#101835d9;padding:4px 10px;border-radius:22px;font-size:13px;z-index:1}
+.collection img{display:block;width:100%;object-fit:contain;height:clamp(148px,14vw,198px);margin:12px auto 10px;filter:drop-shadow(0 10px 7px #07133648);transition:transform .35s}
+.collection strong{font-size:clamp(20px,1.9vw,27px);padding:7px 32px 7px 0}
+.collection .ic{position:absolute;color:var(--navy);bottom:16px;right:15px;background:#ffffff99;border-radius:50%;padding:8px;width:38px;height:38px;transform:rotate(-40deg)}
 .days{grid-template-columns:repeat(3,1fr)}
 .days button{text-align:left}
 .days b{color:var(--green)}
@@ -75,7 +73,7 @@ dialog::backdrop{background:#020620b8}
 .reset[hidden]{display:none}
 .reset:not([hidden]){display:block;color:#ffaba8;margin-top:12px}
 #toast:not(:empty){position:fixed;top:15px;left:50%;transform:translateX(-50%);background:var(--green);color:#101831;border-radius:30px;padding:14px 20px;z-index:50;pointer-events:none}
-@media(hover:hover){button:not(:disabled):hover{transform:translateY(-3px)}.collection button:hover svg:not(.ic){transform:rotate(0) scale(1.08)}nav button:hover:not([aria-current=page]){background:#26365b}}
+@media(hover:hover){button:not(:disabled):hover{transform:translateY(-3px)}.collection button:hover img{transform:rotate(-6deg) scale(1.08)}nav button:hover:not([aria-current=page]){background:#26365b}}
 @media(max-width:1150px){nav button{flex-direction:column;font-size:13px;gap:2px;padding:6px 11px;border-radius:16px}.brand{font-size:26px}.cta button{font-size:17px;padding:12px 16px}.collection,.days{gap:12px}}
 @media(max-width:930px){
 body{padding-bottom:86px}#top{min-height:78px;gap:8px}#stats{margin-left:auto}
@@ -83,8 +81,8 @@ nav{position:fixed;inset:auto 0 0;background:#172342;z-index:20;border-top:1px s
 nav button{padding:6px 0;flex:1;font-size:clamp(11px,2.8vw,14px)}
 .collection{grid-template-columns:1fr 1fr}.intro{width:58%}.cta{gap:7px}.cta button{font-size:16px;padding:10px 12px;min-height:48px}.world{width:49%}}
 @media(max-width:680px){
-.brand{font-size:23px;gap:4px}.brand svg{width:35px}#stats{gap:5px}#stats button{padding:0 8px;gap:4px}.settings{width:40px}.hero{border-radius:26px}.intro{padding:23px 0 20px;width:100%;text-align:center}.hero h1{font-size:clamp(48px,12.8vw,68px)}.intro p{font-size:16px;margin:10px 0 0}.cta{margin-top:clamp(186px,55vw,265px);justify-content:center}.world{top:auto;bottom:69px;width:100%;height:clamp(182px,54vw,263px)}.sectionTitle{margin:20px 0 10px}.sectionTitle button{font-size:15px;gap:3px}.collection button{padding:11px;border-radius:20px}.collection strong{font-size:18px}.collection span{font-size:11px;left:9px;top:9px;padding:3px 7px}.collection svg:not(.ic){height:118px;margin:10px auto 6px}.collection .ic{padding:5px;right:8px;bottom:13px;width:25px;height:25px}.days,.more{grid-template-columns:1fr}.days button{padding:16px}.days strong{font-size:22px}.more button{font-size:21px}footer{font-size:12px}}
-@media(max-width:380px){.brand{font-size:20px}.brand svg{width:28px}.cta button{font-size:14px}.cta .ic{width:17px}.collection .ic{display:none}.sectionTitle h2{font-size:25px}}
+.brand{font-size:23px;gap:4px}.brand svg{width:35px}#stats{gap:5px}#stats button{padding:0 8px;gap:4px}.settings{width:40px}.hero{border-radius:26px}.intro{padding:23px 0 20px;width:100%;text-align:center}.hero h1{font-size:clamp(48px,12.8vw,68px)}.intro p{font-size:16px;margin:10px 0 0}.cta{margin-top:clamp(186px,55vw,265px);justify-content:center}.world{top:auto;bottom:69px;width:100%;height:clamp(182px,54vw,263px)}.sectionTitle{margin:20px 0 10px}.sectionTitle button{font-size:15px;gap:3px}.collection button{padding:11px;border-radius:20px}.collection strong{font-size:18px;padding-right:20px}.collection span{font-size:11px;left:9px;top:9px;padding:3px 7px}.collection img{height:118px;margin:21px auto 6px}.collection .ic{padding:5px;right:8px;bottom:13px;width:25px;height:25px}.days,.more{grid-template-columns:1fr}.days button{padding:16px}.days strong{font-size:22px}.more button{font-size:21px}footer{font-size:12px}}
+@media(max-width:380px){.brand{font-size:20px}.brand svg{width:28px}.cta button{font-size:14px}.cta .ic{width:17px}.collection .ic{display:none}.collection strong{padding-right:0}.sectionTitle h2{font-size:25px}}
 /* The menu. On phones and tablets, Ask is Buddy's head popping up over the bar. */
 nav .face{display:none}
 @media(max-width:930px){
@@ -288,6 +286,92 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
  */
+body:has(eco-explore.immersive){overflow:hidden;padding:0}
+body:has(eco-explore.immersive) :is(#top,footer){display:none}
+.days button{--sky:#ffcd78;--ink:#883814;--paper:#fff3d6;background:var(--paper);color:#142642;padding:0 0 10px;overflow:hidden;position:relative;transition:transform .2s}
+.days button:nth-child(2){--sky:#ecbaff;--ink:#642789;--paper:#fff0ff}
+.days button:nth-child(3){--sky:#80deff;--ink:#09558c;--paper:#e7faff}
+.days button:hover{transform:translateY(-4px)}
+.days .story{display:block;width:100%;aspect-ratio:2.5;max-height:155px;background:linear-gradient(var(--sky),var(--paper))}
+.days b,.days span{display:inline-block;margin-left:18px;color:var(--ink);font-size:16px}
+.days b{margin-top:6px;font-size:clamp(25px,2.3vw,30px);line-height:1.1}
+.days strong{margin:2px 18px 5px;font-size:clamp(19px,1.8vw,24px)}
+.days span{background:white;padding:5px 11px;border-radius:22px;font-size:15px}
+.days button:after{content:'➜';position:absolute;right:17px;bottom:9px;background:var(--ink);color:white;width:31px;line-height:31px;text-align:center;border-radius:50%}
+.days .story :where(g[class]){transform-box:fill-box;transform-origin:center;animation: none 6s ease-in-out infinite}
+.days .story .runner{animation-name:tile-skip;transform-origin:60px 135px;transform-box:view-box}
+.days .story .sprout{animation-name:tile-groove;transform-origin:center bottom;animation-duration:.75s}
+.days .story .reach{animation-name:tile-wave;transform-origin:left center;animation-duration:.75s}
+.days .story .blink{animation-name:tile-wink;animation-duration:3s}
+.days .story .prize{animation-name:tile-bop;transform-origin:center bottom;animation-duration:1.5s}
+.days .story .parcel{animation-name:tile-deliver}
+.days .story .notes{animation-name:tile-music;animation-duration:1.5s}
+.days .story .shine{animation-name:tile-glint;animation-duration:.75s}
+.days button:nth-child(2) g{animation-delay:-3s}
+.days button:nth-child(3) g{animation-delay:-.75s}
+.reduced .days .story *{animation:none!important}
+@keyframes tile-skip{
+ 0%,25%,100%{transform:none}
+ 31%{transform:translate(23px,-18px) rotate(12deg)}
+ 36%{transform:translate(55px,-5px) scale(.85)}
+ 40%{transform:translate(90px,-18px) scale(.75)}
+ 41%{transform:translate(90px,-18px) scale(-.75,.75)}
+ 45%{transform:translate(125px,-5px) scale(-.85,.85)}
+ 48%{transform:translate(155px,-17px) scaleX(-1) rotate(12deg)}
+ 50%,75%{transform:translateX(180px) scaleX(-1)}
+ 81%{transform:translate(157px,-18px) scaleX(-1) rotate(12deg)}
+ 86%{transform:translate(125px,-5px) scale(-.85,.85)}
+ 90%{transform:translate(90px,-18px) scale(-.75,.75)}
+ 91%{transform:translate(90px,-18px) scale(.75)}
+ 95%{transform:translate(55px,-5px) scale(.85)}
+ 98%{transform:translate(23px,-17px) rotate(12deg)}
+}
+@keyframes tile-groove{0%,100%{transform:rotate(-9deg)}25%{transform:translateY(-15px) rotate(3deg)}50%{transform:rotate(9deg)}75%{transform:translateY(-11px)}}
+@keyframes tile-wave{50%{transform:rotate(-65deg)}}
+@keyframes tile-wink{10%,15%{transform:none}12%{transform:scaleY(.05)}}
+@keyframes tile-bop{0%,100%{transform:rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}78%{transform:scale(1.04,.96)}}
+@keyframes tile-deliver{
+ 0%,100%{transform:none;opacity:1}
+ 10%{transform:translate(24px,-56px) rotate(-20deg)}
+ 16%{transform:translate(58px,-69px)}
+ 25%,45%{transform:translate(63px,6px) scale(.6);opacity:0}
+ 46%{transform:translateX(126px) scale(.2);opacity:0}
+ 50%{transform:translateX(126px);opacity:1}
+ 60%{transform:translate(102px,-56px) rotate(20deg)}
+ 66%{transform:translate(68px,-69px)}
+ 75%,95%{transform:translate(63px,6px) scale(.6);opacity:0}
+ 96%{transform:scale(.2);opacity:0}
+}
+@keyframes tile-music{0%{opacity:0;transform:translateY(15px)}40%,70%{opacity:1}100%{opacity:0;transform:translateY(-13px) rotate(6deg)}}
+.days .story.sharing g{animation-delay:0s}
+.days .sharing .runner{animation-name:tile-offer}
+.days .sharing .sprout{animation-name:tile-happy}
+.days .sharing .reach{animation-name:none}
+.days .sharing .notes{display:none}
+.days .sharing .bookPass{animation-name:tile-bookPass}
+.days .sharing .cover{animation-name:tile-cover;transform-origin:left center}
+.days .sharing .pages{animation-name:tile-pages;transform-origin:left center;transform:scaleX(0)}
+.days .sharing .thanks{animation-name:tile-thanks;opacity:0}
+.days .sharing .turn{animation-name:tile-turn}
+.days .sharing .reader{animation-name:tile-reader}
+@keyframes tile-offer{0%,12%,100%{transform:none}25%,42%{transform:translateX(20px)}55%,90%{transform:translateX(5px)}}
+@keyframes tile-happy{15%,25%,55%,69%{transform:translateY(-9px) rotate(-6deg)}20%,30%,62%,76%{transform:rotate(5deg)}}
+@keyframes tile-bookPass{
+ 0%,13%{transform:translate(-20px,9px) rotate(-7deg)}
+ 26%,36%{transform:none}
+ 49%{transform:translate(45px,-6px) rotate(7deg)}
+ 57%{transform:translate(68px,18px) scale(.77)}
+ 68%,92%{transform:translate(58px,23px) scale(.73);opacity:1}
+ 96%{transform:translate(55px,24px) scale(.76);opacity:0}
+ 97%{transform:translate(-20px,9px);opacity:0}
+ 100%{opacity:1}
+}
+@keyframes tile-cover{0%,57%,96%,100%{transform:none}67%,95%{transform:scaleX(0)}}
+@keyframes tile-pages{0%,62%,97%,100%{transform:scaleX(0)}69%,96%{transform:none}}
+@keyframes tile-thanks{0%,53%,95%,100%{opacity:0}60%,90%{opacity:1}}
+@keyframes tile-turn{0%,44%,100%{opacity:1}49%,96%{opacity:0}}
+@keyframes tile-reader{65%,78%,91%{transform:translateY(3px) rotate(-4deg)}72%,85%{transform:translateY(-2px) rotate(3deg)}}
+@keyframes tile-glint{50%{transform:scale(.52) rotate(18deg)}}
 </style>
 </head>
 <body>
@@ -311,382 +395,8 @@ const objects=[
 ]
 function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" stroke="#13244a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">'+objects[i]+'</svg>'}
 </script>
-<script>
-// explore.js
-;(() => {
-  const deposit = 'Spot a Deposit Mark? Empty the drink, keep the barcode clear and take it to a Return Right machine for 10¢. Keep it uncrushed.'
-  const exhibits = [
-    ['Plastic bottle', '#1369da', deposit, [
-      ['Cap', 'The little ridges help your fingers grip the cap. It can be made of a different plastic from the bottle.'],
-      ['Ring', 'Tiny bridges of plastic join this ring to the cap. The first twist breaks the bridges.'],
-      ['Body', 'This bottle is made of PET, a clear plastic. Recyclers can shred it into flakes to make new things.']
-    ]],
-    ['Drink can', '#c42b52', deposit, [
-      ['Tab', 'A tiny metal lever! Lift one end and the other end pushes down on the lid. Leave it attached.'],
-      ['Lid', 'A thin groove makes a little door that opens when you lift the tab. Keep fingers clear of the sharp edge.'],
-      ['Body', 'A cup of aluminium is stretched into a tall can. Once collected, the metal can be melted to make another can.']
-    ]],
-    ['Drink carton', '#007771', 'Empty, rinse and dry the carton. Flatten it to save room in the blue recycling bin.', [
-      ['Cap', 'The screw cap lets you pour a little juice and keep the rest for later.'],
-      ['Spout', 'The plastic spout gives the cap something solid to twist onto.'],
-      ['Box', 'Paperboard keeps the box stiff. A hidden plastic layer helps stop juice soaking into the paper.']
-    ]],
-    ['Phone', '#7041ce', 'Ask a grown-up to repair or pass on a working phone. A broken one belongs at a suitable e-waste point. Never open one yourself.', [
-      ['Screen', 'Light shines through a tough glass cover. A thin layer underneath senses your taps.'],
-      ['Battery', 'The battery stores energy so you can unplug and play. Leave it inside the phone for a trained adult to handle.'],
-      ['Case', 'The back protects tiny parts inside. Special recyclers can recover metals from old phones.']
-    ]]
-  ]
-  const metal = '#7a89ac #eff9ff #adb9d0 #657694 #c9d9ed #ffffff #91a4c5'
-  const blue = '#138de2 #46bffc #acefff #65dafa #31b6fc #258cdc #86f6ff'
-  const lime = '#7abd26 #e0ff53 #cdf724 #8ddf29 #4cb52d'
-  const pink = '#ba1849 #ff4a65 #ff8173 #ff3b58 #d80b42 #ff5873'
-  const orange = '#ef6d14 #ffd45c #ffaf20 #f55c0e'
-  const pi = Math.PI
-  function render(i, yaw, open, focus, uid) {
-    // Orthographic camera looking slightly down. Each part has its own model transform.
-    const c = Math.cos(yaw), s = Math.sin(yaw), p = .245, q = Math.sqrt(1-p*p)
-    const anchors = [], groups = []
-    let art = '', defs = '', n = 0
-    function paint(colors) {
-      if (!colors.includes(' ')) return colors
-      const id = uid + ++n
-      defs += '<linearGradient id="'+id+'">'+colors.split(' ').map((col,j,a)=>'<stop offset="'+j/(a.length-1)+'" stop-color="'+col+'"/>').join('')+'</linearGradient>'
-      return 'url(#'+id+')'
-    }
-    function oval(x,y,rx,ry,fill) {
-      art += `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${paint(fill)}"/>`
-    }
-    function rect(x,y,w,h,r,fill) {
-      art += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${paint(fill)}"/>`
-    }
-    function tube(y,r,end,b,col,top) {
-      art += `<path fill="${paint(col)}" d="M${-r} ${y*q} a${r} ${r*p} 0 0 1 ${2*r} 0 L${b} ${end*q} a${b} ${b*p} 0 0 1 ${-2*b} 0 Z"/>`
-      if (top) oval(0,y*q,r,r*p,top)
-    }
-    function face(y,scale=1) {
-      art += `<g transform="translate(0 ${y}) scale(${scale})">`
-      for(const side of [-1,1]){
-        oval(side*16,0,4,6,'#162054')
-        oval(side*16-1,-2,1.4,1.6,'white')
-        oval(side*21,8,5,2.5,'#ff828a')
-      }
-      art += '<path d="M-6 5 Q0 14 6 5" stroke="#162054" fill="none" stroke-linecap="round" stroke-width="3"/></g>'
-    }
-    function front(z,draw) {
-      if(c<.1) return
-      art += `<g transform="matrix(${c} ${-s*p} 0 ${q} ${s*z} ${c*z*p})">`
-      draw()
-      art += '</g>'
-    }
-    function part(j,dy,dz,at,z=0) {
-      const x = dz*s*open, y = (dy*q+dz*c*p)*open
-      anchors[j] = [x+(j===2&&i!==3?38:s*z),y+at*q+c*z*p]
-      groups.push(`<g data-part="${j}" transform="translate(${x} ${y})" opacity="${focus===null||focus===j?1:.2}">${art}</g>`)
-      art = ''
-    }
-    if (i===0) {
-      tube(77,46,99,46,blue)
-      tube(98,46,107,40,blue)
-      for(let j=0;j<4;j++) tube(49+j*11,46,57+j*11,47,blue)
-      tube(-47,46,51,46,blue)
-      tube(-78,19,-45,46,blue)
-      tube(-83,18,-76,20,blue)
-      tube(-101,17,-79,17,blue,'#befbff')
-      for(let j=0;j<3;j++) tube(-100+j*6,19,-97+j*6,19,blue,'#b9faff')
-      oval(0,-101*q,15,15*p,'#0762ae')
-      tube(-37,47,42,47,'#0082b9 #03dae9 #00c8e5 #0096bf #037fa3')
-      front(47,()=>{
-        oval(0,2,29,31,'#f5fff0')
-        face(1)
-      })
-      part(2,24,0,43,35)
-      tube(-82,21,-76,21,lime,'#daff65')
-      oval(0,-82*q,17,17*p,'#5b9d24')
-      part(1,-12,0,-79)
-      tube(-107,22,-82,22,lime,'#ebff96')
-      for(let a=-1.45;a<1.5;a+=.18) {
-        let t=a+yaw%.18
-        rect(21*Math.sin(t),-102+5*Math.cos(t),1.4,20,1,'#62970066')
-      }
-      part(0,-43,0,-94)
-    } else if(i===1) {
-      tube(77,47,90,44,metal)
-      tube(70,52,86,46,pink)
-      tube(-71,52,72,52,pink)
-      tube(-84,46,-70,52,pink,'#d6f3ff')
-      oval(0,-84*q,44,44*p,'#652343')
-      front(53,()=>{
-        oval(0,1,35,39,'#ffcf24')
-        oval(0,1,29,33,'#ffec76')
-        face(-2,1.15)
-        oval(10,-35,15,7,'#b7ff34')
-        for(let [x,y,r] of [[-31,-43,5],[32,45,4],[-21,-53,3],[-27,52,3]]) oval(x,y,r,r,'#fffbe8')
-      })
-      part(2,43,0,36,35)
-      tube(-89,47,-83,47,metal,'#eefaff')
-      oval(0,-89*q,44,44*p,metal)
-      oval(0,-89*q,40,40*p,'#acbdd0')
-      oval(0,-89*q,38,38*p,'#dce8f1')
-      oval(18*s,-89*q+18*c*p,14,14*p,'#8095a7')
-      part(1,-7,0,-87)
-      art += `<g transform="translate(0 -87) scale(1 ${p}) rotate(${-yaw*180/pi})">`
-      rect(-13,-29,26,39,10,'#647396')
-      rect(-13,-33,26,39,10,metal)
-      oval(0,-21,8,8,'#495472')
-      oval(0,-3,4,4,'white')
-      art += '</g>'
-      part(0,-47,0,-90)
-    } else if(i===2) {
-      // Carton corners projected in the horizontal plane.
-      const corners=[[-48,-38],[48,-38],[48,38],[-48,38]].map(([x,z])=>[x*c+z*s,p*(z*c-x*s)-80*q])
-      art += `<polygon points="${corners.join(' ')}" fill="#fff5cf"/>`
-      corners.forEach(([a,b],j)=>{
-        const [x,y]=corners[(j+1)%4]
-        if(a<=x) return
-        art += `<g transform="matrix(${(a-x)/96} ${(b-y)/96} 0 ${q} ${(a+x)/2} ${(b+y)/2})">`
-        rect(-48,0,96,189,1,j%2?'#ff8d25':'#ffcd41')
-        rect(-48,0,96,40,0,j%2?'#f1cda0':'#fff5cf')
-        if(j===2){
-          oval(0,96,39,40,'#ff841c')
-          oval(-11,55,17,7,'#159854')
-          face(95,1.2)
-          art += '<text y="166" font-size="23" font-weight="1000" fill="#763c0d" text-anchor="middle">JUICE</text>'
-        } else {
-          for(let k=0;k<6;k++) rect(-30,66+10*k,57-k%3*7,4,2,'#fff6ce')
-        }
-        art+='</g>'
-      })
-      part(2,20,0,48,35)
-      tube(-83,24,-80,24,orange,'#fffbaa')
-      tube(-100,18,-83,18,orange,'#ffeecc')
-      oval(0,-100*q,14,14*p,'#aa5514')
-      part(1,-8,0,-92)
-      tube(-106,21,-86,21,orange,'#fff096')
-      part(0,-43,0,-96)
-    } else {
-      // Rounded extrusions sampled along the local depth axis.
-      for(const j of c>=0?[2,1,0]:[0,1,2]) {
-        const w=j===1?94:118,h=j===1?181:233, r=j===1?6:17
-        for(let k=-4;k<=4;k++){
-          const z=8*(1-j)+k*Math.sign(c)
-          art+=`<g transform="matrix(${c} ${-s*p} 0 ${q} ${s*z} ${c*z*p})">`
-          rect(-w/2,-h/2,w,h,r,k<4?['#293152','#788ba9','#aeabea'][j]:['#0d1123','#2e3b55','#d1beff'][j])
-          if(k===4 && j===0 && c>0) {
-            rect(-54,-111,108,222,14,'#40edcc #03bdd6')
-            rect(-15,-108,30,8,4,'#101831')
-            oval(0,-4,45,46,'#ceff47')
-            face(-7,1.4)
-            rect(-20,102,40,3,1,'white')
-          } else if(k===4 && j===1) {
-            art+='<path fill="#dbff59" d="M12 -35 L-22 6 H-4 L-10 32 L22 -9 H6Z"/>'
-            for(let l=0;l<4;l++)rect(-35+10*l,-89,7,9,1,'#fed677')
-          } else if(k===4 && j===2) {
-            for(let y of [-90,-59]){
-              oval(33,y,14,14,'#22254c')
-              oval(30,y-3,5,5,'#6976b0')
-            }
-          }
-          art+='</g>'
-        }
-        part(j,0,99*(1-j),[-73,48,70][j])
-      }
-    }
-    return {anchors,svg:'<defs>'+defs+'</defs>'+groups.join('')}
-  }
-
-  // 4 in 10: a small sorting experiment below the object lab.
-  function fixCard() {
-    const card = document.createElement('section')
-    card.className = 'fix'
-    card.innerHTML = `<style>
-      .fix{max-width:1080px;margin:28px auto 0;padding:clamp(18px,2.4vw,28px);border-radius:28px;background:linear-gradient(145deg,#ff9575,#ff749c);color:#171735;display:grid;grid-template-columns:1fr 1.1fr;gap:12px clamp(18px,3vw,40px);align-items:center}
-      .fix h2{font-size:clamp(24px,2.5vw,32px);line-height:1.15}.fix p{margin:0;font-size:17px}
-      .fix-row{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
-      .fix-row span{display:grid;place-items:center;aspect-ratio:1;border-radius:28%;font-size:20px;font-weight:900;background:#baff58;color:#112349;transition:background .2s,transform .25s}
-      .fix-row .bad{background:#401c46;color:#ffacc1;transform:rotate(-5deg)}
-      .fix input{display:block;width:100%;height:44px;margin:0;accent-color:#16214b;cursor:pointer}
-      .fix details{grid-column:1/-1;font-size:15px}.fix summary{cursor:pointer;min-height:44px;line-height:44px}.fix a{color:inherit}
-      .fix :focus-visible{outline-color:#16214b}
-      @media(max-width:760px){.fix{grid-template-columns:1fr}.fix-row{gap:4px}.fix-row span{font-size:16px}}
-    </style>
-      <h2>4 in 10 things in our recycling bins can’t be recycled. Can you fix it?</h2>
-      <div><div class="fix-row" aria-hidden="true">${'<span></span>'.repeat(10)}</div>
-        <input type="range" min="0" max="4" value="0" aria-label="How many mistakes can you fix?">
-        <p role="status"></p></div>
-      <details><summary>Where is this from?</summary>Singapore’s Clean &amp; Green guide says 40% of items can’t be recycled. That is about 4 in every 10. Real bins vary. <a href="https://www.cgs.gov.sg/recycleright/know-your-contaminants/" target="_blank" rel="noopener noreferrer">Read the guide ↗</a></details>`
-    const slider = card.querySelector('input')
-    slider.oninput = () => {
-      const fixed = Number(slider.value)
-      card.querySelectorAll('.fix-row span').forEach((square, i) => {
-        square.classList.toggle('bad', i >= 6 + fixed)
-        square.textContent = i >= 6 + fixed ? '×' : '✓'
-      })
-      card.querySelector('p').textContent = [
-        'Slide to swap a tissue for clean cardboard.',
-        '1 fixed! Now swap an old toy for an empty jam jar.',
-        '2 fixed! Swap a greasy box for a dry newspaper.',
-        '3 fixed! Swap a banana peel for a clean tin.',
-        'All 10 can be recycled! Now check one thing at home.'
-      ][fixed]
-    }
-    slider.oninput()
-    return card
-  }
-
-  window.explore = function(root, index=0) {
-    const i = Number(index) || 0
-    const card = root.querySelector('.fix') || fixCard()
-    const [name,color,tip,parts] = exhibits[i]
-    root.innerHTML = `<style>
-      .lab{color:white;max-width:1080px;margin:auto}
-      .lab .lab-nav,.lab .lab-controls{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
-      .lab button{font:inherit;font-weight:900;color:white;min-height:44px;min-width:44px;cursor:pointer;background:#273559;border:none;border-radius:30px;padding:8px 16px;line-height:1.2}
-      .lab button[aria-pressed=true],.lab .lab-primary{background:#c5ff42;color:#111935}
-      .lab button:focus-visible{outline:3px solid white;outline-offset:3px}
-      .lab button:hover{filter:brightness(1.16)}
-      .lab .lab-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(270px,1fr);gap:clamp(16px,3vw,40px);align-items:center;margin:20px auto}
-      .lab .lab-scene{background:radial-gradient(ellipse at 50% 45%,#ffffff36,transparent 66%),linear-gradient(155deg,${color},${color} 45%,#15193773),${color};border-radius:30px;position:relative;isolation:isolate}
-      .lab .lab-scene:before{content:'';position:absolute;inset:0;background:radial-gradient(#ffffff26 1px,transparent 1.5px) 50% 50% /22px 22px;border-radius:inherit;z-index:-1}
-      .lab .lab-stage{position:relative;height:clamp(340px,55vh,510px);cursor:grab;touch-action:pan-y;user-select:none}
-      .lab .lab-stage:active{cursor:grabbing}
-      .lab .lab-model{width:100%;height:100%;position:absolute;inset:0;overflow:visible}
-      .lab .lab-hint{display:block;text-align:center;font-size:14px;font-weight:800;padding:15px 8px 0}
-      .lab .lab-controls{padding:0 8px 18px}
-      .lab .lab-controls button:not(.lab-primary){background:#0f173bba;font-size:22px;padding:6px}
-      .lab .lab-tag{position:absolute;font-size:14px;padding:6px 12px;transform:translateY(-50%);background:#0d1633;box-shadow:0 4px 10px #13264e29}
-      .lab .lab-tag:nth-of-type(odd){right:4%}
-      .lab .lab-tag:nth-of-type(even){left:4%}
-      .lab .lab-phone .lab-tag:first-of-type{left:4%;right:auto}
-      .lab .lab-tag b{color:#c5ff42;margin-right:5px}
-      .lab .lab-tag[aria-pressed=true] b{color:inherit}
-      .lab .lab-ask{display:block;margin-top:10px;background:#c4f7f1;color:#0f4a22}
-      .lab .lab-kicker{letter-spacing:.13em;font-weight:900;font-size:13px;color:#c5ff42}
-      .lab h1{font-size:clamp(34px,5vw,64px);line-height:1.02;margin:9px 0 20px;letter-spacing:-.04em}
-      .lab h2{font-size:24px;letter-spacing:-.02em;line-height:1.15;margin:0}
-      .lab p{font-size:17px;line-height:1.45;margin:8px 0 14px;color:#e6edff}
-      .lab .lab-note{background:#212d50;border-radius:22px;padding:20px;margin-bottom:22px}
-      .lab .lab-note p:last-child{margin-bottom:0}
-      .lab .lab-footer{font-size:14px;color:#b1c0e4;margin:12px 0}
-      .lab .lab-footer a{color:inherit;text-decoration:underline}
-      @media(max-width:760px){
-        .lab .lab-grid{display:flex;flex-direction:column;align-items:stretch;margin:12px auto}
-        .lab .lab-stage{height:clamp(260px,40svh,380px)}
-        .lab .lab-nav{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-        .lab .lab-nav button{padding:6px;font-size:15px}
-        .lab .lab-tag{font-size:13px;padding:5px 8px}
-        .lab .lab-tag:nth-of-type(odd){right:2%}
-        .lab .lab-tag:nth-of-type(even){left:2%}
-        .lab h1{margin-bottom:12px}
-        .lab .lab-controls{padding-bottom:12px}
-      }
-      @media(max-width:360px){.lab .lab-tag b{display:none}}
-    </style>
-    <section class="lab">
-      <div class="lab-nav" role="group" aria-label="Choose an object">${exhibits.map(([title],j)=>`<button aria-pressed="${i===j}">${title}</button>`).join('')}</div>
-      <div class="lab-grid">
-        <div class="lab-scene">
-          <span class="lab-hint">Drag to spin · Tap a part to learn</span>
-          <div class="lab-stage ${i===3?'lab-phone':''}">
-            <svg class="lab-model" aria-hidden="true"></svg>
-            ${parts.map(([name],j)=>`<button class="lab-tag" aria-pressed="false" style="top:${(i===3?[12,83,78]:[16,41,71])[j]}%"><b>${j+1}</b>${name}</button>`).join('')}
-          </div>
-          <div class="lab-controls">
-            <button aria-label="Rotate left">↶</button>
-            <button class="lab-primary">Take apart</button>
-            <button aria-label="Rotate right">↷</button>
-          </div>
-        </div>
-        <div>
-          <span class="lab-kicker">OBJECT LAB &nbsp; / &nbsp; 0${i+1} OF 04</span>
-          <h1>${name}</h1>
-          <div class="lab-note" aria-live="polite"></div>
-          <h2>What can I do?</h2>
-          <p>${tip}</p>
-          <button class="lab-primary lab-action">${i===3?'Find a recycling point':'Play the sorting game'} →</button>
-          <button class="lab-ask">Ask ${buddyName()} about this</button>
-          <div class="lab-footer">Simplified model · Explore on screen only. <a target="_blank" rel="noopener" href="${i<2?'https://returnright.sg/':'https://www.nea.gov.sg/docs/default-source/our-services/waste-management/recycling-guide_v6.pdf'}">Recycling guide ↗</a></div>
-        </div>
-      </div>
-    </section>`
-    root.append(card)
-    const lab = root.querySelector('.lab'), stage = lab.querySelector('.lab-stage'), model = stage.querySelector('svg')
-    const tags = Array.from(lab.querySelectorAll('.lab-tag')), note = lab.querySelector('.lab-note')
-    const [left,toggle,right] = lab.querySelectorAll('.lab-controls button')
-    let yaw = i===3?-.73:-.29, progress=0, expanded=false, selected=null, raf, start
-    function draw(){
-      const {anchors,svg} = render(i,yaw,progress,selected,'labShade')
-      const w=stage.clientWidth, h=stage.clientHeight
-      const scale = Math.min(h/345,w/(i===3?396:252))
-      model.setAttribute('viewBox',`0 0 ${w} ${h}`)
-      const lines = anchors.map(([x,y],j)=>{
-        const tx = tags[j].offsetLeft + tags[j].offsetWidth/2, ty = tags[j].offsetTop
-        const ax=w/2+scale*x, ay=h/2+scale*y
-        return `<path d="M${tx} ${ty} L${ax} ${ay}" stroke="#ffffffbf" stroke-width="1.5"/><circle cx="${ax}" cy="${ay}" r="4" fill="#cbff43" stroke="#17325c"/>`
-      }).join('')
-      model.innerHTML=`<g transform="translate(${w/2} ${h/2}) scale(${scale})"><ellipse cy="149" rx="67" ry="9" fill="#06103b40"/>${svg}</g><g pointer-events="none">${lines}</g>`
-    }
-    function update(){
-      tags.forEach((tag,j)=>tag.setAttribute('aria-pressed',j===selected))
-      toggle.textContent=expanded?'Put together':'Take apart'
-      const [title,body]=selected===null?
-        (expanded?['Pick a part!', 'Tap a numbered label to find out what that piece does.']:['What’s hiding inside?', 'Try “Take apart” to see three parts of this '+name.toLowerCase()+'.']):parts[selected]
-      note.innerHTML=`<h2>${title}</h2><p>${body}</p>`+(selected===null?'':'<button>Next part →</button>')
-      if(selected!==null) note.querySelector('button').onclick=()=>{
-        select((selected+1)%3)
-        note.querySelector('button').focus({preventScroll:true})
-      }
-      cancelAnimationFrame(raf)
-      const from=progress, to=Number(expanded), t=performance.now()
-      function step(now){
-        if(!stage.isConnected) return
-        const k= Math.min(1,Math.max(0,(now-t)/580))
-        progress=from+(to-from)*(1-(1-k)**3)
-        draw()
-        if(k<1) raf=requestAnimationFrame(step)
-      }
-      if(from===to||matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('reduced')){
-        progress=to
-        draw()
-      } else raf=requestAnimationFrame(step)
-    }
-    function select(j){
-      selected=selected===j?null:j
-      expanded=true
-      update()
-    }
-    toggle.onclick=()=>{expanded=!expanded;selected=null;update()}
-    tags.forEach((tag,j)=>tag.onclick=()=>select(j))
-    left.onclick=()=>{yaw-=pi/6;draw()}
-    right.onclick=()=>{yaw+=pi/6;draw()}
-    model.onpointerdown=e=>{
-      start=[e.clientX,yaw,e.target.closest('[data-part]')?.dataset.part]
-      model.setPointerCapture(e.pointerId)
-    }
-    model.onpointermove=e=>{
-      if(!start)return
-      if(Math.abs(e.clientX-start[0])>4) start[2]=undefined
-      yaw=start[1]+(e.clientX-start[0])/90
-      draw()
-    }
-    model.onpointercancel=()=>{start=null}
-    model.onpointerup=()=>{
-      if(start?.[2]!==undefined)select(Number(start[2]))
-      start=null
-    }
-    lab.querySelectorAll('.lab-nav button').forEach((button,j)=>button.onclick=()=>{
-      window.explore(root,j)
-      root.querySelectorAll('.lab-nav button')[j].focus({preventScroll:true})
-    })
-    lab.querySelector('.lab-ask').onclick=()=>askBuddy('Can I recycle a '+name.toLowerCase()+'?')
-    lab.querySelector('.lab-action').onclick=()=>go(i===3?'map':'game')
-    const resize = new ResizeObserver(()=>{if(!stage.isConnected)resize.disconnect();else draw()})
-    resize.observe(stage)
-    update()
-  }
-})();
-
-</script>
+<script src="explore/three.r160.min.js"></script>
+<script src="explore/explore.js"></script>
 <script>
 // missions.js
 (() => {
@@ -726,6 +436,75 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
     paper: '<path fill="#f8fbff" d="M22 10H78L98 30V110H22Z"/><path fill="#8cb0ff" d="M78 10V30H98Z"/><path d="M36 30H61M36 43H76" stroke="#5371fa"/>',
     box: '<rect x="15" y="42" width="90" height="65" rx="9" fill="#ffae46"/><rect x="10" y="28" width="100" height="24" rx="7" fill="#ffe961"/><path fill="white" d="M51 29H69V52H51Z"/>',
     book: '<rect x="16" y="14" width="88" height="94" rx="10" fill="white"/><path d="M20 25H100V107H20Z" fill="#7ef3bf"/><path d="M31 26V107M42 40H82"/>'
+  };
+  function bookExchange(){
+    return `<g stroke="#422b57" fill="#fffaf1">
+      <ellipse cx="233" cy="137" rx="42" ry="6" fill="#59257526" stroke="none"/>
+      <rect x="207" y="86" width="56" height="51" rx="21" fill="#ffab6d"/>
+      <g class="reader">
+        <path d="M208 54C179 2 217-8 223 46L235 46C246-11 281 7 249 54C289 99 186 111 197 69Q199 60 208 54Z"/>
+        <path stroke="#ffada6" stroke-width="6" d="M208 26l7 17M253 25l-10 18"/>
+        <path d="M211 68v4m23-4v4m-17 4q5 6 10 0" stroke-width="4" fill="none"/>
+        <path stroke="#ffa29b" stroke-width="5" d="M204 78h4m30 0h5"/>
+      </g>
+      <path d="M210 101q-23-13-22 3q3 10 22 10M258 102q23-13 17 5l-17 6"/>
+      <g font-size="16" text-anchor="middle" stroke="none" fill="#622080" font-weight="bold">
+        <g class="turn"><path fill="white" d="M51 9h99a15 15 0 0 1 0 30H96L79 49l4-10H51a15 15 0 0 1 0-30"/><text x="100" y="30">Your turn!</text></g>
+        <g class="thanks"><path fill="white" d="M76 9h96a15 15 0 0 1 0 30l11 11-29-11H76a15 15 0 0 1 0-30"/><text x="124" y="30">Thank you!</text></g>
+      </g>
+      <g class="bookPass">
+        <rect x="116" y="54" width="66" height="78" rx="6" fill="#36d9a6"/>
+        <path d="M121 50Q145 46 177 57V127Q145 115 121 122Z"/>
+        <path d="M131 68l34 4m-34 8 24 3m-24 10 34 4m-34 9 24 3" stroke="#b3a7bf"/>
+        <g class="pages">
+          <path fill="#36d9a6" d="M179 57h63v75h-63Z"/>
+          <path d="M179 57Q208 45 237 50V122Q206 116 179 127Z"/>
+          <path d="M213 67l6 13 14 2-11 10 3 14-12-7-13 7 3-14-11-10 15-2Z" fill="#ffcf42"/>
+        </g>
+        <g class="cover">
+          <rect x="114" y="51" width="69" height="81" rx="6" fill="#53edbe"/>
+          <path d="M124 52v78M134 65h38"/>
+          <path d="M153 76l6 13 14 2-11 10 3 14-12-7-13 7 3-14-11-10 15-2Z" fill="#ffcf42"/>
+        </g>
+      </g>
+    </g>`;
+  }
+  window.homeMissionStory = ({id,picture},i) => {
+    const task=id.slice(8), friend=task==='swap', water=task==='refill', draw=task==='draw';
+    const item=key=>`<g transform="translate(-22 -22) scale(.37)" stroke="#24334d" stroke-width="5">${drawings[key]}</g>`;
+    const cargo=i===2?item(picture):friend||task==='carry'?item('book'):water?
+      '<path fill="#3ecaff" d="M0-17Q-24 14 0 14Q24 14 0-17Z"/><path stroke="white" d="M-6 4l1 3"/>':
+      i===1?'<path fill="#ffb53a" d="M-6-18H6V10L0 20L-6 10Z"/><path fill="#ff8092" d="M-6-18H6V-10H-6Z"/>':
+      '<path fill="#ff6551" d="M0-9C-24-19-16 20 0 13C16 20 24-19 0-9Z"/><path fill="#7cce36" d="M0-9Q-9-22 7-19Z"/><path stroke="white" d="M-9-3l-1 4"/>';
+    const target=i===2?`<path fill="#248aff" d="M190 82H252L247 136H195Z"/><rect x="186" y="76" width="70" height="11" rx="4" fill="#62dfff"/><text x="221" y="126" stroke="none" fill="white" text-anchor="middle" font-size="38">♻︎</text>`:
+    `<g transform="translate(77 8) scale(1.2)" stroke-width="4">${drawings[picture]}
+    ${picture==='bag'?'<path d="M58 93Q30 72 59 65Q87 72 58 93" fill="#fff8ce"/><path d="M58 89Q42 69 73 68Q72 89 58 89" fill="#60c953" stroke-width="2"/>':picture==='book'?'<path fill="#ff7280" d="M66 89C22 58 56 48 66 63C76 48 110 58 66 89Z"/>':''}</g>`;
+    return `<svg class="story${friend?" sharing":""}" aria-hidden="true" viewBox="0 0 300 154" stroke="#21502a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <defs><radialGradient id="tileLime${i}" cx=".35" cy=".25" r=".8"><stop stop-color="#f5ffab"/><stop offset=".8" stop-color="#d2f570"/><stop offset="1" stop-color="#aadb44"/></radialGradient></defs>
+    <g stroke="none"><circle cx="255" cy="36" r="21" fill="#fffbc8"/><path fill="#fff" opacity=".78" d="M-8 54Q3 39 17 43C18 17 53 15 58 41Q76 38 82 54ZM221 57Q235 45 247 49Q266 22 285 46Q301 42 312 57Z"/>
+    <path fill="var(--ink)" opacity=".17" d="M-200 90Q-100 136 0 90Q43 70 101 108Q206 126 300 76Q390 28 500 95V154H-200Z"/>
+    <path fill="var(--paper)" d="M-200 115Q-100 139 0 115Q68 99 148 118T300 102Q410 65 500 115V155H-200Z"/>
+    <ellipse cx="150" cy="139" rx="67" ry="8" fill="#52324129"/>
+    ${[26,49,269,285].map((x,j)=>`<g transform="translate(${x} ${127-j%2*14})"><path fill="#65b04b" d="M0 0Q-15-3-12-13Q-4-12 0 0Q2-15 11-14Q13-4 0 0"/><circle cy="-11" r="6" fill="white"/><circle cy="-11" r="3" fill="#ffad16"/></g>`).join('')}</g>
+    <g class="notes" fill="var(--ink)" stroke="none"><path d="M32 39V20L54 15V34a6 5 0 1 1-4-5V23L36 26V39a6 5 0 1 1-4-5Z"/><path d="M255 35V15Q274 20 265 29Q266 24 259 23V36a6 5 0 1 1-4-5Z"/></g>
+    <g class="runner"><ellipse cx="60" cy="137" rx="32" ry="4" stroke="none" fill="#52324122"/><g transform="translate(-1 54) scale(.6)"><g class="sprout" fill="url(#tileLime${i})">
+    <rect x="45" y="86" width="44" height="48" rx="14" fill="#ff9720" stroke="#83470d"/><rect x="41" y="105" width="21" height="20" rx="6" fill="#ffbf37" stroke="#83470d"/>
+    <path d="M77 83Q58 99 72 123Q61 142 89 138L98 131H111Q128 147 138 134L132 122Q142 101 123 85Z"/>
+    <path fill="#ffd321" stroke="#9f5b09" d="M68 85Q91 105 132 92L119 106L108 104Q110 118 98 122L96 105Q80 105 68 85Z"/>
+    <path d="M85 99C53 84 59 132 87 114Q97 107 85 99Z"/>
+    <path fill="#8cd517" d="M101 48C102 23 71 43 58 11Q96-4 104 31Q125-6 156 22C140 22 135 40 111 35L109 48Z"/>
+    <path stroke="#5b9d16" fill="none" d="M75 16Q97 21 104 36Q115 21 138 19"/>
+    <path d="M57 73C57 24 153 19 155 72C157 111 57 108 57 73Z"/>
+    <path stroke="white" stroke-width="5" d="M74 54l7-5"/>
+    <g stroke="none" fill="#ffad91"><ellipse cx="88" cy="82" rx="8" ry="5"/><ellipse cx="144" cy="80" rx="7" ry="5"/></g>
+    <g class="blink" fill="#063b18"><ellipse cx="96" cy="69" rx="5" ry="8"/><ellipse cx="135" cy="67" rx="5" ry="8"/><circle cx="98" cy="66" r="2.6" stroke="none" fill="white"/><circle cx="137" cy="64" r="2.6" stroke="none" fill="white"/></g>
+    <path fill="#ff827b" d="M108 78Q117 81 126 77Q120 99 108 78Z"/>
+    <g class="reach"><path fill="#d3f775" d="M123 104Q148 80 154 100Q151 116 129 117"/></g>
+    </g></g></g>
+${friend?bookExchange():`    <g stroke="#273355">
+    <g transform="translate(87 94)"><g class="parcel"><g transform="scale(.8)">${cargo}</g></g></g>
+    <g class="prize"><g transform="${i===2?'translate(150 138) scale(1.63) translate(-221 -136)':'translate(1 0)'}">${target}</g></g></g>
+    ${[[83,42],[217,27],[213,63]].map(([x,y])=>`<g transform="translate(${x} ${y})"><g class="shine"><path fill="#ffb621" stroke="white" stroke-width="2" d="M0-11L3-3 10 0 3 3 0 11-3 3-10 0-3-3Z"/></g></g>`).join('')}`}</svg>`;
   };
   function art(key) {
     return `<svg aria-hidden="true" viewBox="0 0 120 120" fill="#111931" stroke="#111931" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
@@ -2152,10 +1931,10 @@ function home(root){
  ${mascotScene()}
  </section>
  ${questionCard()}
- <div class="sectionTitle"><h2>What’s inside?</h2><button onclick="go('explore')">Explore all ${icon('right')}</button></div>
- <section class="collection">${['Plastic bottle','Drink can','Drink carton','Phone'].map((name,i)=>`<button onclick="go('explore',${i})" style="--tile:${['#7ae4ff','#ff897b','#ffdb63','#bdabff'][i]}"><span>${['Plastic','Metal','Mixed','E-waste'][i]}</span>${specimen(i)}<strong>${name}</strong>${icon('right')}</button>`).join('')}</section>
+ <div class="sectionTitle"><h2>What’s inside?</h2><button onclick="go('explore')">Explore all 13 ${icon('right')}</button></div>
+ <section class="collection">${window.featuredProducts.map(({id,name,color,image},i)=>`<button onclick="go('explore','${id}')" style="--tile:${color}"><span>${['E-waste','Mixed','Textile','Plastic'][i]}</span><img src="${image}" alt=""><strong>${name}</strong>${icon('right')}</button>`).join('')}</section>
  <div class="sectionTitle"><h2>Weekly missions</h2>${missionDots()}</div>
- <section class="days">${tasks.map((x,i)=>`<button onclick="go('missions',${i})"><b>${x.kind}</b><strong>${x.title}</strong><span>${x.done?'✓ Done':'+'+x.coins+' coins'}</span></button>`).join('')}</section>
+ <section class="days">${tasks.map((x,i)=>`<button onclick="go('missions',${i})">${homeMissionStory(x,i)}<b>${x.kind}</b><strong>${x.title}</strong><span>${x.done?'✓ Done':'+'+x.coins+' coins'}</span></button>`).join('')}</section>
  <div class="more"><button onclick="go('game')">${icon('game')} Play Bin Blitz ${icon('right')}</button><button onclick="go('map')">${icon('map')} Find a recycling point ${icon('right')}</button></div>`
 }
 function settings(){
