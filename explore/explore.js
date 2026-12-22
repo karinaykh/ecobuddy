@@ -314,6 +314,42 @@ function spoon(g,fork){
  else ball(g,white,0,.59,0,.26,.4,.09)
 }
 function packet(g){box(g,red,0,0,0,.86,1.09,.145,.07);for(let i of [-1,1])box(g,0xbc132b,0,i*.51,.076,.82,.06,.02);face(g,0,0,.085,.28,gold)}
+function teaPrint(){
+ const canvas=document.createElement('canvas');canvas.width=2048;canvas.height=1024
+ const c=canvas.getContext('2d'),cream='#ffebcb'
+ let seed=439
+ const rand=()=>((seed=seed*16807%2147483647)/2147483647)
+ const bg=c.createLinearGradient(0,0,0,1024)
+ bg.addColorStop(0,'#182956');bg.addColorStop(.54,'#102153');bg.addColorStop(1,'#3b548e')
+ c.fillStyle=bg;c.fillRect(0,0,2048,1024)
+ c.fillStyle=c.strokeStyle=cream
+ for(let i=0;i<13000;i++){c.globalAlpha=.2+.7*rand();let s=rand()**5*3+.6;c.fillRect(rand()*2048,rand()*1024,s,s)}
+ function twig(x,y,l,a,d){
+  const X=x+l*Math.sin(a),Y=y+l*Math.cos(a)
+  c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.lineWidth=d*.6;c.stroke()
+  if(d)for(let k of [-1,1])twig(X,Y,l*(.57+.26*rand()),a+k*(.24+.68*rand()),d-1)
+ }
+ for(let i=0;i<140;i++){c.globalAlpha=.12+.42*rand();twig(rand()*2048,i%2?0:1024,24+rand()*69,i%2?0:pi,6)}
+ for(let x of [0,1024,2048]){
+ c.save();c.translate(x,528)
+ c.lineWidth=1.6
+ for(let r of [210,236,280]){c.globalAlpha=.38;c.beginPath();c.arc(0,0,r,0,pi*2);c.stroke()}
+ c.globalAlpha=1;c.font='900 109px Arial,sans-serif';c.textAlign='center';c.fillText('CHAGEE',0,36,572)
+ c.fill(new Path2D('M -71 -122 Q -12 -102 75 -133 Q 15 -66 -71 -122 M 0 -125 L 0 -208 Q 37 -187 51 -138 L 5 -134 L 5 -125 M -8 -194 L -8 -135 L -57 -142 Z'))
+ for(let i of [-1,1]){
+ c.save();c.scale(i,1)
+ for(let j=0;j<3;j++){c.beginPath();c.lineWidth=6;c.moveTo(77,-130-j*13);c.bezierCurveTo(131,-163-j*13,144,-82-j*13,189,-116-j*13);c.stroke()}
+ c.restore()
+ }
+ for(let j=-2;j<=2;j++){
+ c.save();c.rotate(j*.4);c.translate(0,168)
+ for(let k=0;k<6;k++){c.rotate(pi/3);c.beginPath();c.ellipse(0,18,8,15,0,0,pi*2);c.fill()}
+ c.restore()
+ }
+ c.restore()
+ }
+ const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;return tex
+}
 function model(id){
  let root=new T.Group(),parts=[],g,tilt=.2,turn=.43,flat=0
  // Local rotations allow small components to fold into their host.
@@ -443,10 +479,44 @@ function model(id){
  part([0,0,0],[-.17,-.06,0],[.48,.41,.4]);cup(cream)
  part([0,-.59,0],[-1.49,-.94,0]);cyl(g,0xc58948,0,0,0,.83,.66,.76);for(let i=0;i<44;i++)cyl(g,0xd49752,Math.cos(i*pi/22)*.78,0,Math.sin(i*pi/22)*.78,.026,.64)
  }else if(id==='tea'){
- part([.25,.87,0],[2.65,.78,0],[0,.83,0],[0,0,-.29]);cyl(g,gold,0,0,0,.132,3.31);cyl(g,0xab541a,0,1.66,0,.09,.01)
- part([0,1.08,0],[1.28,1.38,0]);cyl(g,0xee90ff,0,0,0,1,.05,1,.78)
- part([0,0,0],[.4,.01,0],[0,.3,.6]);cyl(g,0xe69a56,0,.19,0,.876,1.4,.746);for(let i=0;i<15;i++)ball(g,0x401b2c,.551*Math.sin(i*2),-.76+i%2*.26,.551*Math.cos(i*2),.143)
- part([0,0,0],[-1.35,-.48,0],[0,-.56,.53]);cup(0xb3faff,.32)
+ tilt=.17;turn=-.22
+ const dark=0x191c2c,edge=0x343a54,bone=0xfff2d7
+ function rim(y,r,t,c){mesh(g,geo('ring'+[r,t],()=>new T.TorusGeometry(r,t,10,72)),c,0,y,0).rotation.x=pi/2}
+ part([-.84,.05,-.45],[0,0,0],[0,.65,0],[0,0,.14],[0,0,-.26])
+ const straw=mesh(g,geo('wide-straw',()=>new T.CylinderGeometry(.111,.111,2.96,32,1,true)),white);straw.material=straw.material.clone();straw.material.side=T.DoubleSide
+ rim(1.48,.103,.009,white);rim(-1.48,.103,.009,white)
+ part([0,1.33,0],[0,0,0],[0,.17,.88])
+ cyl(g,dark,0,0,0,1,.146,1.018);rim(.05,.98,.068,edge);rim(-.065,1,.028,dark)
+ cyl(g,dark,0,.197,0,.861,.27,.89);rim(.325,.828,.052,edge)
+ cyl(g,0x303a62,0,.331,0,.795,.016)
+ ball(g,0x070708,0,.34,.61,.205,.014,.084)
+ box(g,edge,0,.175,.88,.25,.31,.059)
+ const tab=group(g,0,.344,-.24);tab.rotation.x=-.25
+ box(tab,dark,0,.035,0,.55,.085,.16)
+ box(tab,edge,0,.18,0,.32,.32,.089)
+ for(let i of [-1,1])box(tab,dark,i*.163,.462,0,.115,.31,.14,.05)
+ for(let y of [.336,.592])box(tab,dark,0,y,0,.43,.115,.14,.05)
+ part([0,0,0],[0,0,0],[0,.71,.82])
+ cyl(g,0xffac50,0,-.045,0,.896,2.29,.667)
+ for(let i=0;i<23;i++){
+  const t=i*2.4,y=-1.055+.195*(i%2)+.056*Math.sin(i),r=.68+.1*(y+1.05)
+  ball(g,0x352148,r*Math.sin(t),y,r*Math.cos(t),.117)
+ }
+ for(let i=0;i<7;i++){let a=i*2.4;box(g,0xffdfaa,.54*Math.cos(a),1.11,.54*Math.sin(a),.38,.29,.36,.06,.78).rotation.set(.32,a,.34)}
+ part([0,0,0],[0,0,0],[0,-.76,.8])
+ const skin=geo('tea-wrap',()=>new T.CylinderGeometry(.965,.73,2.52,96,1,true,pi+.22))
+ let wrap=mesh(g,skin,white)
+ wrap.material=new T.MeshStandardMaterial({map:teaPrint(),roughness:.69})
+ const liner=mesh(g,geo('tea-inner',()=>new T.CylinderGeometry(.953,.716,2.52,96,1,true)),bone)
+ liner.material=liner.material.clone();liner.material.side=T.BackSide
+ cyl(g,bone,0,-1.26,0,.733,.117,.717);rim(1.26,.966,.033,bone)
+ part([0,-.03,0],[0,0,0],[.75,-.94,0])
+ const blue=0x47d6ff
+ cyl(g,blue,0,-1.12,0,.821,.49,.79,.38)
+ for(let y of [-1.353,-.89])rim(y,y< -1?.788:.819,.022,blue)
+ for(let i of [-1,1])ball(g,blue,.82*i,-1,0,.058,.109,.109)
+ const strap=mesh(g,geo('tea-strap',()=>new T.TubeGeometry(new T.CatmullRomCurve3([[-.822,-1,0],[-1,.22,0],[-.84,1.06,0],[0,1.56,0],[.84,1.06,0],[1,.22,0],[.822,-1,0]].map(a=>V(...a))),64,.074,10)),blue,0,0,0,.72)
+ strap.rotation.x=-.06
  }else{
  part([0,0,0],[-3.9,-.36,0],[0,.41,.79]);cyl(g,0xc9feff,0,0,0,1,2.26,.75,.29)
  part([0,0,0],[-2.05,-.1,0],[0,-.46,.8]);cup(red)
@@ -457,7 +527,7 @@ function model(id){
  part([0,.74,0],[2.94,.23,0],[0,.38,0],[-pi/2,0,0],[0,0,-.2]);packet(g)
  part([0,1.24,0],[4.19,.4,0],[0,-.53,0],[-pi/2,0,0],[0,0,-.13]);for(let i of [-1,1])spoon(group(g,i*.32,0,0),i===1)
  }
- if(id!=='noodles'){part([0,0,0],[-2.99,-.18,0],[-.3,-.4,0]);bag(g);parts.at(-1).carrier=true}
+ if(id==='coffee'){part([0,0,0],[-2.99,-.18,0],[-.3,-.4,0]);bag(g);parts.at(-1).carrier=true}
  }else if(id==='bottle'){
  part([0,1.53,0],[1.47,1.27,0],[0,.14,0]);cyl(g,lime,0,0,0,.44,.53)
  for(let j=0;j<30;j++)cyl(g,0x95d42a,.435*Math.cos(j*pi/15),0,.435*Math.sin(j*pi/15),.022,.47)
@@ -556,10 +626,10 @@ Sleeve|Corrugated cardboard|My little air pockets slow heat travelling to your h
 Plastic bag|Flexible film|I’m an extra handle for one cup. A reusable holder can do my job many times.|Skip the bag when an adult can carry the drink safely.`)
 item('tea','Bubble tea','Food & drinks','#008486',[0,1,2],`
 Straw|Wide plastic tube|My wide opening lets pearls roll through. My small shape makes sorting difficult.|Try a washable wide straw and clean it with a straw brush.
-Seal|Thin sealing film|Heat sticks me to the rim so tea stays in the cup. I’m a different layer from the sturdy cup below.|Ask whether your shop accepts a clean reusable tumbler.
+Flip-top lid|Moulded plastic|My raised tab opens the sip hole so you can skip the straw.|Ask whether your shop accepts a clean reusable tumbler.
 Tea & pearls|Drink and tapioca|Pearls come from cassava roots. Leftover pearls and milk tea can spoil clean recyclables.|Order a size you can finish. Empty the cup before sorting.
-Cup|Clear plastic|I let you see every pearl. My plastic type depends on the shop.|Rinse and dry the empty cup and check local recycling guidance.
-Plastic bag|Thin carrier film|My handles make a drink easy to carry, but they can snag wildlife if I become litter.|Carry your own reusable drink sling.`)
+Cup|Lined paperboard|A thin lining stops tea from soaking into my paper fibres. Those layers can be hard to separate.|Try a reusable cup when the shop allows it. Keep used lined cups out of paper recycling.
+Carrier|Flexible plastic|My handles make a drink easy to carry, but they can snag wildlife if I become litter.|Carry your own reusable drink sling.`)
 item('bottle','Plastic bottle','Packaging','#1763d2',[0,1],`
 HDPE cap|High-density polyethylene|My ridges help you grip me. In this bottle I’m made from a different plastic than the clear body.|Keep the cap with the bottle and follow return point instructions.
 PET bottle|Polyethylene terephthalate|My clear plastic can become flakes for new products. One refillable bottle can prevent lots of single-use bottles.|In Singapore, look for the deposit mark. Return marked bottles empty and uncrushed with the barcode intact.
@@ -599,6 +669,7 @@ function pose(m,u,closedQ,intro){
   if(intro)p.g.rotateZ(Math.sin(pi*f)*.17*(i%2?-1:1))
  }
  if(!p.internal)p.g.scale.setScalar((p.carrier?mix(1.32,.76,f):1)*(1+.085*k))
+ if(m.id==='tea'&&i===2)p.g.scale.multiplyScalar(mix(.84,1,f))
  if(m.id==='laptop'&&(i===2||i===3))p.g.scale.setScalar((.68+.32*f)*(1+.085*k))
  if(m.id==='laptop'&&i>=6)p.g.scale.setScalar(mix(.18,1,f)*(1+.085*k))
  if(p.wide)p.g.scale.set(mix(1.62,1,f),mix(1.28,1,f),mix(5.8,1,f))
@@ -624,7 +695,7 @@ function setup(){
  return {renderer,camera,scene}
 }
 // The action on each card reflects the story rather than the raw material.
-const actions={phone:'DREEFFFD',laptop:'DFFEUEFUUF',mouse:'DFDEU',buds:'FEEDF',lunch:'DDUDDDU',noodles:'DDDDDD',coffee:'DDDUU',tea:'DDDRU',bottle:'RRR',can:'RRR',carton:'RRRR',bag:'UU',bear:'UFUU'}
+const actions={phone:'DREEFFFD',laptop:'DFFEUEFUUF',mouse:'DFDEU',buds:'FEEDF',lunch:'DDUDDDU',noodles:'DDDDDD',coffee:'DDDUU',tea:'DDDDU',bottle:'RRR',can:'RRR',carton:'RRRR',bag:'UU',bear:'UFUU'}
 const kinds={D:'Reduce waste',E:'E-waste care',R:'Recycle',U:'Reuse',F:'Repair'}
 
 function mount(host,initial,entry){
@@ -986,7 +1057,7 @@ function mount(host,initial,entry){
  lunch:['pp','starch water','pp','ld pet','pp','pp','hd'],
  noodles:['ld','paper ld','starch','al ld','pet al ld','pp'],
  coffee:['pp','caffeine water','ld paper','paper','hd'],
- tea:['pp','pp','starch water','pet','hd'],
+ tea:['pp','pp','starch water','paper ld','hd'],
  bottle:['hd','pet','pp'],can:['ink','al','coating'],carton:['ld','paper','al','ld'],
  bag:['hd','ink'],bear:['pet','abs','pet','pet']
  }
@@ -997,7 +1068,7 @@ function mount(host,initial,entry){
  lunch:{0:'Polypropylene floats in water. Some recycling plants use this trick to separate it from heavier plastics.',4:'Look for the number 5 on plastic cutlery. It identifies polypropylene but doesn’t guarantee local recycling.',5:'A spoon gets extra strength from the curve of its bowl, so it can use less plastic.'},
  noodles:{0:'Heat lets stretched plastic chains relax. That makes shrink film pull tightly around a noodle cup.',3:'Even a very thin sheet of aluminium can block light and help keep the noodles fresh.'},
  coffee:{3:'The wavy paper inside a sleeve traps still air. That air slows the journey of heat to your fingers.'},
- tea:{0:'A bubble tea straw has a bigger opening than a regular straw so chewy tapioca pearls can travel through it.',1:'Heat softens the sealing layer just enough to bond it to the cup rim.',2:'Hot water makes tapioca starch grains swell. That’s how the pearls get their bounce.'},
+ tea:{0:'A bubble tea straw has a bigger opening than a regular straw so chewy tapioca pearls can travel through it.',1:'A thin strip of flexible plastic can act as a hinge without any metal pins.',2:'Hot water makes tapioca starch grains swell. That’s how the pearls get their bounce.'},
  carton:{2:'Aluminium foil blocks light that could otherwise change the flavour of juice.',3:'The inner plastic layer can seal to itself with heat, closing the carton without a row of staples.'},
  bear:{0:'A brush lifts tiny loops of polyester yarn to make a soft, furry surface.',2:'Smooth polyester threads reflect light together, giving a ribbon its shiny stripes.',3:'Curly polyester fibres spring back after a hug. The air between them helps keep your bear light.'}
  }
@@ -1100,7 +1171,7 @@ function mount(host,initial,entry){
    const originals=new Map(part.shades.map(s=>[s.mat,s.base]))
    copy.traverse(o=>{if(o.isMesh){
     const original=originals.get(o.material)
-    o.material=materials.get(original.getHex()+':'+o.material.opacity)||o.material
+    if(!o.material.map)o.material=materials.get(original.getHex()+':'+o.material.opacity)||o.material
    }})
    return copy
   })
