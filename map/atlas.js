@@ -118,6 +118,9 @@
     const all = []
     for (let i = 0; i < D.n; i++) if (!id || ORDER[D.k[i]] === id) all.push(i)
     if (!item || !id || item.whole) return { list: all, sure: true }
+    if (item.ictOnly && id === 'ewaste') {
+      return { list: all.filter(i => D.pts[i][7]?.a?.includes('laptop')), sure: true }
+    }
     const words = [item.word, ...(item.also || [])].map(norm), memo = new Map()
     const fits = a => {
       const key = a.join('|')
@@ -177,7 +180,7 @@
   }
 
   /* ---------- The page ---------- */
-  function create(root, { still = false, go = () => {} } = {}) {
+  function create(root, { dropOff, still = false, go = () => {} } = {}) {
     const D = load(), island = window.ECO_ISLAND || null, H = island?.w && island?.h ? island.h / island.w : RATIO
     const calm = matchMedia('(prefers-reduced-motion: reduce)')
     const isStill = () => (typeof still === 'function' ? still() : still) || calm.matches || document.body.classList.contains('still')
@@ -825,6 +828,7 @@
       const c = picked && cat(picked), alts = it ? (it.alt || []).filter(a => BASIC[a] && a !== picked) : [], serves = serve()
       $('.at-now').innerHTML = `${c ? `<i style="--c:${c.color}">${catIcon(picked)}</i>` : ''}<div><h2 tabindex="-1">${bin ? esc(cap(it.word)) + (it.unknown || it.advice ? '' : ': general waste') : esc(it && !it.whole ? cap(it.word) : c ? c.label : 'All recycling places')}</h2>
         <p>${bin ? '' : `<b>${it && !it.whole ? esc(c.label) + ', ' : ''}${list.length ? places(list.length) : cap(finder(picked) ? 'find one online' : 'no walk-in place yet')}.</b> `}${esc(it?.tip || c?.say || 'Tap a bubble to zoom in. Tap a pin to open it.')}${sure ? '' : ' Not every place takes this one, so check its card first.'}</p>
+        ${it?.returnFinder ? '<div class="at-alts"><a style="color:#c0ff51;font-weight:800" href="https://returnright.sg/" target="_blank" rel="noopener">Deposit Mark? Find a return machine ↗</a></div>' : ''}
         ${alts.length ? `<div class="at-alts"><span>Or try</span>${alts.map(a => `<button type="button" data-alt="${a}" style="--c:${cat(a).color}">${esc(cat(a).label)}</button>`).join('')}</div>` : ''}${picked && serves && list.length && list.length < 10 ? `<div class="at-alts"><span>Or</span><button type="button" data-do="serves" style="--c:${c.color}">Get it collected</button></div>` : ''}</div>`
       $('.at-near').hidden = bin
       $('.at-view').hidden = bin
@@ -929,7 +933,37 @@
       cancelAnimationFrame(raf); frame(performance.now())   // repaint now, so a resize never flashes blank
     }
     const watch = new ResizeObserver(size)
-    pick(null, null, true); size(); watch.observe(stage)
+    // Keep the guide's acceptance terms while displaying the Explore product name.
+    const destinations = {
+      phone: ['old phone','Phone','Back up and erase your data. Use a bin that accepts phones.'],
+      laptop: ['laptop','Laptop','Erase your data first. Check the opening size before you go.'],
+      mouse: ['keyboard','Wireless mouse','Use an ICT collection point. Recycle removable batteries separately.'],
+      buds: ['earphones','Wireless earbuds','Bring the charging case too. Leave built-in batteries inside.'],
+      lunch: ['takeaway box','Dabao lunch','Empty and rinse the plastic box and lid. Oily packaging and food go in general waste.'],
+      noodles: ['plastic bag','Cup noodles · clean film only','Recycle only clean, dry single-material plastic wrap. The lined cup and sachets go in general waste.'],
+      coffee: ['plastic bag','Takeaway coffee · carrier','Reuse or recycle the clean, dry plastic carrier. The lined cup goes in general waste.'],
+      tea: ['plastic bag','Bubble tea · carrier','Reuse or recycle the clean, dry carrier. Put the lined cup and straw in general waste.'],
+      bottle: ['mineral water bottle','Plastic bottle','Empty and rinse unmarked bottles. Keep bottles with a Deposit Mark intact for Return Right.'],
+      can: ['soft drink can','Drink can','Empty and rinse unmarked cans. Keep cans with a Deposit Mark intact for Return Right.'],
+      carton: ['milk carton','Drink carton','Empty, rinse and flatten the carton before recycling.'],
+      bag: ['plastic bag','Plastic bag'],
+      bear: ['soft toy','Bear plushie','Donate only clean, intact bears. Confirm the charity accepts soft toys first.']
+    }
+    const route = Object.hasOwn(destinations, dropOff) && destinations[dropOff]
+    const guide = route && G.items.find(i => i.word === route[0])
+    const initial = guide ? {...guide, word: route[1], also: [guide.word, ...guide.also], tip: route[2] || guide.tip} : null
+    if (initial?.cat === 'ewaste') initial.ictOnly = true
+    if (initial?.cat === 'return' && !D.count.return) {
+      initial.cat = 'bluebin'
+      initial.alt = []
+      initial.word += ' · unmarked'
+      initial.returnFinder = true
+    }
+    pick(initial?.cat, initial, true); size(); watch.observe(stage)
+    if (initial) {
+      $('.at-near').lastChild.textContent = 'Find nearest'
+      later(bring, 50)
+    }
     on(calm, 'change', draw)
     document.fonts?.load('700 18px Fredoka').then(() => { if (alive) { stamps.clear(); for (const t of names) t.w = 0; draw() } }, () => {})
 

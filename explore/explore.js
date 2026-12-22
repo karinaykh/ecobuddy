@@ -5,6 +5,7 @@ const T=EcoBuddyThree
 
 // Explore mounts into an isolated component so the host app can retain its navigation.
 const paths={
+ pin:'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
  expand:'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6',
  left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',pause:'M9 5v14M15 5v14',play:'M7 4l12 8-12 8Z',
  reset:'M4 11a8 8 0 1 1 2 6M4 4v7h7', close:'M6 6l12 12M6 18L18 6',
@@ -191,12 +192,16 @@ aside h3{font-size:clamp(28px,2.6vw,44px);line-height:1.06}
  #area{--sheet:56%}
  #stage:has(.inspect) .foot{padding-block:2px}
 }
+#dropMap{background:#c0ff51;color:#101631;font-weight:900;gap:5px}
+#dropMap:hover{background:white}
+@media(max-width:560px){#dropMap span{display:none}#pause{margin-left:0}.foot{justify-content:space-between}}
+@media(max-width:390px){.tool button,.aux button{padding-inline:6px;min-width:35px}.tool .primary{padding-inline:10px}}
 </style>
 <div class="wrap">
 <section id="stage"><div class="stageTop"><button id="exit">${icon('left')} Objects</button><div class="navTitle" style="display:flex;align-items:center;gap:14px"><h1 id="title"></h1><div id="count"></div><div class="dots"></div></div><div class="pager">${btn('prev','left','Previous object')}<span id="index"></span>${btn('next','right','Next object')}</div></div>
 <div id="area"><div id="view" tabindex="0" role="group" aria-label="3D viewer. Drag or use arrow keys to rotate 360 degrees. Press Home to reset."><div class="shadow"></div><svg id="lines" aria-hidden="true"></svg><div id="tags"></div></div>
 <aside hidden aria-label="Part details"><div class="row"><img id="partPic" alt=""><div aria-live="polite"><h3></h3><div id="material"></div></div>${btn('close','close','Close story')}</div><div id="reading" tabindex="0"><div id="chem"></div><p id="story"></p><p id="action"></p><button id="related"></button><button id="askPart">Ask Buddy</button></div><div class="partNav">${btn('prevpart','left','Previous part')}<span id="partNo"></span><button class="primary" id="nextpart"></button></div></aside></div>
-<div class="foot"><div class="hint">${icon('spin')} Drag 360° · Tap a part</div><div class="tool"><button class="primary" id="toggle"></button>${btn('labels','eye','Hide labels')}${btn('reset','reset','Reset orientation (Home)')}</div><div class="aux">${btn('pause','pause','Pause motion')}${btn('expand','expand','Enter browser full screen')}</div></div></section></div>`
+<div class="foot"><div class="hint">${icon('spin')} Drag 360° · Tap a part</div><div class="tool"><button class="primary" id="toggle"></button>${btn('labels','eye','Hide labels')}${btn('reset','reset','Reset orientation (Home)')}</div><div class="aux">${btn('pause','pause','Pause motion')}${btn('expand','expand','Enter browser full screen')}<button id="dropMap" aria-label="Find drop-off locations on map" title="Find drop-off locations">${icon('pin')}<span>Map</span></button></div></div></section></div>`
 
 
 const V=(...v)=>new T.Vector3(...v),pi=Math.PI, navy=0x182547,ink=0x101a3a,cyan=0x04dce6,sky=0x19bfff,lime=0xc2ff25,metal=0xb1c0e0,lav=0xb49bf9,gold=0xffbf24,red=0xff374e,white=0xffffff,green=0x0ab66f,cream=0xffe6ad
@@ -712,6 +717,10 @@ function mount(host,initial,entry){
   go('explore',undefined,true)
  }
  $('#exit').onclick=leave
+ $('#dropMap').onclick=()=>{
+  if(document.fullscreenElement===host)document.exitFullscreen().catch(()=>{})
+  go('map',{dropOff:data.id})
+ }
  $('#expand').hidden=!document.fullscreenEnabled
  $('#expand').onclick=async()=>{
   try{if(document.fullscreenElement)await document.exitFullscreen();else await host.requestFullscreen()}catch{toast('Use your browser’s full screen control.')}
