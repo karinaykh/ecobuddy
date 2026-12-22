@@ -29,10 +29,12 @@ git clone https://github.com/karinaykh/ecobuddy.git
 cd ecobuddy
 ```
 
-Open `index.html` in a browser. Keep `mascot.js` in the same folder: it draws Buddy and the shop, and the app stays blank without it.
+Open `index.html` in a browser. Keep `mascot.js`, `coins.js` and `questions.js` in the same folder: the app stays blank without them.
 
 - Try the shop with 500 coins: add `?demo` to the address (`index.html?demo#rewards`). Nothing is saved, and a refresh starts again.
 - Change shop names and prices: edit `OUTFITS` and `SPOTS` in `mascot.js`.
+- Change how many coins things pay: edit `COINS` at the top of `coins.js`.
+- Change Buddy's daily questions: edit `questions.js`.
 - See every Buddy pose and outfit: open `mascot-sheet.html`.
 
 ## Team
