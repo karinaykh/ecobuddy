@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { ask } from '../ask.js'
 import { createSpeech } from '../speech.mjs'
 import { itemReply, localReply, prepare, fixed, greeting } from '../engine.js'
 import knowledge from '../knowledge.json' with { type: 'json' }
@@ -19,8 +20,8 @@ function fixture(t, reply = script => answer(script)) {
     calls.push({ url, options, payload })
     return reply(payload.messages[1].content)
   })
-  const speech = createSpeech(k)
-  return { calls, speech, say: script => speech(env, { text: script }) }
+  const { script: speech, answer: narrate } = createSpeech(k)
+  return { calls, speech, narrate, say: script => speech(env, { text: script }) }
 }
 
 test('rejects untrusted input and missing keys before spending', async t => {
@@ -102,4 +103,53 @@ test('limits bursts, reopens after a minute and evicts old clips', async t => {
   for (const script of lines.slice(10, 13)) assert.equal((await say(script)).status, 200)
   assert.equal((await say(lines[0])).status, 200)
   assert.equal(calls.length, 14)
+})
+
+const question = { text: 'How do bees help plants?', readAloud: true, name: 'Leafy' }
+const checked = { kind: 'ask', checked: 'ok', lines: ['Bees help flowers make seeds.'], chips: [] }
+test('only checked environmental replies can stream, never arbitrary scripts, locations, photos or help', async t => {
+  const { calls, say, narrate } = fixture(t)
+  for (const request of [{...question, readAloud: false}, {...question, photo: 'data:image/jpeg;base64,AAA'}, {...question, text: 'in Bedok?'}]) {
+    assert.equal(narrate(env, request, checked), null)
+  }
+  for (const reply of [fixed('private'), fixed('help'), {...checked, checked:'changed'},
+    ...['Meet me!', 'Your school is green.', 'Look in Bedok.', 'Leafy knows.', 'Pick it up at 123.', question.text].map(s => ({...checked, lines:[s]}))]) {
+    assert.equal(narrate(env, question, reply), null)
+  }
+  assert.equal((await say(checked.lines[0])).status, 400)
+  assert.equal(calls.length, 0)
+  for (let i = 0; i < 2; i++) {
+    const stream = narrate(env, question, checked)
+    const data = (await stream.text()).trim().split('\n').map(JSON.parse)
+    assert.deepEqual(data, [{ reply:checked }, { audio:btoa(mp3) }])
+  }
+  assert.equal(calls.length, 2) // open answers are never cached
+  assert.equal(calls[0].payload.messages[1].content, checked.lines[0])
+  assert.ok(!calls[0].options.body.includes(question.text))
+  assert.equal(narrate({...env, BUDDY_MAX_SPEECH_CALLS:'2'}, question, checked), null)
+})
+test('reader gets the first line before the audio, and keeps it when audio fails', async t => {
+  let controller
+  const encode = s => new TextEncoder().encode(s)
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(url, '/api/ask')
+    assert.equal(JSON.parse(options.body).readAloud, true)
+    return new Response(new ReadableStream({start(c) {
+      controller = c
+      c.enqueue(encode('{"rep'))
+      c.enqueue(encode('ly":' + JSON.stringify(checked) + '}\n'))
+    }}), {headers:{'Content-Type':'application/x-ndjson; charset=utf-8'}})
+  })
+  for (const ok of [true, false]) {
+    const result = await ask(question.text, { k, ai:true, readAloud:true })
+    assert.deepEqual(result.reply, checked)
+    if (ok) {
+      controller.enqueue(encode(JSON.stringify({ audio:btoa(mp3) }) + '\n'))
+      controller.close()
+      assert.deepEqual(await result.clip, Uint8Array.from(mp3, c => c.charCodeAt(0)))
+    } else {
+      controller.error(new Error('mock network error'))
+      assert.equal(await result.clip, null)
+    }
+  }
 })

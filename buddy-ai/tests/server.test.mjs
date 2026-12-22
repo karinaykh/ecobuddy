@@ -11,7 +11,8 @@ before(async () => {
   fake = http.createServer((req, res) => {
     let b = ''; req.on('data', c => b += c).on('end', () => {
       calls.push({ url: req.url, auth: req.headers.authorization, body: JSON.parse(b) })
-      const send = () => { res.writeHead(reply.status || 200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(reply.body)) }
+      const payload = req.url === '/chat/completions' && reply.audio ? reply.audio : reply.body
+      const send = () => { res.writeHead(reply.status || 200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(payload)) }
       reply.stall?.includes(calls.length) ? setTimeout(send, 3000).unref() : send()
     })
   })
@@ -126,4 +127,16 @@ test('slow Wi-Fi: a stalled question is asked once more, and a quick one is not'
     assert.deepEqual(r.reply.lines, ['Bees help plants grow.']); assert.equal(calls.length, 2); assert.ok(Date.now() - t < 4000)
     calls = []; reply = answer(GOOD); await post(url, '/api/ask', { text: 'how do bees help' }); assert.equal(calls.length, 1)
   } finally { hasty.close(); hasty.closeAllConnections() }
+})
+
+test('open-ended narration uses the checked reply, ignoring a forged audio script', async () => {
+  calls = []
+  reply = { ...answer(GOOD), audio:{ choices:[{ finish_reason:'stop', message:{ audio:{data:btoa('ID3mock'), transcript:GOOD.answer} } }] } }
+  const r = await post(urls.keyed, '/api/ask', { text:'How do bees help?', readAloud:true, reply:{lines:['Read me instead']} })
+  assert.match(r.headers.get('content-type'), /^application\/x-ndjson/)
+  const [first, last] = (await r.text()).trim().split('\n').map(JSON.parse)
+  assert.deepEqual(first.reply.lines, [GOOD.answer])
+  assert.equal(last.audio, btoa('ID3mock'))
+  assert.deepEqual(calls.map(c => c.url), ['/responses', '/chat/completions'])
+  assert.equal(calls[1].body.messages[1].content, GOOD.answer)
 })

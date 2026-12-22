@@ -1,4 +1,5 @@
-import { itemReply, localReply } from './engine.js'
+import { itemReply, localReply, safetyCheck, cleanName } from './engine.js'
+import { townIn } from './places.js'
 
 const MAX_BYTES = 192 * 1024
 const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
@@ -43,38 +44,82 @@ async function render(key, text, base) {
   const raw = atob(audio.data)
   if (raw.length < 4 || !(raw.startsWith('ID3') ||
       (raw.charCodeAt(0) === 255 && (raw.charCodeAt(1) & 0xe6) === 0xe2))) return null
-  return Uint8Array.from(raw, c => c.charCodeAt(0))
+  return audio.data
 }
 
-// Caps are per server or Worker instance. Duplicate requests share one paid generation.
+// Only the server can supply a checked answer. Never narrate a question, location, name or photo here.
+function generalAnswer(k, request, reply) {
+  if (request?.readAloud !== true || request.photo || !request.text || reply?.checked !== 'ok' ||
+      !['item', 'ask'].includes(reply.kind) || !reply.lines?.length) return null
+  const text = reply.lines.join(' ')
+  if (text.length > 230 || !/^[a-zA-Z ,.!?'’\-]+$/.test(text) ||
+      townIn(request.text) || townIn(text) || safetyCheck(text, k) ||
+      text.toLowerCase().includes(cleanName(request.name).toLowerCase()) ||
+      text.toLowerCase().includes(request.text.trim().toLowerCase()) ||
+      /\b(name|address|school|family|phone number|live at|stay at|call me|meet me|my|mum|dad)\b/i.test(text) ||
+      /[a-z,] [A-Z]/.test(text.replaceAll('Singapore', 'singapore'))) return null
+  return text
+}
+
+const baseURL = 'https://api.openai.com/v1'
+const encoder = new TextEncoder()
+const line = data => encoder.encode(JSON.stringify(data) + '\n')
+
+// Both paths share an instance budget. Only public scripts may be cached or shared.
 export function createSpeech(knowledge) {
   const allowed = scripts(knowledge), cache = new Map(), pending = new Map(), recent = []
-  let attempts = 0
-  return async function speech(env, body, base = 'https://api.openai.com/v1') {
+  let attempts = 0, active = 0
+  function generate(env, text, base) {
+    const now = Date.now()
+    while (recent.length && recent[0] <= now - 60_000) recent.shift()
+    if (!(attempts < Number(env.BUDDY_MAX_SPEECH_CALLS ?? 40)) ||
+        recent.length >= 10 || active >= 3 || !env.OPENAI_API_KEY?.trim()) return null
+    attempts++
+    active++
+    recent.push(now)
+    return render(env.OPENAI_API_KEY.trim(), text, base).catch(() => null).finally(() => { active-- })
+  }
+
+  async function script(env, body, base = baseURL) {
     if (!body || Object.keys(body).length !== 1 || !Object.hasOwn(body, 'text') ||
         typeof body.text !== 'string' || !allowed.has(body.text)) return unavailable(400)
-    const key = env.OPENAI_API_KEY?.trim()
-    if (!key) return unavailable(503)
+    if (!env.OPENAI_API_KEY?.trim()) return unavailable(503)
     const { text } = body
     let bytes = cache.get(text)
     if (!bytes) {
       if (!pending.has(text)) {
-        const now = Date.now()
-        while (recent.length && recent[0] <= now - 60_000) recent.shift()
-        if (!(attempts < Number(env.BUDDY_MAX_SPEECH_CALLS ?? 40)) ||
-            recent.length >= 10 || pending.size >= 3) return unavailable(429)
-        attempts++
-        recent.push(now)
-        pending.set(text, render(key, text, base).then(clip => {
-          if (clip) {
-            if (cache.size >= 12) cache.delete(cache.keys().next().value)
-            cache.set(text, clip)
-          }
+        const job = generate(env, text, base)
+        if (!job) return unavailable(429)
+        pending.set(text, job.then(data => {
+          if (!data) return null
+          const clip = Uint8Array.from(atob(data), c => c.charCodeAt(0))
+          if (cache.size >= 12) cache.delete(cache.keys().next().value)
+          cache.set(text, clip)
           return clip
-        }).catch(() => null).finally(() => pending.delete(text)))
+        }).finally(() => pending.delete(text)))
       }
       bytes = await pending.get(text)
     }
     return bytes ? new Response(bytes, { headers: { ...headers, 'Content-Type': 'audio/mpeg' } }) : unavailable(502)
   }
+
+  // Only called on the server's final /api/ask result. The first line is immediately readable.
+  // Audio is sent once on the same connection and is never accepted from the client.
+  function answer(env, request, reply, base = baseURL) {
+    const text = generalAnswer(knowledge, request, reply)
+    if (!text) return null
+    const job = generate(env, text, base)
+    if (!job) return null
+    return new Response(new ReadableStream({
+      async start(controller) {
+        controller.enqueue(line({ reply }))
+        const audio = await job
+        if (controller.desiredSize === null) return
+        controller.enqueue(line({ audio }))
+        controller.close()
+      },
+    }), { headers: { ...headers, 'Content-Type': 'application/x-ndjson; charset=utf-8' } })
+  }
+
+  return { script, answer }
 }

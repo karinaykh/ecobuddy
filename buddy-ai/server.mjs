@@ -110,7 +110,23 @@ export function createServer(env = process.env) {
     const origin = req.headers.origin
     const allowed = origin && origins.has(origin)
     const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', Vary: 'Origin', ...(allowed ? { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Headers': 'Content-Type' } : {}) }
-    const json = (status, data) => { res.writeHead(status, { ...headers, 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(data)) }
+    let body
+    const sendAudio = async response => {
+      res.writeHead(response.status, { ...headers, ...Object.fromEntries(response.headers) })
+      for await (const bytes of response.body) {
+        if (res.destroyed) break
+        res.write(bytes)
+      }
+      res.end()
+    }
+    const json = (status, data) => {
+      if (url.pathname === '/api/ask' && status === 200 && data.reply) {
+        const stream = speech.answer(env, body, data.reply, base)
+        if (stream) return sendAudio(stream)
+      }
+      res.writeHead(status, { ...headers, 'Content-Type': 'application/json; charset=utf-8' })
+      res.end(JSON.stringify(data))
+    }
     try {
       if (req.method === 'OPTIONS') { res.writeHead(allowed ? 204 : 403, headers); return res.end() }
       if (req.method === 'GET' && url.pathname === '/api/health') return json(200, { ok: true, ai: Boolean(key) })
@@ -127,11 +143,9 @@ export function createServer(env = process.env) {
       if (!allowed) return json(403, { error: 'origin_not_allowed' })
       if (url.pathname === '/api/speech') {
         if (!req.headers['content-type']?.toLowerCase().startsWith('application/json')) return json(415, { error: 'json_required' })
-        const audio = await speech(env, await readJson(req, 1024), base)
-        res.writeHead(audio.status, { ...headers, ...Object.fromEntries(audio.headers) })
-        return res.end(new Uint8Array(await audio.arrayBuffer()))
+        return await sendAudio(await speech.script(env, await readJson(req, 1024), base))
       }
-      const body = await readJson(req, url.pathname === '/api/ask' ? 700 * 1024 : 64 * 1024)
+      body = await readJson(req, url.pathname === '/api/ask' ? 700 * 1024 : 64 * 1024)
       if (!key) return json(503, { error: 'no_key' })
 
       // One question, with or without a photo. Nothing is stored here, and OpenAI is asked not to store it either.

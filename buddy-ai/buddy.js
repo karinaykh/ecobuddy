@@ -73,8 +73,9 @@ button,input{font:inherit;color:inherit}button{border:0;background:none;padding:
 @media(max-width:720px) and (max-height:640px){.side{height:76px}.me{width:66px;height:66px}.tools{top:6px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}`
 
-// Ask for a recording of a built-in line only. Names, place notes, photos and private replies stay out of the reader.
-function speechRequest({ reply, by, sent }, k) {
+// Open answers may carry their own audio. Only public facts can use the separate speech endpoint.
+function speechRequest({ reply, by, sent, clip }, k) {
+  if (by === 'ai' && clip && reply.checked === 'ok') return { clip }
   if (by !== 'device' || sent || !['item', 'why', 'ask', 'which', 'hello'].includes(reply.kind)) return null
   if (reply.kind === 'ask' && !k.asks.some(a => a.lines === reply.lines)) return null
   return { text: reply.lines.join(' ') }
@@ -101,6 +102,7 @@ function createReader(server, talking) {
       if (!AudioContext) return
       context ||= new AudioContext()
       if (context.state !== 'running') resumed = context.resume().catch(() => {})
+      return true
     } catch {} // device read-aloud still works without Web Audio
   }
   function stop() {
@@ -159,11 +161,18 @@ function createReader(server, talking) {
         clearTimeout(job.timer)
       }
       job.timer = setTimeout(local, 8000)
-      const response = await fetch(server + '/api/speech', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal,
-      })
-      if (!response.ok || !/^audio\/(wav|mpeg)\b/i.test(response.headers.get('Content-Type'))) return local()
-      const bytes = await response.arrayBuffer()
+      let bytes
+      if (body.clip) {
+        const clip = await body.clip
+        if (!clip) return local()
+        bytes = clip.slice().buffer // decodeAudioData takes ownership. Preserve the original for replay.
+      } else {
+        const response = await fetch(server + '/api/speech', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal,
+        })
+        if (!response.ok || !/^audio\/(wav|mpeg)\b/i.test(response.headers.get('Content-Type'))) return local()
+        bytes = await response.arrayBuffer()
+      }
       if (signal.aborted) return
       const buffer = await context.decodeAudioData(bytes)
       if (signal.aborted) return // a later question or a timeout can win during decoding
@@ -331,13 +340,13 @@ export async function mountBuddy(root, { name, ask: firstQuestion, onEvent = () 
     const town = looking && !photo && onlyTown(text)
     if (town) { bubble('child', `<p>${esc(text)}</p>`); return findPlace(looking, town) }
     const mine = beginTurn(), canRead = ai && !photo && !fromMic && !townIn(text)
-    if (canRead && sound) reader.prepare()
+    const readAloud = canRead && sound && reader.prepare()
     const privately = text && localReply(text, k).reply.kind === 'private'
     drawChips([])
     bubble('child', photo ? `<img src="${photo}" alt="Your picture">` : `<p>${privately ? '•••••' : esc(text)}</p>`)
     pose('think'); clearTimeout(resting)
     const wait = setTimeout(() => mine === turn && bubble('buddy wait', '<div class="dots" role="status" aria-label="Thinking"><i></i><i></i><i></i></div>'), 250)
-    const answer = await askBuddy(text, { k, ai, server, last, talk, photo, name: me })
+    const answer = await askBuddy(text, { k, ai, server, last, talk, photo, name: me, readAloud })
     clearTimeout(wait); if (dead) return
     if (mine !== turn) return // the child has already asked something else
     log.querySelectorAll('.wait').forEach(d => d.remove())

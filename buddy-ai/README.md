@@ -37,8 +37,9 @@ Live voice costs $0.05 a minute (OpenAI's price, read 22 Dec 2026). It starts on
 
 ### How read-aloud works
 
-- With sound on and the same server key configured, a tap or typed question can play a built-in recycling answer in Marin's voice. Only the complete, prewritten answer goes to the [OpenAI audio model](https://developers.openai.com/api/docs/models/gpt-audio-1.5). The server compares its transcript with the displayed text before returning the MP3. A mismatch, timeout or missing connection falls back to an installed English voice when available.
-- The reader keeps help messages, location results, photos and free-form replies on the device. A spoken question still uses the separate live microphone session. Turn sound off or leave Ask to stop playback.
+- With sound on and the same server key configured, a tap or typed question can play a built-in recycling answer in Marin's voice. Only the approved reply goes to the [OpenAI audio model](https://developers.openai.com/api/docs/models/gpt-audio-1.5). The server compares its transcript with the displayed text before returning the MP3. A mismatch, timeout or missing connection falls back to an installed English voice when available.
+- For open questions, the server can stream a checked, short environmental reply, then the MP3 on a second line of the same response. Read-aloud never accepts free text through the speech endpoint. Open answers are never cached by the app.
+- Help messages, location results and photo replies use an installed device voice when available. A spoken question still uses the separate live microphone session. Turn sound off or leave Ask to stop playback.
 - New clips use paid API calls. A server instance keeps up to 12 public clips in memory and shares simultaneous requests. It allows 3 clip generations at once, 10 per minute and 40 total by default. Change `BUDDY_MAX_SPEECH_CALLS` to set the total, or use 0 for local read-aloud. These limits reset on restart and separate Worker instances have separate limits.
 
 ## The prompt
@@ -107,7 +108,7 @@ Events never contain the child's words: `ready` · `answered` (`kind`, `itemId`)
 | `places.js` | the closest real places, from the map data |
 | `server.mjs` | keeps the key secret and talks to OpenAI |
 | `voice.js` | live voice |
-| `speech.mjs` | server-side read-aloud for built-in answers |
+| `speech.mjs` | server-side read-aloud for built-in and screened environmental answers |
 | `test.html` | the chat by itself, for the team |
 
 Tests:
