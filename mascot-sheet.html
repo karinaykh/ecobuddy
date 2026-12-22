@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en-SG"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EcoBuddy character sheet</title>
+<style>:root{--navy:#101831}*{box-sizing:border-box}body{margin:0;background:#e8fbf5;color:#0f4a22;font:700 18px/1.4 Nunito,system-ui,sans-serif;padding:32px 4%}h1{font-size:44px;margin:0}h2{font-size:28px;margin:36px 0 12px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:26px 30px}.g figure{margin:0;text-align:center}.g figure>div{aspect-ratio:930/1110;margin:0 8px}figcaption{margin-top:14px}label{display:inline-flex;gap:8px;align-items:center;min-height:44px}.big{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));max-width:1100px}.still *{animation:none!important}</style></head>
+<body><h1>EcoBuddy character sheet</h1><label><input type="checkbox" onchange="document.body.classList.toggle('still',this.checked)"> Stop the movement</label><main></main>
+<script>let state={owned:[],coins:0,still:false,wear:{},log:[]}</script><script src="mascot.js"></script>
+<script>
+const cell=(name,o)=>`<figure><div>${mascot(o)}</div><figcaption>${name}</figcaption></figure>`
+const views=[['Front','front'],['Three-quarter left','left'],['Side left','side'],['Back','back'],['Side right','side-right'],['Three-quarter right','right']]
+const poses=['hello','stand','cheer','dance','think','point','sleep','talk','listen','oops']
+const full={neck:'bow',back:'cape',head:'crown',eyes:'shades',hand:'pinwheel'}
+document.querySelector('main').innerHTML=`<h2>Face to face</h2><div class="g big">${['stand','hello','cheer'].map(p=>cell({stand:'Front',hello:'Wave',cheer:'Cheer'}[p],{pose:p,view:'front'})).join('')}</div>
+<h2>Directions</h2><div class="g">${views.map(([n,v])=>cell(n,{view:v,pose:'stand'})).join('')}</div>
+<h2>Walking</h2><div class="g">${cell('Walk left',{view:'side',pose:'walk'})}${cell('Walk right',{view:'side-right',pose:'walk'})}</div>
+<h2>Moods and actions, three-quarter</h2><div class="g">${poses.map(p=>cell(p,{pose:p})).join('')}</div>
+<h2>Moods and actions, front</h2><div class="g">${poses.map(p=>cell(p,{pose:p,view:'front'})).join('')}</div>
+<h2>Outfits turn with him</h2><div class="g">${views.map(([n,v])=>cell(n,{view:v,pose:'stand',wear:full})).join('')}</div>
+<h2>Every outfit</h2><div class="g">${OUTFITS.map(o=>cell(o.name,{view:'front',pose:o.spot==='hand'?'hello':'stand',wear:{neck:'scarf',back:'backpack',[o.spot]:o.id}})).join('')}</div>`
+</script></body></html>
