@@ -28,6 +28,7 @@ export async function run() {
   window.fetch = async (url, opt) => {
     const path = new URL(url, location.href).pathname, json = (d, status = 200) => new Response(JSON.stringify(d), { status })
     if (path === '/api/health') return json({ ok: true, ai: true })
+    if (path === '/api/speech') return json({ error: 'mock_speech_offline' }, 503)
     if (path === '/api/ask') { // the pretend AI's draft goes through the same check the real server uses
       const q = JSON.parse(opt.body); asked.push(q); await wait(300)
       return down ? json({ error: 'ai_error' }, 502) : json({ reply: cleanAnswer(draft, k, { photo: Boolean(q.photo) }) })

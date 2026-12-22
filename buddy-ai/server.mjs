@@ -4,6 +4,7 @@ import http from 'node:http'
 import { readFileSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
+import { createSpeech } from './speech.mjs'
 import { cleanAnswer, cleanName, fixed, localReply, prepare, safetyCheck, TOPICS } from './engine.js'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
@@ -76,6 +77,7 @@ const recent = talk => (Array.isArray(talk) ? talk : []).slice(-6).filter(m => t
 
 export function createServer(env = process.env) {
   const port = Number(env.BUDDY_PORT || 8790)
+  const speech = createSpeech(knowledge)
   const key = env.OPENAI_API_KEY || ''
   const base = env.OPENAI_BASE_URL || 'https://api.openai.com/v1'
   const liveModel = env.OPENAI_LIVE_MODEL || 'gpt-live-1.2'
@@ -123,6 +125,12 @@ export function createServer(env = process.env) {
       }
       if (req.method !== 'POST' || !url.pathname.startsWith('/api/')) return json(404, { error: 'not_found' })
       if (!allowed) return json(403, { error: 'origin_not_allowed' })
+      if (url.pathname === '/api/speech') {
+        if (!req.headers['content-type']?.toLowerCase().startsWith('application/json')) return json(415, { error: 'json_required' })
+        const audio = await speech(env, await readJson(req, 1024), base)
+        res.writeHead(audio.status, { ...headers, ...Object.fromEntries(audio.headers) })
+        return res.end(new Uint8Array(await audio.arrayBuffer()))
+      }
       const body = await readJson(req, url.pathname === '/api/ask' ? 700 * 1024 : 64 * 1024)
       if (!key) return json(503, { error: 'no_key' })
 
@@ -152,7 +160,7 @@ export function createServer(env = process.env) {
         const r = await openai('/live/sessions', {
           session: {
             model: liveModel, instructions: voiceInstructions(cleanName(body.name)), store: false,
-            audio: { output: { voice } }, delegation: { type: 'client', acknowledgement_delay_ms: 1500 },
+            audio: { output: { voice } }, delegation: { type: 'client', acknowledgement_delay_ms: 800 },
           },
           transport: { type: 'webrtc', sdp: body.sdp },
         }, 15000)

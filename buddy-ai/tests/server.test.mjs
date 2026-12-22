@@ -32,7 +32,7 @@ test('without a key: healthy, demo mode, and nothing is sent to OpenAI', async (
   assert.equal(calls.length, 0)
 })
 test('the key and other files are never served', async () => {
-  for (const p of ['/.env', '/server.mjs', '/../.env', '/%2e%2e/.env', '/tests/server.test.mjs']) assert.equal((await fetch(urls.keyed + p)).status, 404, p)
+  for (const p of ['/.env', '/server.mjs', '/speech.mjs', '/../.env', '/%2e%2e/.env', '/tests/server.test.mjs']) assert.equal((await fetch(urls.keyed + p)).status, 404, p)
   assert.ok(!(await (await fetch(urls.keyed + '/api/health')).text()).includes(KEY))
 })
 test('other websites cannot spend the credit', async () => {
@@ -40,6 +40,27 @@ test('other websites cannot spend the credit', async () => {
   assert.equal((await post(urls.keyed, '/api/live', { sdp: 'v=0' }, 'https://example.com')).status, 403)
   assert.equal(calls.length, 0)
 })
+test('speech only reads a built-in answer, using the existing server key', async () => {
+  calls = []
+  const text = 'Hello! What did you find?'
+  const url = '/api/speech'
+  assert.equal((await post(urls.demo, url, { text })).status, 503)
+  assert.equal((await post(urls.keyed, url, { text }, 'https://example.com')).status, 403)
+  assert.equal((await post(urls.keyed, url, { text: 'My name is Tim' })).status, 400)
+  assert.equal((await post(urls.keyed, url, { text: 'x'.repeat(1024) })).status, 400)
+  assert.equal(calls.length, 0)
+  reply = { body: { choices: [{ finish_reason: 'stop', message: { audio: { data: btoa('ID3mock'), transcript: text } } }] } }
+  const r = await post(urls.keyed, url, { text })
+  assert.equal(r.status, 200)
+  assert.equal(r.headers.get('content-type'), 'audio/mpeg')
+  assert.equal(r.headers.get('access-control-allow-origin'), 'http://localhost:8790')
+  assert.equal(await r.text(), 'ID3mock')
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0].url, '/chat/completions')
+  assert.equal(calls[0].auth, 'Bearer ' + KEY)
+  assert.equal(calls[0].body.messages[1].content, text)
+})
+
 const GOOD = { topic: 'environment', person: false, privateWords: false, seen: null, itemId: null, bin: null, sure: true, answer: 'Bees help plants grow.', followUps: [] }
 const JPEG = 'data:image/jpeg;base64,/9j/AAAA'
 test('ask: sends our prompt and facts, stores nothing, and returns a checked reply', async () => {
@@ -84,6 +105,8 @@ test('live: right model, client delegation, no storage, no bin facts, safe name,
   const { url, body } = calls[0]
   assert.equal(url, '/live/sessions')
   assert.equal(body.session.model, 'gpt-live-1.2'); assert.equal(body.session.store, false); assert.equal(body.session.delegation.type, 'client')
+  assert.equal(body.session.delegation.acknowledgement_delay_ms, 800)
+  assert.equal(body.session.audio.output.voice, 'marin')
   assert.deepEqual(body.transport, { type: 'webrtc', sdp: 'v=0 offer' })
   assert.ok(!/bad things|blue bin/i.test(body.session.instructions))
   await post(urls.keyed, '/api/live', { sdp: 'v=0' })

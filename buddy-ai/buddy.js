@@ -1,6 +1,6 @@
 // mountBuddy(root, { name, ask, onEvent, onGo, server, sound }) puts Buddy's chat on any page. See README.md.
 import { cleanName, DEFAULT_NAME, fixed, greeting, isWorry, localReply, placeOf, starters, unheard } from './engine.js'
-import { loadPlaces, locate, nearest, onlyTown, showOnMap, TOWNS, townSpot, walk } from './places.js'
+import { loadPlaces, locate, nearest, onlyTown, showOnMap, TOWNS, townIn, townSpot, walk } from './places.js'
 import { ask as askBuddy, loadFacts } from './ask.js'
 import { LiveVoice } from './voice.js'
 
@@ -38,6 +38,7 @@ button,input{font:inherit;color:inherit}button{border:0;background:none;padding:
 .app:before{content:"";position:absolute;z-index:-1;left:-22%;width:62%;bottom:-150px;height:330px;border-radius:50%;background:linear-gradient(#a5df6b,#7cc955)}
 .side{display:flex;flex-direction:column;justify-content:flex-end;padding:22px 0 30px 22px;min-width:0}.me{height:min(380px,58%);width:100%}::slotted(*){display:block;width:100%;height:100%}
 .tools{position:absolute;left:20px;top:20px;display:flex;gap:8px}
+.voiceNote{position:absolute;top:calc(100% + 5px);left:6px;font-size:13px;color:#33693f;white-space:nowrap}
 .tool{height:46px;min-width:46px;border-radius:24px;background:#ffffffb8;display:grid;place-items:center}.tool svg{width:24px}
 .chat{display:flex;flex-direction:column;min-width:0;min-height:0;padding:20px 24px 20px 14px;gap:14px}
 .log{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;display:flex;flex-direction:column;gap:14px;padding:4px 6px 4px 2px}.log>:first-child{margin-top:auto}
@@ -69,25 +70,139 @@ button,input{font:inherit;color:inherit}button{border:0;background:none;padding:
 .side{height:104px;padding:10px 0 0 12px;flex-direction:row;justify-content:flex-start;align-items:flex-end}.me{width:92px;height:94px}.tools{left:auto;right:12px;top:14px}
 .chat{padding:4px 12px 12px;gap:10px}.log{padding:4px 0}.msg{padding:14px 18px;border-radius:24px}.chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px;padding:2px 12px;scrollbar-width:none}.chip{flex:none;padding:9px 16px}
 .round{width:46px;height:46px}.bar{gap:5px;padding:7px}.bar input{font-size:17px;padding:10px 4px}.card{gap:8px;padding:10px 12px}.card figure>*:first-child{height:66px}.card .emoji{font-size:48px;line-height:66px}.parts{grid-template-columns:repeat(2,minmax(0,1fr))}.parts figure>*:first-child{height:52px}}
+@media(max-width:720px) and (max-height:640px){.side{height:76px}.me{width:66px;height:66px}.tools{top:6px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}`
+
+// Ask for a recording of a built-in line only. Names, place notes, photos and private replies stay out of the reader.
+function speechRequest({ reply, by, sent }, k) {
+  if (by !== 'device' || sent || !['item', 'why', 'ask', 'which', 'hello'].includes(reply.kind)) return null
+  if (reply.kind === 'ask' && !k.asks.some(a => a.lines === reply.lines)) return null
+  return { text: reply.lines.join(' ') }
+}
+
+function deviceVoice(voices) {
+  const english = voices.filter(v => v.localService && /^en([-_]|$)/i.test(v.lang))
+  const rank = v => {
+    const region = ['en-us', 'en-au', 'en-gb', 'en-sg'].indexOf(v.lang.toLowerCase().replace('_', '-')) + 1
+    const quality = /premium|enhanced|natural|siri/i.test(v.name) ? 10 : /samantha|serena|karen|daniel|moira|zira/i.test(v.name) ? 5 : 0
+    return quality + region + (v.default ? 1 : 0)
+  }
+  return english.sort((a, b) => rank(b) - rank(a))[0]
+}
+
+// One reader per open chat. Unlock Web Audio inside the tap, before waiting for the answer.
+function createReader(server, talking) {
+  const synth = window.speechSynthesis
+  synth?.getVoices() // start loading the local voices
+  let context, resumed, active
+  function prepare() {
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext
+      if (!AudioContext) return
+      context ||= new AudioContext()
+      if (context.state !== 'running') resumed = context.resume().catch(() => {})
+    } catch {} // device read-aloud still works without Web Audio
+  }
+  function stop() {
+    const job = active
+    if (!job) return
+    active = null
+    clearTimeout(job.timer)
+    job.request?.abort()
+    if (job.ready) synth.removeEventListener?.('voiceschanged', job.ready)
+    if (job.source) {
+      job.source.onended = null
+      job.source.stop()
+      job.source.disconnect()
+    }
+    if (job.utterance) synth.cancel()
+    if (job.speaking) talking(false)
+  }
+  async function read(text, body) {
+    stop()
+    const job = active = {}
+    const start = () => { if (active === job) { job.speaking = true; talking(true) } }
+    const finish = () => {
+      if (active !== job) return
+      job.source?.disconnect()
+      job.source = job.utterance = null
+      stop()
+    }
+    const local = () => {
+      if (active !== job || job.request?.signal.aborted) return
+      job.request?.abort()
+      clearTimeout(job.timer)
+      if (!synth || !window.SpeechSynthesisUtterance) return finish()
+      // Never let the browser pick a remote default for a private reply.
+      job.ready = () => {
+        if (active !== job || job.utterance) return
+        const voice = deviceVoice(synth.getVoices())
+        if (!voice) return
+        clearTimeout(job.timer)
+        const u = job.utterance = new SpeechSynthesisUtterance(text)
+        u.voice = voice; u.lang = voice.lang; u.rate = 1; u.pitch = 1
+        u.onstart = start; u.onend = u.onerror = finish
+        try { synth.speak(u) } catch { finish() }
+      }
+      job.timer = setTimeout(finish, 1500)
+      synth.addEventListener?.('voiceschanged', job.ready)
+      job.ready()
+    }
+    if (!body || !context) return local()
+    const { signal } = job.request = new AbortController()
+    try {
+      if (context.state !== 'running') {
+        job.timer = setTimeout(local, 500)
+        await resumed
+        if (signal.aborted) return
+        if (context.state !== 'running') return local()
+        clearTimeout(job.timer)
+      }
+      job.timer = setTimeout(local, 8000)
+      const response = await fetch(server + '/api/speech', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal,
+      })
+      if (!response.ok || !/^audio\/(wav|mpeg)\b/i.test(response.headers.get('Content-Type'))) return local()
+      const bytes = await response.arrayBuffer()
+      if (signal.aborted) return
+      const buffer = await context.decodeAudioData(bytes)
+      if (signal.aborted) return // a later question or a timeout can win during decoding
+      if (context.state !== 'running') return local()
+      clearTimeout(job.timer)
+      const source = context.createBufferSource()
+      source.buffer = buffer
+      source.connect(context.destination)
+      source.onended = finish
+      source.start()
+      job.source = source
+      start()
+    } catch { local() }
+  }
+  return { prepare, read, stop, destroy() { stop(); context?.close().catch(() => {}) } }
+}
 
 export async function mountBuddy(root, { name, ask: firstQuestion, onEvent = () => {}, onGo, sound = true, server } = {}) {
   server ??= location.port === '8790' ? location.origin : 'http://localhost:8790'
   const k = await loadFacts()
   const me = cleanName(name || DEFAULT_NAME)
-  let ai = false, voice = null, waking = false, turn = 0, dead = false, last = null, talk = [], spoken = [], looking = null, sad = 0
+  const smallScreen = window.matchMedia('(max-width: 400px)')
+  const inputHint = () => smallScreen.matches ? 'Ask me' : 'Ask me anything'
+  let ai = false, voice = null, waking = false, turn = 0, dead = false, last = null, talk = [], spoken = null, looking = null, sad = 0
   const report = (type, detail = {}) => { try { onEvent(type, detail) } catch (e) { console.error(e) } }
 
   const host = document.createElement('div'), dom = host.attachShadow({ mode: 'open' })
   dom.innerHTML = `<style>${css}</style><section class="app" aria-label="Ask ${esc(me)}">
     <div class="side"><div class="me"><slot name="me"></slot></div></div>
     <div class="chat"><div class="log" role="log" aria-label="Your chat" tabindex="0"></div><div class="chips" aria-label="Questions to tap"></div>
-      <form class="bar" autocomplete="off"><button type="button" class="round" data-do="camera" aria-label="Show it with the camera">${I.camera}</button><input maxlength="200" enterkeyhint="send" aria-label="Your question" placeholder="Ask me anything"><button type="button" class="round" data-do="mic" aria-label="Talk">${I.mic}</button><button class="round main" aria-label="Send">${I.send}</button></form></div>
-    <div class="tools"><button class="tool" data-do="sound"></button><button class="tool" data-do="help" style="padding:0 16px">I need help</button></div>
+      <form class="bar" autocomplete="off"><button type="button" class="round" data-do="camera" aria-label="Show it with the camera">${I.camera}</button><input maxlength="200" enterkeyhint="send" aria-label="Your question" placeholder="${inputHint()}"><button type="button" class="round" data-do="mic" aria-label="Talk">${I.mic}</button><button class="round main" aria-label="Send">${I.send}</button></form></div>
+    <div class="tools"><button class="tool" data-do="sound"></button><button class="tool" data-do="help" style="padding:0 16px">I need help</button><small class="voiceNote" hidden>Buddy uses an AI voice.</small></div>
     <div class="cam" hidden><p>Hold it up close, inside the circle.</p><div class="view"><video playsinline muted></video></div><div><button data-do="snap">Take picture</button><button data-do="pick">Choose a photo</button><button data-do="nocam">Go back</button></div><input type="file" accept="image/*" hidden></div>
   </section>`
   root.replaceChildren(host)
   const $ = s => dom.querySelector(s), log = $('.log'), input = $('.bar input'), mic = $('[data-do=mic]')
+
+  const resizeHint = () => { if (!voice?.listening) input.placeholder = inputHint() }
+  smallScreen.addEventListener?.('change', resizeHint)
 
   // ---------- the moving mascot from the main app, or a picture when the page has none ----------
   const figure = document.createElement('div'); figure.slot = 'me'; host.append(figure)
@@ -104,16 +219,28 @@ export async function mountBuddy(root, { name, ask: firstQuestion, onEvent = () 
   let resting; const settle = (p, ms) => { clearTimeout(resting); resting = setTimeout(() => !dead && pose(p), ms) }
 
   // ---------- speaking ----------
-  const synth = window.speechSynthesis
-  const deviceVoice = () => { const v = (synth?.getVoices() || []).filter(v => v.localService && /^en/i.test(v.lang)); return ['en-SG', 'en-GB', 'en-AU', 'en-US'].map(l => v.find(x => x.lang.replace('_', '-') === l)).find(Boolean) || v[0] }
-  function speak(lines) {
-    synth?.cancel(); spoken = lines
+  const reader = createReader(server, on => {
+    if (dead) return
+    if (on && posed !== 'cheer') { clearTimeout(resting); pose('talk') }
+    if (!on && posed === 'talk') pose('stand')
+  })
+  function hush() {
+    reader.stop()
+    if (voice) voice.audio.muted = true
+  }
+  function beginTurn() {
+    ++turn; spoken = null; hush()
+    if (voice?.listening) voice.stop()
+    log.querySelectorAll('.wait').forEach(d => d.remove())
+    return turn
+  }
+  function speak(lines, request = null, fromMic = false) {
+    if (dead) return
+    spoken = { lines, request, fromMic }
     if (!sound) return
-    if (voice && !voice.ended && !voice.closing) return voice.say(lines.join(' '))
-    const v = deviceVoice(); if (!synth || !v) return
-    const u = new SpeechSynthesisUtterance(lines.join(' ')); u.voice = v; u.lang = v.lang; u.rate = 0.95; u.pitch = 1.25
-    const calm = posed; u.onstart = () => calm !== 'cheer' && pose('talk'); u.onend = u.onerror = () => !dead && posed === 'talk' && pose('stand')
-    synth.speak(u)
+    const text = lines.join(' ')
+    if (fromMic && voice && !voice.ended && !voice.closing) return voice.say(text)
+    reader.read(text, ai ? request : null)
   }
   const drawSound = () => { const b = $('[data-do=sound]'); b.innerHTML = sound ? I.sound : I.mute; b.setAttribute('aria-label', sound ? 'Turn sound off' : 'Turn sound on') }
 
@@ -131,8 +258,17 @@ export async function mountBuddy(root, { name, ask: firstQuestion, onEvent = () 
     const pic = thing(c)
     return `<div class="card">${pic ? `<figure>${pic}<span>${esc(c.name)}</span></figure><span class="go">${I.right}</span>` : ''}<figure>${binPic(c.bin)}<b>${esc(k.bins[c.bin].label)}</b></figure></div>`
   }
-  function drawChips(list) { $('.chips').innerHTML = list.map(q => `<button class="chip">${esc(q)}</button>`).join(''); $('.chips').scrollLeft = 0; requestAnimationFrame(() => { log.scrollTop = log.scrollHeight }) }
-  function show(reply) {
+  function drawChips(list) {
+    $('.chips').innerHTML = list.map(q => `<button class="chip">${esc(q)}</button>`).join('')
+    $('.chips').scrollLeft = 0
+    requestAnimationFrame(() => {
+      // On short screens, start a long answer at its first line, with the rest below it.
+      const height = log.lastElementChild?.offsetHeight || 0
+      log.scrollTop = log.scrollHeight - Math.max(log.clientHeight, height + 8)
+    })
+  }
+  function show(reply, request = null, fromMic = false) {
+    if (dead) return
     if (reply.kind === 'where') { if (reply.about) last = reply.about; return findPlace(reply.place, reply.town) }
     if (reply.kind === 'upset' && ++sad > 1) reply = unheard() // told us twice: "tell a grown-up" was not enough
     looking = null
@@ -145,36 +281,36 @@ export async function mountBuddy(root, { name, ask: firstQuestion, onEvent = () 
     drawChips([...reply.chips, ...(reply.photo && (reply.card || reply.kind === 'ask') ? ["That's not it"] : [])])
     pose(care ? 'stand' : ['lost', 'blurry', 'person', 'privatePhoto', 'notIt'].includes(reply.kind) ? 'oops' : reply.card ? 'cheer' : reply.kind === 'hello' ? 'hello' : 'talk')
     settle('stand', 2600)
-    speak(reply.lines)
+    speak(reply.lines, request, fromMic)
     if (reply.card?.itemId || reply.about) last = reply.card?.itemId || reply.about
     report(isWorry(reply.kind) ? (reply.kind === 'private' || reply.kind === 'trick' ? reply.kind : 'grownup') : 'answered', { kind: reply.kind, ...(reply.card?.itemId ? { itemId: reply.card.itemId } : {}) })
   }
 
   // ---------- real places, found on this device ----------
   function findPlace(place, town = null) {
-    if (place.note) return show({ kind: 'ask', lines: place.note, chips: starters(k).slice(0, 3), source: place.source })
+    if (place.note) { beginTurn(); return show({ kind: 'ask', lines: place.note, chips: starters(k).slice(0, 3), source: place.source }) }
     if (town) myTown = townSpot(town)
     if (myTown) return listPlaces(place)
     askTown(place, ['Which town should I look in?'])
   }
   function askTown(place, lines) {
-    const mine = ++turn
+    const mine = beginTurn()
     looking = place
     bubble('buddy', lines.map(l => `<p>${esc(l)}</p>`).join('') + `<div class="foot"><div class="pick"><select aria-label="Pick a town"><option value="">Pick a town</option>${TOWNS.map(t => `<option>${t[0]}</option>`).join('')}</select></div><button data-do="near">${I.pin}Near me</button><span class="tiny">Your spot stays on this device.</span></div>`).place = place
     drawChips([]); pose('talk'); settle('stand', 2600); speak(lines)
     return mine
   }
   async function nearMe(place) {
-    const mine = ++turn; pose('think'); clearTimeout(resting)
+    const mine = beginTurn(); pose('think'); clearTimeout(resting)
     bubble('buddy wait', '<div class="dots" role="status" aria-label="Looking"><i></i><i></i><i></i></div>')
     let found = null, why; try { found = await locate() } catch (e) { why = e.message }
-    log.querySelectorAll('.wait').forEach(d => d.remove())
     if (dead || mine !== turn) return
+    log.querySelectorAll('.wait').forEach(d => d.remove())
     if (!found) return askTown(place, [why === 'outside' ? 'You seem to be outside Singapore.' : "I can't see where you are.", 'Pick a town and I will look there.'])
     myTown = found; listPlaces(place)
   }
   async function listPlaces(place) {
-    const mine = ++turn, spot = myTown; looking = null; drawChips([])
+    const mine = beginTurn(), spot = myTown; looking = null; drawChips([])
     let data; try { data = await loadPlaces() } catch {}
     if (dead || mine !== turn) return
     const list = data ? nearest(data, place, spot) : []
@@ -190,21 +326,25 @@ export async function mountBuddy(root, { name, ask: firstQuestion, onEvent = () 
   }
 
   // ---------- one question in, one answer out ----------
-  async function send(text, photo = null) {
-    text = text.trim(); if (!text && !photo) return
+  async function send(text, photo = null, fromMic = false) {
+    text = text.trim(); if (dead || (!text && !photo)) return
     const town = looking && !photo && onlyTown(text)
     if (town) { bubble('child', `<p>${esc(text)}</p>`); return findPlace(looking, town) }
-    const mine = ++turn, privately = text && localReply(text, k).reply.kind === 'private'
-    synth?.cancel(); drawChips([])
+    const mine = beginTurn(), canRead = ai && !photo && !fromMic && !townIn(text)
+    if (canRead && sound) reader.prepare()
+    const privately = text && localReply(text, k).reply.kind === 'private'
+    drawChips([])
     bubble('child', photo ? `<img src="${photo}" alt="Your picture">` : `<p>${privately ? '•••••' : esc(text)}</p>`)
     pose('think'); clearTimeout(resting)
     const wait = setTimeout(() => mine === turn && bubble('buddy wait', '<div class="dots" role="status" aria-label="Thinking"><i></i><i></i><i></i></div>'), 250)
-    const { reply } = await askBuddy(text, { k, ai, server, last, talk, photo, name: me })
+    const answer = await askBuddy(text, { k, ai, server, last, talk, photo, name: me })
     clearTimeout(wait); if (dead) return
     if (mine !== turn) return // the child has already asked something else
     log.querySelectorAll('.wait').forEach(d => d.remove())
+    const { reply } = answer
     if (!isWorry(reply.kind) && reply.kind !== 'where') talk = [...talk, { who: 'child', text: text || 'What is this?' }, { who: 'buddy', text: reply.lines.join(' ') }].slice(-6)
-    show({ ...reply, photo: Boolean(photo) })
+    const request = canRead && reply.lines.join(' ') !== text ? speechRequest(answer, k) : null
+    show({ ...reply, photo: Boolean(photo) }, request, fromMic)
   }
 
   // ---------- camera: one photo of one thing ----------
@@ -212,7 +352,7 @@ export async function mountBuddy(root, { name, ask: firstQuestion, onEvent = () 
   const closeCamera = () => { film?.getTracks().forEach(t => t.stop()); film = null; $('video').srcObject = null; $('.cam').hidden = true }
   const cannot = line => show({ kind: 'lost', lines: [line, 'Type what it is, and I can help.'], chips: starters(k).slice(0, 3) })
   async function openCamera() {
-    synth?.cancel()
+    beginTurn()
     if (!ai) return cannot("My camera eyes are resting.")
     try { film = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } }, audio: false }) } catch { // no camera, or it was not allowed: a photo from the device still works
       $('.cam p').textContent = "I can't use the camera here."; $('.cam').classList.add('still'); $('.cam').hidden = false; return
@@ -247,21 +387,21 @@ export async function mountBuddy(root, { name, ask: firstQuestion, onEvent = () 
   async function wake() {
     waking = true; mic.disabled = true
     const v = new LiveVoice({ server, name: me, knowledge: k, hooks: {
-      onHeard: t => { input.value = ''; t ? send(t) : show({ kind: 'lost', lines: ["I didn't hear that. Try again!"], chips: starters(k).slice(0, 3) }) },
-      onCaption: t => { input.value = t }, onSpeaking: on => on ? pose('talk') : posed === 'talk' && pose('stand'),
-      onListening: on => { mic.classList.toggle('on', on); mic.setAttribute('aria-label', on ? 'Stop' : 'Talk'); input.placeholder = on ? "I'm listening…" : 'Ask me anything'; if (on) { clearTimeout(resting); pose('listen') } },
-      onGuard: () => report('voiceStopped'), onEnd: () => { voice = null; mic.classList.remove('on'); input.placeholder = 'Ask me anything' },
+      onHeard: t => { if (micTurn !== turn) return; input.value = ''; t ? send(t, null, true) : show({ kind: 'lost', lines: ["I didn't hear that. Try again!"], chips: starters(k).slice(0, 3) }, null, true) },
+      onCaption: t => { if (micTurn === turn) input.value = t }, onSpeaking: on => { if (sound && !voice?.audio.muted) on ? pose('talk') : posed === 'talk' && pose('stand') },
+      onListening: on => { mic.classList.toggle('on', on); mic.setAttribute('aria-label', on ? 'Stop' : 'Talk'); input.placeholder = on ? 'Listening…' : inputHint(); if (on) { clearTimeout(resting); pose('listen') } },
+      onGuard: () => report('voiceStopped'), onEnd: () => { voice = null; mic.classList.remove('on'); input.placeholder = inputHint() },
     } })
     try { await v.start(); if (dead) return v.close(); voice = v } catch (e) { console.warn('Buddy voice did not start:', e.name) } finally { waking = false; mic.disabled = false }
   }
-  let downAt = 0
+  let downAt = 0, micTurn = 0
   async function press() {
     if (waking) return
-    synth?.cancel()
     if (voice?.listening) { downAt = 0; return voice.stop() }
+    micTurn = beginTurn()
     downAt = Date.now()
     if (!voice && ai) { pose('listen'); await wake() }
-    if (dead) return
+    if (dead || micTurn !== turn) return
     voice ? voice.listen(true) : cannot("I can't hear you right now.")
   }
   mic.addEventListener('pointerdown', e => { mic.setPointerCapture?.(e.pointerId); press() })
@@ -271,7 +411,11 @@ export async function mountBuddy(root, { name, ask: firstQuestion, onEvent = () 
   // ---------- buttons ----------
   dom.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return
-    if (b.classList.contains('chip')) return b.textContent === "That's not it" ? show(fixed('notIt')) : send(b.textContent)
+    if (b.classList.contains('chip')) {
+      if (b.textContent !== "That's not it") return send(b.textContent)
+      beginTurn()
+      return show(fixed('notIt'))
+    }
     if (b.dataset.page) { const at = b.dataset.index === '' ? undefined : Number(b.dataset.index); report('go', { page: b.dataset.page }); (onGo || window.go)?.(b.dataset.page, at); if (b.dataset.find) showOnMap(b.dataset.find); return }
     const place = b.closest('.msg')?.place
     switch (b.dataset.do) {
@@ -283,8 +427,12 @@ export async function mountBuddy(root, { name, ask: firstQuestion, onEvent = () 
       case 'snap': return snap()
       case 'nocam': return closeCamera()
       case 'pick': return $('.cam input').click()
-      case 'help': turn++; return show(fixed('help', { chips: starters(k).slice(0, 2) }))
-      case 'sound': sound = !sound; drawSound(); if (voice) voice.audio.muted = !sound; sound ? speak(spoken) : synth?.cancel()
+      case 'help': beginTurn(); return show(fixed('help', { chips: starters(k).slice(0, 2) }))
+      case 'sound':
+        sound = !sound; drawSound()
+        if (!sound) return hush()
+        if (ai) reader.prepare()
+        if (spoken) speak(spoken.lines, spoken.request, spoken.fromMic)
     }
   })
   dom.addEventListener('change', e => { if (e.target.matches('.pick select') && e.target.value) findPlace(e.target.closest('.msg').place, e.target.value) })
@@ -293,11 +441,12 @@ export async function mountBuddy(root, { name, ask: firstQuestion, onEvent = () 
 
   try { ai = (await (await fetch(server + '/api/health', { signal: AbortSignal.timeout(2500) })).json()).ai === true } catch {}
   if (!ai) console.info('Buddy: no AI connected, so only built-in answers work. Start buddy-ai/server.mjs with a key.')
+  $('.voiceNote').hidden = !ai
   drawSound(); pose('hello')
   const hi = greeting(me)
   bubble('buddy', hi.lines.map(l => `<p>${esc(l)}</p>`).join('')); drawChips(starters(k))
   report('ready', { ai })
   if (firstQuestion) send(firstQuestion)
 
-  return { get ai() { return ai }, ask: send, destroy() { dead = true; turn++; closeCamera(); clearTimeout(resting); synth?.cancel(); voice?.close(); host.remove() } }
+  return { get ai() { return ai }, ask: send, destroy() { dead = true; turn++; closeCamera(); clearTimeout(resting); reader.destroy(); smallScreen.removeEventListener?.('change', resizeHint); voice?.close(); host.remove() } }
 }

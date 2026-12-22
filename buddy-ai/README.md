@@ -35,6 +35,12 @@ Optional lines in `.env`: `OPENAI_LIVE_VOICE` (`marin`), `OPENAI_LIVE_MODEL` (`g
 
 Live voice costs $0.05 a minute (OpenAI's price, read 22 Dec 2026). It starts only when a child taps the microphone, and closes after 60 quiet seconds or 5 minutes.
 
+### How read-aloud works
+
+- With sound on and the same server key configured, a tap or typed question can play a built-in recycling answer in Marin's voice. Only the complete, prewritten answer goes to the [OpenAI audio model](https://developers.openai.com/api/docs/models/gpt-audio-1.5). The server compares its transcript with the displayed text before returning the MP3. A mismatch, timeout or missing connection falls back to an installed English voice when available.
+- The reader keeps help messages, location results, photos and free-form replies on the device. A spoken question still uses the separate live microphone session. Turn sound off or leave Ask to stop playback.
+- New clips use paid API calls. A server instance keeps up to 12 public clips in memory and shares simultaneous requests. It allows 3 clip generations at once, 10 per minute and 40 total by default. Change `BUDDY_MAX_SPEECH_CALLS` to set the total, or use 0 for local read-aloud. These limits reset on restart and separate Worker instances have separate limits.
+
 ## The prompt
 
 It is all in [`prompt.md`](prompt.md), in plain English. Edit it, and the running server picks it up by itself.
@@ -67,8 +73,8 @@ First try on 130 messages Buddy had never seen, with our rules and the AI togeth
 
 ### What it can't promise
 
-- With voice on, the **sound** goes to OpenAI before any check. So does each **photo**.
-- We store no sound, photos or chats, and we ask OpenAI not to store them. OpenAI may still keep safety logs for up to 30 days.
+- When the microphone is active, the **sound** goes to OpenAI before any check. So does each **photo**.
+- The server keeps no recordings of users, photos or chat history. Requests set `store: false`. [OpenAI’s data guide](https://developers.openai.com/api/docs/guides/your-data) explains temporary retention of generated audio and safety logs.
 - Rules and AI can both miss things. A grown-up should be nearby.
 - **Before real children use the AI:** OpenAI says not to process personal data of under-13s without **zero data retention**, which needs its approval. Until then, the team does the talking. Sources: [under-18 guidance](https://developers.openai.com/api/docs/guides/safety-checks/under-18-api-guidance), [your data](https://developers.openai.com/api/docs/guides/your-data).
 
@@ -101,6 +107,7 @@ Events never contain the child's words: `ready` · `answered` (`kind`, `itemId`)
 | `places.js` | the closest real places, from the map data |
 | `server.mjs` | keeps the key secret and talks to OpenAI |
 | `voice.js` | live voice |
+| `speech.mjs` | server-side read-aloud for built-in answers |
 | `test.html` | the chat by itself, for the team |
 
 Tests:
