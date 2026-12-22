@@ -16,7 +16,7 @@ Bridge curiosity ("what is this everyday object made of?") to real action at Sin
   - Bite-sized eco mini-games (e.g., waste-sorting slice game)
 - **Act IRL**
   - Interactive map of Singapore recycling points (plastic, metal, e-waste, etc.)
-  - Daily challenges and habit streak diary
+  - Daily questions, weekly missions and a diary
   - Video/photo proof with AI verification to earn Eco-Coins
 - **Rewards & Community**
   - School/class monthly leaderboard
