@@ -299,38 +299,6 @@ const objects=[
 '<rect x="21" y="18" width="83" height="143" rx="15" fill="#6950cb"/><rect x="15" y="15" width="83" height="143" rx="15" fill="#35345f"/><rect x="22" y="22" width="69" height="126" rx="10" fill="#a896ff"/><path fill="#7153df" stroke="none" d="M24 126Q47 43 89 69v67q0 10-9 10H34q-10 0-10-10Z"/><path d="M44 27h25M46 140h21" stroke-width="6"/><path fill="#fff" d="m66 51-32 42h21l-5 24 31-42H61Z"/>'
 ]
 function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" stroke="#13244a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">'+objects[i]+'</svg>'}
-const face='<g fill="#142347"><ellipse cx="-41" cy="-2" rx="10" ry="16"/><ellipse cx="41" cy="-2" rx="10" ry="16"/><g fill="white"><circle cx="-44" cy="-8" r="4"/><circle cx="38" cy="-8" r="4"/></g><path d="M-18 9Q0 16 18 9C16 44-16 44-18 9Z" stroke="#142347" stroke-width="5" stroke-linejoin="round"/><path fill="#ff7977" d="M-11 24q10-11 22 0q-10 13-22 0"/><g fill="#ff8c91"><ellipse cx="-60" cy="17" rx="14" ry="8"/><ellipse cx="60" cy="17" rx="14" ry="8"/></g></g>'
-const sprout='<path d="M0 8Q-1-51 51-49Q48-3 0 0Q-48-1-48-41Q-8-45 0 0" fill="#aafa48" stroke="#142347" stroke-width="6"/><path d="M-28-25 0 0 29-29" fill="none" stroke="#278353" stroke-width="5" stroke-linecap="round"/>'
-const logo='<svg viewBox="-80 -98 160 170" aria-hidden="true"><g transform="translate(0 -42)">'+sprout+'</g><rect x="-72" y="-46" width="144" height="112" rx="56" fill="#bbff57"/><g transform="translate(0 10) scale(.86)">'+face+'</g></svg>'
-function planet(){return `<svg viewBox="0 0 620 410" aria-hidden="true">
-<defs>
-<radialGradient id="blue" cx=".34" cy=".22" r=".8"><stop stop-color="#8cffff"/><stop offset=".7" stop-color="#2bc5ff"/><stop offset="1" stop-color="#1381ee"/></radialGradient>
-<linearGradient id="land" x2="0" y2="1"><stop stop-color="#c2ff4c"/><stop offset="1" stop-color="#49df72"/></linearGradient>
-<path id="twinkle" d="M0-22Q3-3 17 0Q3 3 0 22Q-3 3-17 0Q-3-3 0-22" fill="#fff06a" stroke="#fff06a" stroke-width="4"/>
-<path id="cloud" fill="white" d="M0 0C-15 0-14-22 4-22Q14-58 45-39Q58-88 103-71Q138-58 135-27Q170-32 172 0Z"/>
-</defs>
-<g opacity=".24"><use href="#cloud" transform="translate(469 157) scale(.93)"/><use href="#cloud" transform="translate(21 306) scale(.7)"/></g>
-<g fill="none" stroke="white" stroke-width="2.5" opacity=".6" stroke-dasharray="7 9"><ellipse cx="300" cy="219" rx="274" ry="84" transform="rotate(-16 300 219)"/></g>
-<use href="#twinkle" transform="translate(162 92) scale(.86)"/><use href="#twinkle" transform="translate(453 65) scale(.52)"/><use href="#twinkle" transform="translate(542 274)"/><use href="#twinkle" transform="translate(108 291) scale(.54)"/>
-<g transform="translate(57 111) rotate(-26 40 60)"><svg width="81" height="124" viewBox="0 0 120 180" stroke="#142347" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">${objects[0]}</svg></g>
-<g transform="translate(485 104) rotate(24 36 53)"><svg width="76" height="114" viewBox="0 0 120 180" stroke="#142347" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">${objects[1]}</svg></g>
-<ellipse cx="311" cy="376" rx="104" ry="12" fill="#123ec5" opacity=".42"/>
-<g class="float"><g transform="translate(308 209) rotate(-9)" stroke="#13244a" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
-<g fill="none" stroke-width="15"><path d="M-62 99q-36 23-61 4M50 95q13 40 50 52M-100-3q-44 7-53-28M107 15q48 19 62-29"/></g>
-<g fill="#fff"><path d="M-148-18q-28 6-32-23q-2-14 10-10q2-18 14-10q12-10 15 13q14-8 12 8q-3 17-19 22Z"/><path d="M152-18q-15-25-3-24l10 7q-2-30 11-21q12-12 15 5q19-6 8 23q-8 21-25 19Z"/></g>
-<g fill="#ffab39"><path d="M-103 92q-14-30-37-13q-21 22 10 57q24 18 36-18Z"/><path d="M83 149q3-26 32-30q31 3 24 33q-6 14-48 14Z"/></g>
-<path d="M-141 81q-11 28 24 58M91 161l42-10" stroke="#fff" fill="none" stroke-width="8"/>
-<g transform="translate(0 -118) scale(1.32)">${sprout}</g>
-<circle r="124" fill="url(#blue)"/>
-<g fill="url(#land)" stroke="#14866c" stroke-width="3.5">
-<path d="M-119-25Q-101-104-26-119Q-1-91-43-81Q-45-53-70-61Q-93-51-85-31Q-69 0-95 8Q-107 9-120 21Q-125 1-119-25Z"/>
-<path d="M25-119Q98-103 119-34Q96-17 89 10Q78 17 74-6Q68-42 44-41Q15-32 10-54Q6-70 30-75Q56-83 25-119Z"/>
-<path d="M-111 48Q-91 31-64 52Q-44 67-21 66Q2 78-29 97L-35 116Q-85 101-111 48Z"/>
-<path d="M119 23Q115 83 48 111Q18 93 47 72Q57 47 78 56Q90 30 119 23Z"/></g>
-<path d="M-93-49q10-23 38-39" stroke="white" opacity=".7" fill="none" stroke-width="10"/>
-<g transform="translate(-1 4) scale(1.2)" stroke="none">${face}</g></g></g>
-<g fill="none" stroke="white" stroke-width="6" stroke-linecap="round"><path d="m26 164-14-2m25-13-14-10m507 116 9-11m5 15 12-6"/></g></svg>`}
-
 </script>
 <script>
 // explore.js
@@ -1826,18 +1794,6 @@ function planet(){return `<svg viewBox="0 0 620 410" aria-hidden="true">
       'Let’s look for a place with a grown-up. Check what it takes before you head out.', 'Open map', 'map', guide]
   ];
 
-  const sprout = `<svg viewBox="0 0 128 128" width="104" aria-hidden="true">
-    <ellipse cx="63" cy="116" rx="41" ry="6" fill="#091441" opacity=".3"/>
-    <g stroke="#122440" stroke-width="4" stroke-linejoin="round">
-      <path fill="#64ea98" d="M64 46Q26 44 28 10Q64 11 64 46Z"/>
-      <path fill="#ccff52" d="M64 42Q65 5 105 6Q103 41 64 42Z"/>
-      <path fill="#baff51" d="M64 38C99 38 114 60 111 86S89 115 64 115S18 110 17 85S30 38 64 38Z"/>
-      <path fill="none" stroke-linecap="round" d="M54 84Q64 95 74 84"/>
-    </g>
-    <g fill="#122440"><ellipse cx="44" cy="71" rx="5" ry="8"/><ellipse cx="84" cy="71" rx="5" ry="8"/></g>
-    <g fill="#ff9274"><ellipse cx="34" cy="83" rx="7" ry="4"/><ellipse cx="94" cy="83" rx="7" ry="4"/></g>
-    <path fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" d="M32 62Q36 54 46 51"/>
-  </svg>`;
 
   window.buddy = root => {
     root.innerHTML = `<style>
@@ -1850,7 +1806,7 @@ function planet(){return `<svg viewBox="0 0 620 410" aria-hidden="true">
       .eb-tutor a{color:inherit;font-size:15px;text-underline-offset:3px;font-weight:800;display:inline-flex;align-items:center;min-height:44px}
       .eb-chat{background:linear-gradient(145deg,#1951e3,#162e84);display:flex;flex-direction:column;gap:18px}
       .eb-chat header{display:flex;align-items:center;gap:14px;position:static;background:none;width:auto;height:auto;padding:0}
-      .eb-chat header svg{width:clamp(65px,10vw,105px);flex-shrink:0;transform:rotate(-8deg)}
+      .eb-face{width:clamp(90px,11vw,130px);aspect-ratio:86/69;flex-shrink:0}.eb-chat header h1{overflow-wrap:anywhere}
       .eb-chat header p{color:#c1ff56;font-weight:900}
       .eb-chat-log{overflow:auto;max-height:320px;overflow-wrap:anywhere;scrollbar-width:thin;padding-right:4px}
       .eb-chat-log p{background:white;color:#0c1e49;border-radius:21px 21px 21px 4px;padding:14px 17px;width:fit-content;max-width:94%}
@@ -1880,15 +1836,15 @@ function planet(){return `<svg viewBox="0 0 620 410" aria-hidden="true">
     </style>
     <div class="eb-tutor">
       <section class="eb-chat" aria-label="Recycling helper">
-        <header>${sprout}<div><h1>Ask Buddy</h1><p>Singapore recycling helper</p></div></header>
-        <div class="eb-chat-log" role="log" aria-label="Your chat with Buddy" tabindex="0">
+        <header><span class="eb-face">${mascotHead()}</span><div><h1>Ask ${buddyName()}</h1><p>Singapore recycling helper</p></div></header>
+        <div class="eb-chat-log" role="log" aria-label="Your chat with ${buddyName()}" tabindex="0">
           <p>Hi! What’s in your hand? Pick a question or type one item to see where it goes.</p>
         </div>
         <div class="eb-chat-options">
           ${['Pizza box?', 'Plastic bottle?', 'Old phone?', 'Tissues?', 'How can I reuse?', 'What happens next?'].map(q=>`<button type="button">${q}</button>`).join('')}
         </div>
         <form autocomplete="off"><input type="text" maxlength="90" required aria-label="Ask about one item" placeholder="Try “old toys”"><button>Ask ↗</button></form>
-        <small>Buddy matches words to tips on this device. Leave names and addresses out. Your chat clears when you leave this page.</small>
+        <small>${buddyName()} matches words to tips on this device. Leave names and addresses out. Your chat clears when you leave this page.</small>
       </section>
       <section class="eb-test" aria-label="Try a sorting experiment">
         <h2>Can we save more?</h2>
@@ -2075,142 +2031,7 @@ function planet(){return `<svg viewBox="0 0 620 410" aria-hidden="true">
 })();
 
 </script>
-<script>
-// rewards.js
-(() => {
-  const smile = (x,y) => `<g transform="translate(${x} ${y})" stroke="none">
-    <g fill="#141d38"><ellipse cx="-14" rx="3.6" ry="5"/><ellipse cx="14" rx="3.6" ry="5"/></g>
-    <path d="M-5 4Q0 11 5 4" fill="none" stroke="#141d38" stroke-width="3"/>
-    <g fill="#ff8794"><ellipse cx="-21" cy="7" rx="5" ry="3"/><ellipse cx="21" cy="7" rx="5" ry="3"/></g></g>`
-  const items = [
-    ['bud','Sprout','Sticker',10,'#96edff',`
-      <path d="M79 53Q74 14 112 13Q115 40 79 45Q45 48 43 21Q72 18 79 45" fill="#59d472"/>
-      <path d="M47 80l-13 7q-13 0-8-13l18-14m69 20 13 7q13 0 8-13l-18-14M57 90l-2 9q1 12 15 6l3-11m30-4 2 9q-1 12-15 6l-3-11" fill="#70df78"/>
-      <rect x="39" y="41" width="82" height="57" rx="28" fill="#c8ff52"/>
-      <path d="M52 59q4-8 12-8" fill="none" stroke="white" stroke-width="5"/>${smile(80,68)}`],
-    ['sun','Sunny','Sticker',20,'#ffb6c7',`
-      <path fill="#ff9945" d="M80 8L93 27 116 21 114 44 134 55 117 71 124 94 98 92 84 111 68 94 44 101 45 77 23 64 42 48 36 26 61 29Z"/>
-      <circle cx="80" cy="59" r="36" fill="#ffde4a"/><path d="M55 48q5-10 15-12" fill="none" stroke="white" stroke-width="5"/>${smile(80,59)}`],
-    ['otter','Ollie the otter','Demo plushie',50,'#b7afff',`
-      <path d="M103 96Q130 99 135 76T143 88Q141 113 100 108" fill="#915237"/>
-      <g fill="#bd754b"><ellipse cx="80" cy="79" rx="33" ry="29"/><circle cx="51" cy="31" r="11"/><circle cx="109" cy="31" r="11"/>
-      <ellipse cx="80" cy="44" rx="37" ry="30"/><ellipse cx="55" cy="99" rx="14" ry="10"/><ellipse cx="105" cy="99" rx="14" ry="10"/></g>
-      <ellipse cx="80" cy="55" rx="20" ry="14" fill="#ffe4b7" stroke="none"/>${smile(80,43)}
-      <path d="M74 44Q80 41 86 44Q80 54 74 44" stroke-width="2" fill="#141d38"/>
-      <path d="M80 95Q52 80 67 72Q74 69 80 76Q86 69 93 72Q108 80 80 95" fill="#ff6882"/>
-      <path d="M49 72q22-2 14 13q-9 6-17-3m65-10q-22-2-14 13q9 6 17-3" fill="#bd754b"/>`],
-    ['pass','Garden pass','Demo voucher',80,'#bbf6ab',`
-      <path d="M20 25h120v24a11 11 0 0 0 0 22v24H20V71a11 11 0 0 0 0-22Z" fill="#ffda50"/>
-      <path d="M106 30v60" stroke-dasharray="4 8"/><circle cx="64" cy="60" r="26" fill="#fff4c3"/>
-      <path d="M51 65q-4-14 28-22q-1 32-23 28L46 78Z" fill="#49cb7c"/>
-      <path d="M55 70l11-12" fill="none"/>`]
-  ]
-  function drawing([id,name,kind,price,color,body]){
-    return `<svg aria-hidden="true" viewBox="0 0 160 120">
-      <path fill="white" d="M23 17l3 9 8 3-8 3-3 9-3-9-8-3 8-3zm112 12 2 6 7 2-7 2-2 7-2-7-7-2 7-2zM36 89l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>
-      <g stroke="#161932" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" transform="rotate(${id==='otter'?6:-8} 80 60)">${body}</g></svg>`
-  }
-
-  window.rewards = root => {
-    const month = today().slice(0,7)
-    const label = new Date(month+'-01T00:00:00Z').toLocaleDateString('en-SG',{month:'long',timeZone:'Asia/Singapore'})
-    const total = state.log.reduce((n,entry)=> entry.date.startsWith(month)? n+entry.coins:n,0)
-    const ranks = [['You',total],['Happy Hornbill',120],['Swift Turtle',85],['Little Gecko',45],['Bouncy Bee',20]].sort((a,b)=>b[1]-a[1])
-    root.innerHTML = `<style>
-      .rw {color:white;--green:#c8ff3d}
-      .rw h1,.rw h2,.rw p,.rw h3{margin:0;line-height:1.15}
-      .rw h1{font-size:clamp(38px,5vw,68px);letter-spacing:-.045em}
-      .rw h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.03em}
-      .rw p{line-height:1.4;color:#d6dfff;font-size:16px}
-      .rw header,.rw .rw-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-      .rw header{margin:0 0 22px;background:none;position:static;height:auto;padding:0}
-      .rw header b{color:var(--green);font-size:22px}
-      .rw-layout{display:grid;grid-template-columns:1.7fr 1fr;gap:22px;align-items:start}
-      .rw-shop{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-      .rw-card,.rw-board{background:#1b284d;border-radius:26px;padding:20px;display:grid;gap:12px;align-content:start}
-      .rw-card{color:#101831;grid-template-rows:auto auto 1fr auto;align-content:stretch;gap:6px}
-      .rw-card small,.rw-board small{font-weight:900;text-transform:uppercase;letter-spacing:.07em;font-size:13px}
-      .rw-card svg{display:block;width:100%;height:clamp(100px,11vw,150px);filter:drop-shadow(0 5px 0 #10183124)}
-      .rw-card h3{font-size:clamp(20px,2vw,26px);color:#101831;letter-spacing:-.03em}
-      .rw button{font:inherit;font-weight:900;cursor:pointer;min-height:46px;border:0;border-radius:18px;padding:10px 14px}
-      .rw-card button,.rw .rw-cancel{background:#101831;color:white;margin-top:6px}
-      .rw-card button:disabled{color:#101831;background:#ffffff80;cursor:default}
-      .rw button:focus-visible{outline:3px solid #fff;box-shadow:0 0 0 6px #101831}
-      .rw-board small{color:#c8ff3d}
-      .rw-board ol{list-style:none;display:grid;gap:5px;padding:0;margin:4px 0}
-      .rw-board li{padding:12px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;font-weight:800}
-      .rw-board li b{font-variant-numeric:tabular-nums}
-      .rw-me{background:var(--green);color:#101831;border-radius:16px}
-      .rw dialog{width:min(380px,92vw);box-sizing:border-box;text-align:center;background:#1b284d;color:white;border:2px solid #52618b;border-radius:26px;padding:24px;margin:auto}
-      .rw dialog::backdrop{background:#040820c9}
-      .rw dialog svg{height:120px}
-      .rw dialog p{margin:12px 0}
-      .rw dialog button{width:100%}
-      @media(max-width:800px){.rw-layout{grid-template-columns:1fr}}
-      @media(max-width:520px){.rw-shop{gap:10px}.rw-card{padding:12px;border-radius:20px}.rw-card button{padding:8px;font-size:15px}.rw-card small{font-size:11px}}
-      @media(max-width:340px){.rw-shop{grid-template-columns:1fr}}
-      @media(prefers-reduced-motion:no-preference){.rw-card svg{transition:transform .2s}.rw-card:is(:hover,:focus-within) svg{transform:rotate(7deg) scale(1.06)}}
-    </style>
-    <div class="rw">
-      <header><h1>Rewards</h1><b>${state.coins} coins to spend</b></header>
-      <div class="rw-layout">
-        <div class="rw-shop">${items.map((item,i)=>{
-          const [id,name,kind,cost,color]=item
-          const mine=state.owned.includes(id)
-          return `<article class="rw-card" style="background:${color}">
-            <small>${kind}</small>${drawing(item)}<h3>${name}</h3>
-            <button data-item="${i}" aria-label="${mine?'Collected':cost+' coins for'} ${name}" ${mine?'disabled':''}>${mine?'✓ Collected':cost+' coins'}</button>
-          </article>`
-        }).join('')}</div>
-        <aside class="rw-board">
-          <small>Demo leaderboard</small>
-          <h2>${label} champions</h2>
-          <p>See how many coins you’ve earned this month. Your animal friends are pretend players.</p>
-          <ol>${ranks.map(([name,count])=>`<li class="${name==='You'?'rw-me':''}">
-            <span>#${1+ranks.findIndex(r=>r[1]===count)}</span>${name}<b>${count}</b></li>`).join('')}</ol>
-          <p>Spending coins keeps your score the same. A new round starts every month.</p>
-          <button class="btn" data-earn>Earn more coins</button>
-          <p>All prizes stay in this game. Demo prizes can’t be used in stores or sent home.</p>
-        </aside>
-      </div>
-      <dialog aria-labelledby="rw-title"></dialog>
-    </div>`
-    const box=root.querySelector('.rw dialog')
-    root.querySelector('[data-earn]').onclick=()=>go('missions')
-    root.querySelectorAll('[data-item]').forEach(button=>button.onclick=()=>{
-      const item=items[button.dataset.item]
-      const [id,name,kind,cost]=item
-      const canBuy=state.coins>=cost
-      const demo=kind.startsWith('Demo')
-      box.innerHTML=`${drawing(item)}<h2 id="rw-title">${canBuy?'Collect '+name+'?':'You need '+(cost-state.coins)+' more coins'}</h2>
-        <p>${demo?'This is a pretend prize for your collection. ':'This sticker lives on your Rewards page. '}
-        ${canBuy?'You’ll have '+(state.coins-cost)+' coins left.':'Try a mission to earn more!'}</p>
-        <button class="btn">${canBuy?'Spend '+cost+' coins':'See missions'}</button>
-        <button class="rw-cancel">Go back</button>`
-      box.querySelector('.rw-cancel').onclick=()=>box.close()
-      box.querySelector('.btn').onclick=()=>{
-        if(!canBuy){box.close();go('missions');return}
-        if(state.owned.includes(id)||state.coins<cost)return
-        state.owned.push(id)
-        state.coins-=cost
-        save()
-        box.innerHTML=`${drawing(item)}<h2 id="rw-title">${name} is yours!</h2><p>You have ${state.coins} coins left.</p><button class="btn">See collection</button>`
-        box.onclose=()=>{
-          window.rewards(root)
-          const title=root.querySelector(`[data-item="${button.dataset.item}"]`).previousElementSibling
-          title.tabIndex=-1
-          title.focus({preventScroll:true})
-        }
-        const done=box.querySelector('button')
-        done.onclick=()=>box.close()
-        done.focus()
-      }
-      box.showModal()
-    })
-  }
-})()
-
-</script>
+<script src="mascot.js"></script>
 <script>
 // app.js
 const $=q=>document.querySelector(q)
@@ -2225,9 +2046,15 @@ const icons={
  gear:'M10 2h4l1 3 3 1 2-1 2 4-2 2v2l2 2-2 4-3-1-2 1-1 3h-4l-1-3-2-1-3 1-2-4 2-2v-2L2 9l2-4 3 1 2-1ZM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0'
 }
 function icon(k){return `<svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[k]}"/></svg>`}
-const base=()=>({log:[],owned:[],best:{},coins:0,still:false})
+const base=()=>({log:[],owned:[],best:{},coins:0,still:false,name:'EcoBuddy',wear:{}})
 let state=base(),local=true
-try{Object.assign(state,JSON.parse(localStorage.getItem('eco-v1')))}catch{local=false}
+// Demo link (index.html?demo): starts fresh with 500 coins on every load and never touches saved progress.
+const demo=new URLSearchParams(location.search).has('demo')
+if(demo)state.coins=500
+else try{Object.assign(state,JSON.parse(localStorage.getItem('eco-v1')))}catch{local=false}
+// The first shop's stickers and pass are gone, so give their coins back.
+const gone={bud:10,sun:20,pass:80}
+state.owned=state.owned.filter(id=>{state.coins+=gone[id]||0;return !gone[id]})
 function today(){return new Date(Date.now()+28800000).toISOString().slice(0,10)}
 function streak(){
  const days=new Set(state.log.filter(x=>x.id.startsWith('mission-')).map(x=>x.date))
@@ -2237,10 +2064,10 @@ function streak(){
  return n
 }
 function save(){
- try{localStorage.setItem('eco-v1',JSON.stringify(state))}catch{local=false}
+ if(!demo)try{localStorage.setItem('eco-v1',JSON.stringify(state))}catch{local=false}
  document.body.classList.toggle('still',state.still)
  document.documentElement.classList.toggle('reduced',state.still)
- $('#stats').innerHTML=`<button aria-label="${streak()} day streak, view missions" onclick="go('missions')"><svg viewBox="0 0 24 24"><path fill="#ff7546" d="M6 7q1 4 3 3Q13 6 11 0C27 10 22 23 12 23Q-2 22 6 7"/><path fill="#ffdb46" d="M12 12q9 10 0 10-7 0 0-10"/></svg>${streak()}</button><button aria-label="${state.coins} coins, view rewards" onclick="go('rewards')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffbe1b" stroke="#ffeb66" stroke-width="3"/><path fill="#ffec80" d="m12 4 2 5 5 1-4 4 1 5-4-3-4 3 1-5-4-4 5-1Z"/></svg>${state.coins}</button>`
+ $('#stats').innerHTML=`<button aria-label="${streak()} day streak, view missions" onclick="go('missions')"><svg viewBox="0 0 24 24"><path fill="#ff7546" d="M6 7q1 4 3 3Q13 6 11 0C27 10 22 23 12 23Q-2 22 6 7"/><path fill="#ffdb46" d="M12 12q9 10 0 10-7 0 0-10"/></svg>${streak()}</button><button aria-label="${state.coins} coins, open My Buddy" onclick="go('rewards')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffbe1b" stroke="#ffeb66" stroke-width="3"/><path fill="#ffec80" d="m12 4 2 5 5 1-4 4 1 5-4-3-4 3 1-5-4-4 5-1Z"/></svg>${state.coins}</button>`
 }
 let timer
 function earn(id,title,coins){
@@ -2251,18 +2078,18 @@ function earn(id,title,coins){
  clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',2600)
  return true
 }
-const labels={home:'Home',explore:'Explore',game:'Play',missions:'Missions',map:'Map',rewards:'Rewards'}
-$('.brand').innerHTML=logo+'EcoBuddy'
+const labels={home:'Home',explore:'Explore',game:'Play',missions:'Missions',map:'Map',rewards:'My Buddy'}
+$('.brand').innerHTML=mascotHead()+'EcoBuddy'
 $('.settings').innerHTML=icon('gear')
 $('nav').innerHTML=Object.entries(labels).map(([k,v])=>`<button data-page="${k}" onclick="go('${k}')">${icon(k)}${v}</button>`).join('')
 function home(root){
  const tasks=dailyTasks(), count=tasks.filter(t=>state.log.some(x=>x.id===t.id&&x.date===today())).length
- root.innerHTML=`<section class="hero">
+ root.innerHTML=`<section class="hero mc-hero">
  <div class="intro"><h1>Small acts.<br><span>Big impact!</span></h1>
  <p>Ready to make Singapore greener?</p>
  <div class="cta"><button class="btn" onclick="go('missions')">Today's missions ${icon('right')}</button>
- <button class="ask" onclick="go('buddy')">${icon('chat')} Ask Buddy</button></div></div>
- <button class="world" aria-label="Chat with Buddy" onclick="go('buddy')">${planet()}</button>
+ <button class="ask" onclick="go('buddy')">${icon('chat')} Ask ${buddyName()}</button></div></div>
+ ${mascotScene()}
  </section>
  <div class="sectionTitle"><h2>What’s inside?</h2><button onclick="go('explore')">Explore all ${icon('right')}</button></div>
  <section class="collection">${['Plastic bottle','Drink can','Drink carton','Phone'].map((name,i)=>`<button onclick="go('explore',${i})" style="--tile:${['#7ae4ff','#ff897b','#ffdb63','#bdabff'][i]}"><span>${['Plastic','Metal','Mixed','E-waste'][i]}</span>${specimen(i)}<strong>${name}</strong>${icon('right')}</button>`).join('')}</section>
@@ -2275,7 +2102,7 @@ function settings(){
  box.innerHTML=`<button class="close" aria-label="Close" onclick="this.closest('dialog').close()">×</button><h2>Family guide</h2>
  <p>Pick an object, pull it apart, then practise in Bin Blitz. Complete a mission each day to grow your streak. Days reset at midnight in Singapore.</p>
  <p>Ask Buddy matches keywords offline. The map shows examples. Check the linked directories with a grown-up before travelling.</p>
- <p>Videos stay on this device and are for a grown-up to review. Coins, rankings and prizes are for play. ${local?'Progress is saved in this browser.':'Storage unavailable. Progress lasts for this visit.'}</p>
+ <p>Videos stay on this device and are for a grown-up to review. Coins, rankings and outfits are for play. ${local?'Progress is saved in this browser.':'Storage unavailable. Progress lasts for this visit.'}</p>
  <h3>For grown-ups</h3><p>Plan a recycling walk with other families. Share the meeting point privately and keep children’s videos off group chats.</p>
  <label><input type="checkbox" ${state.still?'checked':''} onchange="state.still=this.checked;save()"> Reduce motion</label><button class="reset">Reset progress</button>
  <div class="resetAsk" hidden><p>Clear all coins, rewards and diary entries on this device?</p><button class="btn">Clear everything</button> <button class="ask">Keep them</button></div>`
@@ -2298,7 +2125,7 @@ function go(page,index,back=false){
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.page===page?'page':'false'))
  const root=$('main')
  root.replaceChildren();root.focus({preventScroll:true});views[page](root,index)
- document.title=(labels[page]||'Ask Buddy')+' · EcoBuddy'
+ document.title=(labels[page]||'Ask '+state.name)+' · EcoBuddy'
  scrollTo(0,0)
 }
 function route(){go(location.hash.slice(1)||'home',history.state?.index,true)}
