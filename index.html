@@ -276,16 +276,16 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
  */
-.days button{--sky:#ffcd78;--ink:#883814;--paper:#fff3d6;background:var(--paper);color:#142642;padding:0 0 17px;overflow:hidden;position:relative;transition:transform .2s}
+.days button{--sky:#ffcd78;--ink:#883814;--paper:#fff3d6;background:var(--paper);color:#142642;padding:0 0 10px;overflow:hidden;position:relative;transition:transform .2s}
 .days button:nth-child(2){--sky:#ecbaff;--ink:#642789;--paper:#fff0ff}
 .days button:nth-child(3){--sky:#80deff;--ink:#09558c;--paper:#e7faff}
 .days button:hover{transform:translateY(-4px)}
-.days .story{display:block;width:100%;background:linear-gradient(var(--sky),var(--paper))}
+.days .story{display:block;width:100%;aspect-ratio:2.5;max-height:155px;background:linear-gradient(var(--sky),var(--paper))}
 .days b,.days span{display:inline-block;margin-left:18px;color:var(--ink);font-size:16px}
-.days b{margin-top:13px}
-.days strong{margin:4px 18px 9px;font-size:clamp(19px,1.8vw,24px)}
+.days b{margin-top:6px;font-size:clamp(25px,2.3vw,30px);line-height:1.1}
+.days strong{margin:2px 18px 5px;font-size:clamp(19px,1.8vw,24px)}
 .days span{background:white;padding:5px 11px;border-radius:22px;font-size:15px}
-.days button:after{content:'➜';position:absolute;right:17px;bottom:15px;background:var(--ink);color:white;width:31px;line-height:31px;text-align:center;border-radius:50%}
+.days button:after{content:'➜';position:absolute;right:17px;bottom:9px;background:var(--ink);color:white;width:31px;line-height:31px;text-align:center;border-radius:50%}
 .days .story :where(g[class]){transform-box:fill-box;transform-origin:center;animation: none 6s ease-in-out infinite}
 .days .story .runner{animation-name:tile-skip;transform-origin:60px 135px;transform-box:view-box}
 .days .story .sprout{animation-name:tile-groove;transform-origin:center bottom;animation-duration:.75s}
@@ -799,8 +799,8 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
     return `<svg class="story${friend?" sharing":""}" aria-hidden="true" viewBox="0 0 300 154" stroke="#21502a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
     <defs><radialGradient id="tileLime${i}" cx=".35" cy=".25" r=".8"><stop stop-color="#f5ffab"/><stop offset=".8" stop-color="#d2f570"/><stop offset="1" stop-color="#aadb44"/></radialGradient></defs>
     <g stroke="none"><circle cx="255" cy="36" r="21" fill="#fffbc8"/><path fill="#fff" opacity=".78" d="M-8 54Q3 39 17 43C18 17 53 15 58 41Q76 38 82 54ZM221 57Q235 45 247 49Q266 22 285 46Q301 42 312 57Z"/>
-    <path fill="var(--ink)" opacity=".17" d="M0 90Q43 70 101 108Q206 126 300 76V154H0Z"/>
-    <path fill="var(--paper)" d="M0 115Q68 99 148 118T300 102V155H0Z"/>
+    <path fill="var(--ink)" opacity=".17" d="M-200 90Q-100 136 0 90Q43 70 101 108Q206 126 300 76Q390 28 500 95V154H-200Z"/>
+    <path fill="var(--paper)" d="M-200 115Q-100 139 0 115Q68 99 148 118T300 102Q410 65 500 115V155H-200Z"/>
     <ellipse cx="150" cy="139" rx="67" ry="8" fill="#52324129"/>
     ${[26,49,269,285].map((x,j)=>`<g transform="translate(${x} ${127-j%2*14})"><path fill="#65b04b" d="M0 0Q-15-3-12-13Q-4-12 0 0Q2-15 11-14Q13-4 0 0"/><circle cy="-11" r="6" fill="white"/><circle cy="-11" r="3" fill="#ffad16"/></g>`).join('')}</g>
     <g class="notes" fill="var(--ink)" stroke="none"><path d="M32 39V20L54 15V34a6 5 0 1 1-4-5V23L36 26V39a6 5 0 1 1-4-5Z"/><path d="M255 35V15Q274 20 265 29Q266 24 259 23V36a6 5 0 1 1-4-5Z"/></g>
