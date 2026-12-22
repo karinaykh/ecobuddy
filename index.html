@@ -23,7 +23,7 @@ h1{font-size:clamp(38px,5vw,68px)}
 h2{font-size:clamp(29px,3.1vw,42px)}
 a{color:var(--green)}
 .ic{height:22px;width:22px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:2.25;flex:none}
-#top,nav,nav button,.brand,#stats,#stats button,.settings,.btn,.ask,.sectionTitle,.sectionTitle button,.cta,footer,.more button{display:flex;align-items:center;gap:9px}
+#top,nav,nav button,.brand,#stats,#stats button,.settings,.btn,.ask,.sectionTitle,.sectionTitle button,.cta,.more button{display:flex;align-items:center;gap:9px}
 #top{min-height:98px;gap:14px}
 .brand{font-size:32px;letter-spacing:-1px}
 .brand svg{width:46px}
@@ -67,7 +67,7 @@ nav [aria-current=page]{background:var(--green);color:#101831}
 .more button{background:#ff8683;border-radius:22px;padding:24px;color:#121b37;font-size:24px;gap:16px}
 .more button+button{background:#74e7c5}
 .more svg:last-child{margin-left:auto}
-footer{justify-content:space-between;font-size:14px;color:#b9c7e6;padding:32px 0}
+main{padding-bottom:32px}
 dialog{background:#1c2849;color:white;max-width:min(92vw,530px);border:1px solid #fff3;border-radius:26px;padding:26px}
 dialog::backdrop{background:#020620b8}
 .close{float:right;font-size:30px;width:44px}
@@ -84,6 +84,17 @@ nav button{padding:6px 0;flex:1;font-size:clamp(11px,2.8vw,14px)}
 @media(max-width:680px){
 .brand{font-size:23px;gap:4px}.brand svg{width:35px}#stats{gap:5px}#stats button{padding:0 8px;gap:4px}.settings{width:40px}.hero{border-radius:26px}.intro{padding:23px 0 20px;width:100%;text-align:center}.hero h1{font-size:clamp(48px,12.8vw,68px)}.intro p{font-size:16px;margin:10px 0 0}.cta{margin-top:clamp(186px,55vw,265px);justify-content:center}.world{top:auto;bottom:69px;width:100%;height:clamp(182px,54vw,263px)}.sectionTitle{margin:20px 0 10px}.sectionTitle button{font-size:15px;gap:3px}.collection button{padding:11px;border-radius:20px}.collection strong{font-size:18px}.collection span{font-size:11px;left:9px;top:9px;padding:3px 7px}.collection svg:not(.ic){height:118px;margin:10px auto 6px}.collection .ic{padding:5px;right:8px;bottom:13px;width:25px;height:25px}.days,.more{grid-template-columns:1fr}.days button{padding:16px}.days strong{font-size:22px}.more button{font-size:21px}footer{font-size:12px}}
 @media(max-width:380px){.brand{font-size:20px}.brand svg{width:28px}.cta button{font-size:14px}.cta .ic{width:17px}.collection .ic{display:none}.sectionTitle h2{font-size:25px}}
+/* The menu. On phones and tablets, Ask is Buddy's head popping up over the bar. */
+nav .face{display:none}
+@media(max-width:930px){
+nav [data-page=buddy] .ic{display:none}
+nav .face{display:block;width:66px;height:77px;margin-top:-55px;filter:drop-shadow(2px 0 #fff) drop-shadow(-2px 0 #fff) drop-shadow(0 2px #fff) drop-shadow(0 -2px #fff)}
+/* Small while you chat, or while a map card is open, so he covers nothing. */
+nav [data-page=buddy][aria-current=page] .face,body:has(.at-side:not([hidden])) nav .face{width:32px;height:37px;margin-top:-15px;filter:none}}
+/* Missions and Map share one place in the menu. */
+.twin{display:flex;gap:6px;width:max-content;margin:0 auto 22px;padding:6px;background:#1b2849;border-radius:34px}
+.twin button{display:flex;align-items:center;gap:8px;padding:0 24px;border-radius:28px;font:700 19px Fredoka,Nunito,sans-serif}
+.twin [aria-current=page]{background:var(--green);color:var(--navy)}
 .still *, .still *::before,.still *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
@@ -280,13 +291,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
 <header id="top">
-<button class="brand" onclick="go('home')"></button>
+<button class="brand" aria-label="EcoBuddy, home" onclick="go('home')"></button>
 <nav aria-label="Main"></nav>
 <div id="stats"></div>
 <button class="settings" aria-label="Settings and family guide" onclick="settings()"></button>
 </header>
 <main tabindex="-1"></main>
-<footer>EcoBuddy · Singapore &nbsp; / &nbsp; HW 0.1 <button onclick="settings()">Family guide &amp; settings</button></footer>
 <dialog id="info"></dialog>
 <div role="status" id="toast"></div>
 <script>
@@ -484,8 +494,48 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
     return {anchors,svg:'<defs>'+defs+'</defs>'+groups.join('')}
   }
 
+  // 4 in 10: a small sorting experiment below the object lab.
+  function fixCard() {
+    const card = document.createElement('section')
+    card.className = 'fix'
+    card.innerHTML = `<style>
+      .fix{max-width:1080px;margin:28px auto 0;padding:clamp(18px,2.4vw,28px);border-radius:28px;background:linear-gradient(145deg,#ff9575,#ff749c);color:#171735;display:grid;grid-template-columns:1fr 1.1fr;gap:12px clamp(18px,3vw,40px);align-items:center}
+      .fix h2{font-size:clamp(24px,2.5vw,32px);line-height:1.15}.fix p{margin:0;font-size:17px}
+      .fix-row{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+      .fix-row span{display:grid;place-items:center;aspect-ratio:1;border-radius:28%;font-size:20px;font-weight:900;background:#baff58;color:#112349;transition:background .2s,transform .25s}
+      .fix-row .bad{background:#401c46;color:#ffacc1;transform:rotate(-5deg)}
+      .fix input{display:block;width:100%;height:44px;margin:0;accent-color:#16214b;cursor:pointer}
+      .fix details{grid-column:1/-1;font-size:15px}.fix summary{cursor:pointer;min-height:44px;line-height:44px}.fix a{color:inherit}
+      .fix :focus-visible{outline-color:#16214b}
+      @media(max-width:760px){.fix{grid-template-columns:1fr}.fix-row{gap:4px}.fix-row span{font-size:16px}}
+    </style>
+      <h2>4 in 10 things in our recycling bins can’t be recycled. Can you fix it?</h2>
+      <div><div class="fix-row" aria-hidden="true">${'<span></span>'.repeat(10)}</div>
+        <input type="range" min="0" max="4" value="0" aria-label="How many mistakes can you fix?">
+        <p role="status"></p></div>
+      <details><summary>Where is this from?</summary>Singapore’s Clean &amp; Green guide says 40% of items can’t be recycled. That is about 4 in every 10. Real bins vary. <a href="https://www.cgs.gov.sg/recycleright/know-your-contaminants/" target="_blank" rel="noopener noreferrer">Read the guide ↗</a></details>`
+    const slider = card.querySelector('input')
+    slider.oninput = () => {
+      const fixed = Number(slider.value)
+      card.querySelectorAll('.fix-row span').forEach((square, i) => {
+        square.classList.toggle('bad', i >= 6 + fixed)
+        square.textContent = i >= 6 + fixed ? '×' : '✓'
+      })
+      card.querySelector('p').textContent = [
+        'Slide to swap a tissue for clean cardboard.',
+        '1 fixed! Now swap an old toy for an empty jam jar.',
+        '2 fixed! Swap a greasy box for a dry newspaper.',
+        '3 fixed! Swap a banana peel for a clean tin.',
+        'All 10 can be recycled! Now check one thing at home.'
+      ][fixed]
+    }
+    slider.oninput()
+    return card
+  }
+
   window.explore = function(root, index=0) {
     const i = Number(index) || 0
+    const card = root.querySelector('.fix') || fixCard()
     const [name,color,tip,parts] = exhibits[i]
     root.innerHTML = `<style>
       .lab{color:white;max-width:1080px;margin:auto}
@@ -509,6 +559,7 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
       .lab .lab-phone .lab-tag:first-of-type{left:4%;right:auto}
       .lab .lab-tag b{color:#c5ff42;margin-right:5px}
       .lab .lab-tag[aria-pressed=true] b{color:inherit}
+      .lab .lab-ask{display:block;margin-top:10px;background:#c4f7f1;color:#0f4a22}
       .lab .lab-kicker{letter-spacing:.13em;font-weight:900;font-size:13px;color:#c5ff42}
       .lab h1{font-size:clamp(34px,5vw,64px);line-height:1.02;margin:9px 0 20px;letter-spacing:-.04em}
       .lab h2{font-size:24px;letter-spacing:-.02em;line-height:1.15;margin:0}
@@ -552,10 +603,12 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
           <h2>What can I do?</h2>
           <p>${tip}</p>
           <button class="lab-primary lab-action">${i===3?'Find a recycling point':'Play the sorting game'} →</button>
+          <button class="lab-ask">Ask ${buddyName()} about this</button>
           <div class="lab-footer">Simplified model · Explore on screen only. <a target="_blank" rel="noopener" href="${i<2?'https://returnright.sg/':'https://www.nea.gov.sg/docs/default-source/our-services/waste-management/recycling-guide_v6.pdf'}">Recycling guide ↗</a></div>
         </div>
       </div>
     </section>`
+    root.append(card)
     const lab = root.querySelector('.lab'), stage = lab.querySelector('.lab-stage'), model = stage.querySelector('svg')
     const tags = Array.from(lab.querySelectorAll('.lab-tag')), note = lab.querySelector('.lab-note')
     const [left,toggle,right] = lab.querySelectorAll('.lab-controls button')
@@ -624,6 +677,7 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
       window.explore(root,j)
       root.querySelectorAll('.lab-nav button')[j].focus({preventScroll:true})
     })
+    lab.querySelector('.lab-ask').onclick=()=>askBuddy('Can I recycle a '+name.toLowerCase()+'?')
     lab.querySelector('.lab-action').onclick=()=>go(i===3?'map':'game')
     const resize = new ResizeObserver(()=>{if(!stage.isConnected)resize.disconnect();else draw()})
     resize.observe(stage)
@@ -655,11 +709,12 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
     ]
   ];
   const kindOf = row => row.kind || kinds[picks.findIndex(pool => pool.some(([id]) => row.id === 'mission-' + id))];
-  window.dailyTasks = () => {
-    const day = Math.floor(Date.parse(today()) / 86400000);
+  // One mission of each kind, new every Monday.
+  window.weeklyTasks = () => {
+    const week = Math.floor(Date.parse(weekStart()) / 604800000);
     return picks.map((pool, index) => {
-      const [id, title, detail, picture] = pool[(day + index) % pool.length];
-      return { id: 'mission-' + id, title, detail, picture, coins: missionCoins('mission-' + id), kind: kinds[index] };
+      const [id, title, detail, picture] = pool[(week + index) % pool.length], row = rowThisWeek('mission-' + id);
+      return { id: 'mission-' + id, title, detail, picture, coins: row ? row.coins : COINS.mission, done: !!row, kind: kinds[index] };
     });
   };
 
@@ -737,22 +792,21 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
   `;
 
   window.missions = (root, optionalIndex) => {
-    const date = today();
-    const tasks = dailyTasks();
-    const done = id => state.log.some(row => row.date === date && row.id === id);
-    root.innerHTML = `<style>${css}</style><section class="em">
-      <div class="em-head"><div><h1>Daily missions</h1>
-      <p>Pick one and do it with a grown-up!</p></div>
-      <div class="em-week"><b>${greenDays() < COINS.greenDays ? COINS.greenDays + ' green days = +' + COINS.greenBonus + ' coins' : 'You did it this week!'}</b>${greenDots()}</div></div>
-      <div class="em-grid">${tasks.map(({kind,title,detail,coins,id,picture},i) => `
+    const date = today(), week = weekStart();
+    const tasks = weeklyTasks(), all = missionsDone() === tasks.length;
+    root.innerHTML = `<style>${css}</style>${missionTabs('missions')}<section class="em">
+      <div class="em-head"><div><h1>Weekly missions</h1>
+      <p>${all ? 'New missions on Monday!' : 'Do them on any day, with a grown-up.'}</p></div>
+      <div class="em-week"><b>${all ? 'You did all ' + tasks.length + '!' : 'Do all ' + tasks.length + ' for +' + COINS.weekBonus + ' coins'}</b>${missionDots()}</div></div>
+      <div class="em-grid">${tasks.map(({kind,title,detail,coins,done,picture},i) => `
       <article class="em-card">
-        <div class="em-top">${kind}<b>${coins ? '+' + coins + ' coins' : 'Extra good deed'}</b></div>
+        <div class="em-top">${kind}<b>${coins ? '+' + coins + ' coins' : 'Good deed'}</b></div>
         ${art(picture)}
         <h2>${title}</h2><p>${detail}</p>
-        <button class="em-dark" data-task="${i}" aria-label="${title}, ${done(id) ? 'completed' : 'check in'}" ${done(id) ? 'disabled' : ''}>${done(id) ? '✓ Completed' : 'I did it!'}</button>
+        <button class="em-dark" data-task="${i}" aria-label="${title}, ${done ? 'completed' : 'check in'}" ${done ? 'disabled' : ''}>${done ? '✓ Completed' : 'I did it!'}</button>
       </article>`).join('')}</div>
       <p role="status" class="em-status" tabindex="-1"></p>
-      <div class="em-nav"><h2>My diary</h2><button class="em-link">Find a recycling bin →</button></div>
+      <div class="em-nav"><h2>My diary</h2></div>
       <form class="em-write" autocomplete="off">
         <div class="em-kinds" role="radiogroup" aria-label="Kind">${kinds.map((kind, i) => `<label><input type="radio" name="kind" value="${kind}" ${i === 1 ? 'checked' : ''}><span>${kind}</span></label>`).join('')}</div>
         <label for="em-what">What did you do?</label>
@@ -805,7 +859,6 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
       form.what.value = '';
       page.querySelector('.em-status').textContent = 'Added “' + title + '” to your diary.';
     };
-    page.querySelector('.em-nav button').onclick = () => go('map');
     const dialog = page.querySelector('dialog');
     // Refresh at Singapore midnight, deferring replacement while a family is checking in.
     const midnight = Date.parse(date + 'T00:00:00+08:00') + 86400000;
@@ -817,6 +870,7 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
         const {what, kind} = page.querySelector('.em-write'), text = what.value, choice = kind.value;
         const typing = document.activeElement === what;
         missions(root);
+        drawStats();
         const form = root.querySelector('.em-write');
         form.what.value = text;
         form.kind.value = choice;
@@ -832,9 +886,9 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
     });
     watcher.observe(root, {childList:true});
     function check(task) {
-      if (!task || done(task.id)) return;
+      if (!task || rowThisWeek(task.id)) return;
       dialog.innerHTML = `<h2 id="em-title">${task.title}</h2>
-        <p>${task.detail}</p><p>Ask a grown-up to confirm you did this today.</p>
+        <p>${task.detail}</p><p>Ask a grown-up to confirm you did it.</p>
         <details><summary>Show a clip on this device (optional)</summary>
         <p>Grown-ups, choose a clip of just the item. Keep faces and names out. EcoBuddy won’t save or upload the video.</p>
         <input type="file" accept="video/*" aria-label="Choose a video to preview">
@@ -883,14 +937,15 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
       };
       dialog.querySelector('.em-link').onclick = () => dialog.close();
       dialog.querySelector('.btn').onclick = () => {
-        const changed = date !== today();
-        const awarded = !changed && earn(task.id, task.title, task.coins), bonus = awarded ? payGreenDays() : 0;
+        const changed = week !== weekStart();
+        const awarded = !changed && !rowThisWeek(task.id) && earn(task.id, task.title, task.coins), bonus = awarded ? payWeek() : 0;
         dialog.close();
         clean();
         missions(root);
+        drawStats();
         const status = root.querySelector('.em-status');
-        status.textContent = changed ? 'A new day has started! Try today’s missions.' : awarded ?
-          'Nice work! ' + (task.coins ? 'You earned ' + task.coins + ' coins.' : 'It’s in your diary.') + (bonus ? ' And ' + bonus + ' more for ' + COINS.greenDays + ' green days!' : '') : 'Already checked in today.';
+        status.textContent = changed ? 'A new week has started! Here are your new missions.' : awarded ?
+          'Nice work! You earned ' + task.coins + ' coins.' + (bonus ? ' And ' + bonus + ' more for doing all ' + tasks.length + '!' : '') : 'Already checked in this week.';
         status.focus();
       };
       dialog.showModal();
@@ -968,6 +1023,7 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
     .blitz .bz-card svg{display:block;width:100%;height:clamp(124px,25svh,216px)}
     .blitz .bz-actions{display:flex;justify-content:center;gap:12px;max-width:540px;margin:auto}
     .blitz button{font:inherit;font-size:clamp(16px,2.6vw,20px);font-weight:900;padding:12px 6px;min-height:56px;flex:1;color:#101831;background:#c8ff3d;border:0;border-radius:17px;cursor:pointer;box-shadow:0 5px #10183180;transition:transform .15s}
+    .blitz .bz-why:not(:empty){margin-top:22px}.blitz .bz-why p{margin:0 0 8px}.blitz .bz-why button{flex:none;margin:4px;padding:0 18px;min-height:46px;font-size:17px;background:#c4f7f1;color:#0f4a22}
     .blitz button[data-pick="0"]{background:#ffac98}
     .blitz button:hover,.blitz button.bz-lit{transform:translateY(-3px);box-shadow:0 0 0 3px white,0 8px #10183170}
     .blitz button:active{transform:translateY(3px)}
@@ -986,6 +1042,7 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
         <div class="bz-deck"><div class="bz-card" aria-live="polite"></div></div>
         <div class="bz-finish" hidden></div>
         <div class="bz-actions"></div>
+        <div class="bz-why"></div>
       </div>
       <p class="bz-info">Finish for ${COINS.gameFinish} coins. Get 5 right first try for ${COINS.gameGoal} more! Once a day.</p>
       <a class="bz-source" href="https://www.cgs.gov.sg/recycleright/know-your-contaminants/" target="_blank" rel="noopener noreferrer">Singapore’s blue bin guide ↗</a>
@@ -993,7 +1050,7 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
     const $ = s => root.querySelector(s);
     const field = $('.bz-field'), card = $('.bz-card'), actions = $('.bz-actions');
     const heading = $('.blitz h2'), tip = $('.bz-tip'), finish = $('.bz-finish');
-    let deck, index, firstTry, missed, answered, pointer;
+    let deck, index, firstTry, missed, answered, pointer, tricky;
     function report() {
       const n = index + Number(answered);
       $('.bz-score').textContent = n + ' / 6 sorted';
@@ -1006,6 +1063,8 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
         [deck[i],deck[j]] = [deck[j],deck[i]];
       }
       index = firstTry = 0;
+      tricky = [];
+      $('.bz-why').innerHTML = '';
       finish.textContent = "";
       finish.hidden = true;
       card.parentElement.hidden = false;
@@ -1028,6 +1087,7 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
       restore();
       const [, ok, fact, hint] = deck[index];
       if (yes !== ok) {
+        if (!missed) tricky.push(deck[index]);
         missed = true;
         const id = {'Clean cereal box': 'cereal', 'Used tissue': 'tissue', 'Old newspaper': 'newspaper', 'Old battery': 'battery', 'Washed milk carton': 'milk'}[deck[index][0]];
         if (id) window.missed([id]);
@@ -1052,6 +1112,8 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
       finish.hidden = false;
       finish.textContent = paid ? "★ +" + paid : "★ 6/6";
       actions.innerHTML = '<button>Play again</button><button>Home</button>';
+      if (tricky.length) $('.bz-why').innerHTML = `<p>Ask ${buddyName()} why:</p>` + tricky.map(([name]) => `<button>${name}</button>`).join('');
+      root.querySelectorAll('.bz-why button').forEach((button, i) => button.onclick = () => askWhy(tricky[i][0], tricky[i][1] ? 'recycle' : tricky[i][0] === 'Old battery' ? 'ewaste' : 'general', tricky[i][2]));
       actions.firstChild.focus({preventScroll:true});
       actions.firstChild.onclick = () => {reset(); actions.firstChild.focus({preventScroll:true})};
       actions.lastChild.onclick = () => go('home');
@@ -1118,7 +1180,7 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
     ['battery', 'Used batteries', 'ewaste', 'Batteries can start fires in bins and trucks.'],
     ['powerbank', 'Power bank', 'ewaste', 'There is a lithium-ion battery inside.'],
     ['bulb', 'Light bulb', 'ewaste', 'Bulbs need special recycling, so they are not blue bin glass.'],
-    ['laptop', 'Old laptop', 'ewaste', 'It must fit the slot of a 3-in-1 e-waste bin. Never leave it beside the bin.'],
+    ['laptop', 'Old laptop', 'ewaste', 'It has a battery that can catch fire. Never leave it beside the bin.'],
     ['tissue', 'Used tissue', 'general', 'Tissue is not recyclable, even when it looks clean.'],
     ['foam', 'Styrofoam box', 'general', 'Styrofoam is not accepted in the blue bin.'],
     ['chips', 'Chip packet', 'general', 'It is plastic and metal stuck together, and very hard to separate.'],
@@ -1562,7 +1624,8 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
     .ar-garden svg{width:44px;height:44px}
     .ar-garden svg:last-child{margin-left:auto;margin-right:var(--gap)}
     .ar-missed{list-style:none;margin:0;padding:0}
-    .ar-missed li{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid #394566}
+    .ar-missed button{min-height:44px;padding:0 16px;border-radius:24px;background:#c4f7f1;color:#0f4a22}
+    .ar-missed li{display:grid;grid-template-columns:48px 1fr auto 74px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid #394566}
     .ar-missed span{background:var(--c);border-radius:30px;padding:5px 12px;font-size:15px}
 
     dialog.ar-screen{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:#1440c4;user-select:none;-webkit-user-select:none}
@@ -1630,6 +1693,10 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
     @media(max-width:480px){
       .ar-tabs{display:grid;grid-template-columns:repeat(3,auto);gap:6px}
       .ar-tabs button{padding:8px 6px;font-size:15px}
+      .ar-missed li{grid-template-columns:48px 1fr auto;row-gap:4px}
+      .ar-missed li svg,.ar-missed button{grid-row:1/3}
+      .ar-missed button{grid-column:3}
+      .ar-missed span{grid-column:2;justify-self:start}
     }
     @media(max-height:520px){
       .ar-corner{width:92px;height:84px}
@@ -1733,9 +1800,13 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
     const coins = gameCoinsText(payGame(game.id, game.name, finished, earned), earned, `${game.goal} ${COINS.gameGoal} more!`);
     panel.innerHTML = `<section class="ar-card" aria-label="${game.name} results"><div class="ar-body">
       <h1 tabindex="-1">${title}</h1><p>${text}</p><p class="ar-note">${coins}</p>
-      ${outcome.mistakes.length ? `<h2>Remember these</h2><ul class="ar-missed">${outcome.mistakes.slice(0, 4).map(item => `<li>${picture(item.id)}<b>${item.name}</b><span style="--c:${binColor(item.bin)}">${binName(item.bin)}</span></li>`).join('')}</ul>` : ''}
+      ${outcome.mistakes.length ? `<h2>Remember these</h2><ul class="ar-missed">${outcome.mistakes.slice(0, 4).map(item => `<li>${picture(item.id)}<b>${item.name}</b><span style="--c:${binColor(item.bin)}">${binName(item.bin)}</span>${item.bin === 'hazard' ? '' : `<button data-why="${item.id}" aria-label="Ask ${buddyName()} why: ${item.name}">Why?</button>`}</li>`).join('')}</ul>${outcome.mistakes.slice(0, 4).some(item => item.bin !== 'hazard') ? `<p>Tap “Why?” to ask ${buddyName()}.</p>` : ''}` : ''}
       <div class="ar-row"><button class="btn">Play again</button><button class="ask">Now do it for real</button></div>
     </div></section>`;
+    panel.querySelectorAll('[data-why]').forEach(button => button.onclick = () => {
+      const item = outcome.mistakes.find(x => x.id === button.dataset.why);
+      askWhy(item.name, item.bin, item.why);
+    });
     const [again, real] = panel.querySelectorAll('.ar-row button');
     again.onclick = () => start(panel, game, fast);
     real.onclick = () => go('missions');
@@ -1787,6 +1858,8 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
       'Ask a grown-up to handle glass. An empty, clean glass food jar or drink bottle can go in the blue bin.', '', '', guide],
     [/\b(plastic bottles?|water bottles?|drink bottles?|drink cans?|soda cans?|deposit|return right|refund|cans)\b|^(can|bottles?)[?!.]*$/i,
       'Check your plastic drink bottle or metal drink can for the 10¢ mark. If marked, empty it, keep its shape and barcode, and use a Return Right machine to get the deposit back. Unmarked? Recycle it clean and empty in the blue bin.', 'Find a point', 'map', deposit],
+    [/\bcartons?\b/i,
+      'Singapore accepts empty, washed drink cartons in the blue bin. Flatten yours first!', '', '', guide],
     [/\b(newspapers?|cardboard|magazines?|office paper|drawing paper|printer paper|paper boxes?)\b|^paper[?!.]*$/i,
       'Clean, dry paper and cardboard can go in the blue bin. Try drawing on both sides before you recycle a sheet.', '', '', guide],
     [/\b(reuse|reduce|less waste|save waste|cut waste|refill)\b/i,
@@ -1798,9 +1871,17 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
   ];
 
 
-  window.buddy = root => {
+  // Opens the chat with a question already asked. A game can pass the answer it already knows.
+  window.askBuddy = (question, answer = '') => go('buddy', {question, answer});
+  // Games: why does this thing go in that bin?
+  window.askWhy = (name, bin, answer) => {
+    const thing = name.toLowerCase(), many = /ies$/.test(thing), one = many ? thing : (/^(?!us)[aeiou]/.test(thing) ? 'an ' : 'a ') + thing;
+    askBuddy(bin === 'recycle' ? `Why can I recycle ${one}?` : bin === 'ewaste' ? `Why ${many ? 'do' : 'does'} ${one} need the e-waste bin?` : `Why can’t I recycle ${one}?`, answer);
+  };
+
+  window.buddy = (root, {question, answer: known} = {}) => {
     root.innerHTML = `<style>
-      .eb-tutor{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;color:white;text-align:left;line-height:1.4}
+      .eb-tutor{display:grid;max-width:860px;margin:0 auto;color:white;text-align:left;line-height:1.4}
       .eb-tutor>section{min-width:0;padding:clamp(18px,3vw,36px);border-radius:30px}
       .eb-tutor h1,.eb-tutor h2,.eb-tutor p{margin:0}
       .eb-tutor h1,.eb-tutor h2{font-size:clamp(35px,5vw,60px);letter-spacing:-.045em;line-height:1.02;font-weight:1000;color:inherit}
@@ -1823,19 +1904,8 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
       .eb-chat form input{min-width:0;flex:1;border:0;background:white;color:#101831;border-radius:17px;cursor:text;padding:12px}
       .eb-chat form button{border-radius:17px;padding:10px 17px;background:#c2ff5a;color:#101831;border:0}
       .eb-chat small{font-size:15px;line-height:1.35;font-weight:700}
-      .eb-test{background:linear-gradient(145deg,#ff9575,#ff749c);color:#171735;display:flex;flex-direction:column;gap:15px}
-      .eb-test .eb-rate{font-size:clamp(55px,7vw,92px);font-weight:1000;letter-spacing:-.065em;line-height:1}
-      .eb-count{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-      .eb-count span{display:grid;place-items:center;aspect-ratio:1;border-radius:28%;font-size:clamp(22px,3vw,34px);background:#baff58;color:#112349;font-weight:1000;transition:background .2s,transform .25s}
-      .eb-count span.eb-wrong{background:#401c46;color:#ffacc1;transform:rotate(-5deg)}
-      .eb-test label{font-size:18px;font-weight:900}
-      .eb-test input{width:100%;margin:0;accent-color:#16214b;display:block}
-      .eb-test .eb-result{background:#fff2eb;border-radius:18px;padding:14px;font-size:18px}
-      .eb-test details{font-weight:750}
-      .eb-test summary{cursor:pointer;font-weight:900;padding:10px 0}
       .eb-tutor :focus-visible{outline:3px solid white;outline-offset:3px;box-shadow:0 0 0 6px #152052}
-      @media(max-width:800px){.eb-tutor{grid-template-columns:1fr}.eb-chat-log{max-height:260px}}
-      @media(prefers-reduced-motion:reduce){.eb-count span{transition:none}}
+      @media(max-width:800px){.eb-chat-log{max-height:260px}}
     </style>
     <div class="eb-tutor">
       <section class="eb-chat" aria-label="Recycling helper">
@@ -1849,28 +1919,13 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
         <form autocomplete="off"><input type="text" maxlength="90" required aria-label="Ask about one item" placeholder="Try “old toys”"><button>Ask ↗</button></form>
         <small>${buddyName()} matches words to tips on this device. Leave names and addresses out. Your chat clears when you leave this page.</small>
       </section>
-      <section class="eb-test" aria-label="Try a sorting experiment">
-        <h2>Can we save more?</h2>
-        <p>In Singapore, about</p>
-        <div class="eb-rate">4 in 10</div>
-        <p>items in recycling bins can’t be recycled. Even a little leftover juice can spoil clean paper.</p>
-        <div class="eb-count" aria-hidden="true">${'<span></span>'.repeat(10)}</div>
-        <label>Imagine your class fixes <output>0 mistakes.</output>
-          <input type="range" min="0" max="4" value="0" aria-label="How many sorting mistakes can your class fix?">
-        </label>
-        <p class="eb-result" role="status"></p>
-        <details><summary>Where did we get 4 in 10?</summary>
-          Singapore’s Clean &amp; Green guide says 40% of items can’t be recycled. That’s 4 out of every 10 on average. Our pretend class swaps each wrong item for a clean recyclable one. Real bins vary.
-          <br><a href="${mistakes}" target="_blank" rel="noopener noreferrer">Read the Singapore guide ↗</a>
-        </details>
-      </section>
     </div>`;
 
     const chat = root.querySelector('.eb-chat-log');
     const input = root.querySelector('.eb-chat input');
-    function ask(question) {
+    function ask(question, known) {
       if (!question) return input.focus();
-      const tip = tips.find(([pattern]) => pattern.test(question));
+      const tip = known ? [null, known] : tips.find(([pattern]) => pattern.test(question));
       const [, answer, action, route, source = mistakes] = tip ||
         [null, 'I’m not sure. Try just one word like “cardboard”, or check the guide with a grown-up before you put it in the blue bin.', '', '', guide];
       const sent = document.createElement('p');
@@ -1903,25 +1958,7 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
     root.querySelectorAll('.eb-chat-options button').forEach(button => {
       button.onclick = () => ask(button.textContent);
     });
-
-    const slider = root.querySelector('.eb-test input');
-    slider.oninput = () => {
-      const fixed = Number(slider.value);
-      root.querySelector('.eb-test output').textContent = fixed + (fixed === 1 ? ' mistake.' : ' mistakes.');
-      root.querySelectorAll('.eb-count span').forEach((square, i) => {
-        const wrong = i >= 6 + fixed;
-        square.classList.toggle('eb-wrong', wrong);
-        square.textContent = wrong ? '×' : '✓';
-      });
-      root.querySelector('.eb-result').textContent = [
-        '6 ready, 4 wrong. Slide to swap a tissue for clean cardboard.',
-        '7 ready, 3 wrong. Swap an old toy for an empty jam jar.',
-        '8 ready, 2 wrong. Swap a greasy box for a dry newspaper.',
-        '9 ready, 1 wrong. Swap a banana peel for a clean tin.',
-        'All 10 ready! Now try checking one item at home.'
-      ][fixed];
-    };
-    slider.oninput();
+    if (question) ask(question, known);
   };
 })();
 
@@ -1998,7 +2035,7 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
       .sg-info a{font-weight:900;color:#b3edff;display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:4px;margin-top:auto}
       .sg-info small{color:#d6e1ff;font-size:.9rem}
       @media(max-width:820px){.sg-wrap{grid-template-columns:1fr}.sg-chart button{font-size:.9rem;padding:3px 9px}.sg-modes button{font-size:.89rem;padding:6px 11px}.sg-finder .sg-modes{gap:6px;margin:14px 0}}
-    </style><section class="sg-finder">
+    </style>${missionTabs('map')}<section class="sg-finder">
       <h1>Find a recycling spot</h1>
       <p>Pick an item, then tap an area of Singapore.</p>
       <div class="sg-modes" role="group" aria-label="Item type">${modes.map(([name])=>`<button type="button">${name}</button>`).join('')}</div>
@@ -2010,7 +2047,6 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
           <div aria-live="polite" aria-atomic="true"></div>
           <small>Go with a grown-up. These are examples. Check the official map before you leave.</small>
           <a target="_blank" rel="noopener noreferrer">Open Recycle.gov.sg ↗</a>
-          <button class="btn" type="button">My missions →</button>
         </div>
       </div>
     </section>`;
@@ -2028,7 +2064,6 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
     };
     types.forEach((b,i)=>b.onclick=()=>{mode=i;paint()});
     regions.forEach((b,i)=>b.onclick=()=>{area=i;paint()});
-    root.querySelector('.sg-info button').onclick=()=>go('missions');
     paint();
   };
 })();
@@ -2053,10 +2088,10 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
     await add('script', {src: 'map/atlas.js'})
   })()
   window.mapView = root => {
-    root.innerHTML = '<p role="status" style="padding:3rem 1rem;text-align:center;font-weight:800">Opening the map…</p>'
-    const waiting = root.firstChild
+    root.innerHTML = missionTabs('map') + '<div><p role="status" style="padding:3rem 1rem;text-align:center;font-weight:800">Opening the map…</p></div>'
+    const box = root.lastElementChild, waiting = box.firstChild
     load().then(() => {
-      if (waiting.isConnected) window.EcoAtlas.mount(root, {still: state.still, go})
+      if (waiting.isConnected) window.EcoAtlas.mount(box, {still: state.still, go})
     }).catch(error => {
       console.warn('Full map unavailable, showing the simple one.', error)
       ready = undefined
@@ -2065,9 +2100,9 @@ function specimen(i){return '<svg aria-hidden="true" viewBox="0 0 120 180" strok
   }
 })();
 </script>
-<script src="mascot.js"></script>
-<script src="coins.js"></script>
-<script src="questions.js"></script>
+<script src="mascot.js?v=4"></script>
+<script src="coins.js?v=4"></script>
+<script src="questions.js?v=4"></script>
 <script>
 // app.js
 const $=q=>document.querySelector(q)
@@ -2098,7 +2133,10 @@ function save(){
  if(!demo)try{localStorage.setItem('eco-v1',JSON.stringify(state))}catch{local=false}
  document.body.classList.toggle('still',state.still)
  document.documentElement.classList.toggle('reduced',state.still)
- $('#stats').innerHTML=`<button aria-label="${Math.min(greenDays(),COINS.greenDays)} of ${COINS.greenDays} green days this week, view missions" onclick="go('missions')"><span style="display:contents;fill:#7ddc3c">${leaf}</span>${Math.min(greenDays(),COINS.greenDays)}/${COINS.greenDays}</button><button aria-label="${state.coins} coins, open My Buddy" onclick="go('rewards')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffbe1b" stroke="#ffeb66" stroke-width="3"/><path fill="#ffec80" d="m12 4 2 5 5 1-4 4 1 5-4-3-4 3 1-5-4-4 5-1Z"/></svg>${state.coins}</button>`
+ drawStats()
+}
+function drawStats(){
+ $('#stats').innerHTML=`<button aria-label="${missionsDone()} of ${weeklyTasks().length} missions done this week, view missions" onclick="go('missions')"><span style="display:contents;fill:#7ddc3c">${leaf}</span>${missionsDone()}/${weeklyTasks().length}</button><button aria-label="${state.coins} coins, open My Buddy" onclick="go('rewards')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffbe1b" stroke="#ffeb66" stroke-width="3"/><path fill="#ffec80" d="m12 4 2 5 5 1-4 4 1 5-4-3-4 3 1-5-4-4 5-1Z"/></svg>${state.coins}</button>`
 }
 let timer
 function earn(id,title,coins){
@@ -2115,30 +2153,32 @@ function toast(text){
 const labels={home:'Home',explore:'Explore',game:'Play',missions:'Missions',map:'Map',rewards:'My Buddy'}
 $('.brand').innerHTML=mascotHead()+'EcoBuddy'
 $('.settings').innerHTML=icon('gear')
-$('nav').innerHTML=Object.entries(labels).map(([k,v])=>`<button data-page="${k}" onclick="go('${k}')">${icon(k)}${v}</button>`).join('')
+// Learn, play, ask, do, rewards. Home is the logo, and the map is a tab inside Missions.
+$('nav').innerHTML=['explore','game','buddy','missions','rewards'].map(k=>`<button data-page="${k}" onclick="go('${k}')">${k==='buddy'?`<span class="face">${mascotFace()}</span>${icon('chat')}Ask`:icon(k)+labels[k]}</button>`).join('')
+function missionTabs(page){return `<div class="twin" role="group" aria-label="Missions and map">${['missions','map'].map(k=>`<button aria-current="${k===page?'page':'false'}" onclick="go('${k}')">${icon(k)}${labels[k]}</button>`).join('')}</div>`}
 function home(root){
- const tasks=dailyTasks()
+ const tasks=weeklyTasks()
  root.innerHTML=`<section class="hero mc-hero">
  <div class="intro"><h1>Small acts.<br><span>Big impact!</span></h1>
  <p>Ready to make Singapore greener?</p>
- <div class="cta"><button class="btn" onclick="go('missions')">Today's missions ${icon('right')}</button>
+ <div class="cta"><button class="btn" onclick="go('missions')">Weekly missions ${icon('right')}</button>
  <button class="ask" onclick="go('buddy')">${icon('chat')} Ask ${buddyName()}</button></div></div>
  ${mascotScene()}
  </section>
  ${questionCard()}
  <div class="sectionTitle"><h2>What’s inside?</h2><button onclick="go('explore')">Explore all ${icon('right')}</button></div>
  <section class="collection">${['Plastic bottle','Drink can','Drink carton','Phone'].map((name,i)=>`<button onclick="go('explore',${i})" style="--tile:${['#7ae4ff','#ff897b','#ffdb63','#bdabff'][i]}"><span>${['Plastic','Metal','Mixed','E-waste'][i]}</span>${specimen(i)}<strong>${name}</strong>${icon('right')}</button>`).join('')}</section>
- <div class="sectionTitle"><h2>Today’s missions</h2>${greenDots()}</div>
- <section class="days">${tasks.map((x,i)=>`<button onclick="go('missions',${i})"><b>${x.kind}</b><strong>${x.title}</strong><span>${state.log.some(r=>r.date===today()&&r.id===x.id)?'✓ Done':x.coins?'+'+x.coins+' coins':'Extra good deed'}</span></button>`).join('')}</section>
+ <div class="sectionTitle"><h2>Weekly missions</h2>${missionDots()}</div>
+ <section class="days">${tasks.map((x,i)=>`<button onclick="go('missions',${i})"><b>${x.kind}</b><strong>${x.title}</strong><span>${x.done?'✓ Done':'+'+x.coins+' coins'}</span></button>`).join('')}</section>
  <div class="more"><button onclick="go('game')">${icon('game')} Play Bin Blitz ${icon('right')}</button><button onclick="go('map')">${icon('map')} Find a recycling point ${icon('right')}</button></div>`
 }
 function settings(){
  const box=$('#info')
  box.innerHTML=`<button class="close" aria-label="Close" onclick="this.closest('dialog').close()">×</button><h2>Family guide</h2>
- <p>Pick an object, pull it apart, then practise in Bin Blitz. Days reset at midnight in Singapore.</p>
+ <p>Pick an object, pull it apart, then practise in Bin Blitz. Questions and games reset at midnight in Singapore. New missions come every Monday.</p>
  <p>Ask Buddy matches keywords offline. The map shows listed recycling places. Places can change, so check with a grown-up before travelling.</p>
  <p>Videos stay on this device and are for a grown-up to review. Coins, rankings and outfits are for play. ${local?'Progress is saved in this browser.':'Storage unavailable. Progress lasts for this visit.'}</p>
- <h3>How coins work</h3><p>Buddy’s questions: ${COINS.question} coins each, ${COINS.questionsPerDay} a day. Games: up to ${COINS.gameFinish+COINS.gameGoal} coins each, once a day. The first mission each day: ${COINS.mission} coins. Missions on ${COINS.greenDays} days, Monday to Sunday: ${COINS.greenBonus} more. Exploring is always free, and coins are never taken away.</p>
+ <h3>How coins work</h3><p>Buddy’s questions: ${COINS.question} coins each, ${COINS.questionsPerDay} a day. Games: up to ${COINS.gameFinish+COINS.gameGoal} coins each, once a day. Missions: ${COINS.mission} coins each. All ${weeklyTasks().length} in one week, Monday to Sunday: ${COINS.weekBonus} more. Exploring is always free, and coins are never taken away.</p>
  <h3>For grown-ups</h3><p>Plan a recycling walk with other families. Share the meeting point privately and keep children’s videos off group chats.</p>
  <label><input type="checkbox" ${state.still?'checked':''} onchange="state.still=this.checked;save()"> Reduce motion</label><button class="reset">Reset progress</button>
  <div class="resetAsk" hidden><p>Clear all coins, rewards and diary entries on this device?</p><button class="btn">Clear everything</button> <button class="ask">Keep them</button></div>`
@@ -2158,8 +2198,9 @@ function remember(method,page,index){
 function go(page,index,back=false){
  if(!Object.hasOwn(views,page))page='home'
  if(!back && location.hash!=='#'+page)remember('pushState',page,index)
- document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.page===page?'page':'false'))
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.page===(page==='map'?'missions':page)?'page':'false'))
  const root=$('main')
+ drawStats() // The missions count starts again every Monday.
  window.EcoAtlas?.unmount()
  root.replaceChildren();root.focus({preventScroll:true});views[page](root,index)
  document.title=(labels[page]||(page==='quiz'?'Buddy’s questions':'Ask '+state.name))+' · EcoBuddy'
@@ -2167,7 +2208,7 @@ function go(page,index,back=false){
 }
 function route(){go(location.hash.slice(1)||'home',history.state?.index,true)}
 window.onpopstate=route
-save();route()
+save();payWeek();route()
 
 </script>
 </body>
