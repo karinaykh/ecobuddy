@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+.next/
+
+# Environment variables
+.env
+.env.*
+
+# macOS / OS
+.DS_Store
+
+# Logs
+*.log
+
+# Blender backups
+*.blend1
+*.blend2
+
+# Python
+__pycache__/
+.venv/
