@@ -31,16 +31,16 @@ sh buddy-ai/start.sh
 
 Without it, Buddy still answers from our own list (over 200 things and 8 common questions). The camera, the microphone and open questions need the AI.
 
-Optional lines in `.env`: `OPENAI_LIVE_VOICE` (`marin`), `OPENAI_LIVE_MODEL` (`gpt-live-1.2`), `OPENAI_TEXT_MODEL` (`gpt-6-luna`), `BUDDY_MAX_VOICE_SESSIONS` (40 per run), `BUDDY_MAX_TEXT_CALLS` (1000), `BUDDY_MAX_PHOTOS` (200), `BUDDY_ORIGINS` (web addresses allowed to use the server).
+Optional lines in `.env`: `OPENAI_LIVE_MODEL` (`gpt-live-1.2`), `OPENAI_TEXT_MODEL` (`gpt-6-luna`), `BUDDY_MAX_VOICE_SESSIONS` (40 per run), `BUDDY_MAX_TEXT_CALLS` (1000), `BUDDY_MAX_PHOTOS` (200), `BUDDY_ORIGINS` (web addresses allowed to use the server).
 
 Live voice costs $0.05 a minute (OpenAI's price, read 22 Dec 2026). It starts only when a child taps the microphone, and closes after 60 quiet seconds or 5 minutes.
 
 ### How read-aloud works
 
-- With sound on and the same server key configured, a tap or typed question can play a built-in recycling answer in Marin's voice. Only the approved reply goes to the [OpenAI audio model](https://developers.openai.com/api/docs/models/gpt-audio-1.5). The server compares its transcript with the displayed text before returning the MP3. A mismatch, timeout or missing connection falls back to an installed English voice when available.
+- With sound on and the same server key configured, a tap or typed question can play a built-in recycling answer in Marin's voice. Only the approved reply goes to the [OpenAI audio model](https://developers.openai.com/api/docs/models/gpt-audio-1.5). The server compares its transcript with the displayed text before returning the MP3. If the transcript differs or voice service is unavailable, the reply remains on screen as text.
 - For open questions, the server can stream a checked, short environmental reply, then the MP3 on a second line of the same response. Read-aloud never accepts free text through the speech endpoint. Open answers are never cached by the app.
-- Help messages, location results and photo replies use an installed device voice when available. A spoken question still uses the separate live microphone session. Turn sound off or leave Ask to stop playback.
-- New clips use paid API calls. A server instance keeps up to 12 public clips in memory and shares simultaneous requests. It allows 3 clip generations at once, 10 per minute and 40 total by default. Change `BUDDY_MAX_SPEECH_CALLS` to set the total, or use 0 for local read-aloud. These limits reset on restart and separate Worker instances have separate limits.
+- The microphone session provides captions only. Every spoken answer uses the same GPT Audio 1.5 model, Marin voice and delivery instructions. The browser never plays speech from another source. Help, location, personal and photo replies stay text-only. Muting or leaving Ask stops playback.
+- New clips use paid API calls. The browser reuses the last 16 public recordings during the page session. A server instance keeps up to 12 public clips in memory and shares simultaneous requests. It allows 3 clip generations at once, 10 per minute and 40 total by default. Change `BUDDY_MAX_SPEECH_CALLS` to set the total, or use 0 to disable new audio generation. These limits reset on restart and separate Worker instances have separate limits.
 
 ## The prompt
 
@@ -53,7 +53,7 @@ It is all in [`prompt.md`](prompt.md), in plain English. Edit it, and the runnin
 3. **Bins can't be changed.** For everything on our list, the bin comes from our files, whatever the AI says.
 4. **Answer check.** Long, personal, rude or link-filled answers are replaced. "I'm not sure" never comes with a bin.
 5. **Safer photos.** The camera sends only what is inside the circle. Selfies and private papers are turned away. People in the background are ignored and never described.
-6. **Voice cut-off.** The voice only reads checked replies. If it names another bin, it is stopped.
+6. **Voice check.** Audio is played only after the model transcript matches the checked reply.
 7. **"I need help"** is always on screen.
 8. **A children's helpline.** Upset messages and "I need help" show Tinkle Friend's number and hours. A child who says they can't trust or tell anyone hears about it straight away, instead of "tell a grown-up you trust". Read on [tinklefriend.sg](https://www.tinklefriend.sg/) on 22 Dec 2026. **Check the number and hours again before children use the app.**
 
@@ -107,7 +107,7 @@ Events never contain the child's words: `ready` · `answered` (`kind`, `itemId`)
 | `engine.js` | the rules, and the check on what the AI wrote |
 | `places.js` | the closest real places, from the map data |
 | `server.mjs` | keeps the key secret and talks to OpenAI |
-| `voice.js` | live voice |
+| `voice.js` | microphone input and captions |
 | `speech.mjs` | server-side read-aloud for built-in and screened environmental answers |
 | `test.html` | the chat by itself, for the team |
 

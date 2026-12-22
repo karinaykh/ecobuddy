@@ -166,3 +166,19 @@ test('an audio stream has a separate eight-second allowance after a slow text re
   await ask('', { k, ai:true, photo:'mock' })
   assert.deepEqual(timeouts, [16_000, 24_000, 26_000])
 })
+
+test('built-in and streamed replies use the exact same speaker, model, and direction', async t => {
+  const { calls, speech, narrate } = fixture(t)
+  const settings = { ...env, OPENAI_LIVE_VOICE: 'other' }
+  const preset = await speech(settings, { text })
+  assert.equal(preset.status, 200)
+  const stream = narrate(settings, question, checked)
+  assert.ok((await stream.text()).includes(btoa(mp3)))
+  const [one, two] = calls.map(({payload}) => ({
+    model: payload.model, voice: payload.audio.voice, direction: payload.messages[0].content,
+  }))
+  assert.deepEqual(one, two)
+  assert.equal(one.model, 'gpt-audio-1.5')
+  assert.equal(one.voice, 'marin')
+  assert.match(one.direction, /one adult narrator/)
+})

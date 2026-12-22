@@ -10,12 +10,11 @@ async function until(fn, what, ms = 9000) { const end = Date.now() + ms; while (
 
 export async function run() {
   const real = { fetch: window.fetch.bind(window), gum: navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices) }
-  const k = await loadFacts(), sent = [], events = [], asked = [], results = [], went = []
+  const k = await loadFacts(), sent = [], speech = [], events = [], asked = [], results = [], went = []
   let far, mic, film, draft = null, down = false
   const began = performance.now()
   const check = (name, ok) => results.push(`${ok ? 'PASS' : 'FAIL'} ${name} (${((performance.now() - began) / 1000).toFixed(1)} s)`)
   const emit = e => far.channel.send(JSON.stringify(e))
-  const says = () => sent.filter(e => e.type === 'session.instructions.append').map(e => e.content.match(/<say>(.*)<\/say>/)[1])
   const env = (answer, more = {}) => ({ topic: 'environment', person: false, privateWords: false, seen: null, itemId: null, bin: null, sure: true, answer, followUps: ['Why is that?', 'What is it made of?', 'What can I do to help?'], ...more })
   const ctx = new AudioContext()
   navigator.mediaDevices.getUserMedia = async want => {
@@ -28,7 +27,10 @@ export async function run() {
   window.fetch = async (url, opt) => {
     const path = new URL(url, location.href).pathname, json = (d, status = 200) => new Response(JSON.stringify(d), { status })
     if (path === '/api/health') return json({ ok: true, ai: true })
-    if (path === '/api/speech') return json({ error: 'mock_speech_offline' }, 503)
+    if (path === '/api/speech') {
+      speech.push(JSON.parse(opt.body).text)
+      return json({ error: 'mock_speech_offline' }, 503)
+    }
     if (path === '/api/ask') { // the pretend AI's draft goes through the same check the real server uses
       const q = JSON.parse(opt.body); asked.push(q); await wait(300)
       return down ? json({ error: 'ai_error' }, 502) : json({ reply: cleanAnswer(draft, k, { photo: Boolean(q.photo) }) })
@@ -101,23 +103,27 @@ export async function run() {
 
     // ---------- voice ----------
     const talk = async text => {
-      const m = says().length, button = $('[data-do=mic]')
+      const m = count(), button = $('[data-do=mic]')
       button.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 1 })); button.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1 }))
       await until(() => button.classList.contains('on') && mic.getAudioTracks()[0].enabled, 'mic on')
       for (const w of text.split(/(?= )/)) emit({ type: 'session.input_transcript.delta', delta: w })
       emit({ type: 'session.delegation.created', delegation: { id: 'item_' + m, target: 'client' } })
-      await until(() => says().length > m, 'spoken reply to ' + text)
-      return says().at(-1)
+      await until(() => count() > m, 'answer to ' + text)
+      return last().textContent
     }
-    check('no microphone or paid voice until the child taps it', !mic && !far)
-    check('voice: a known thing is answered aloud', /milk carton/i.test(await talk('where does my milk carton go')))
+    check('no microphone until the child taps it', !mic && !far)
+    const milk = 'where does my milk carton go'
+    await type(milk)
+    const typed = speech.at(-1), nSpeech = speech.length
+    await talk(milk)
+    check('mic and typing request the same recording', /milk carton/i.test(typed) && speech.length === nSpeech + 1 && speech.at(-1) === typed)
     check('voice: microphone goes off again', mic.getAudioTracks()[0].enabled === false)
-    check('voice: hushes the automatic filler, then answers that request', sent.some(e => e.type === 'session.thinking.append' && e.content === '') && sent.findLast(e => e.type === 'session.instructions.append').delegation_id === 'item_0')
-    const quiet = asked.length; await talk('my name is Tim')
+    check('voice: no instructions to speak over WebRTC', sent.some(e => e.type === 'session.thinking.append') && !sent.some(e => e.type === 'session.instructions.append'))
+    const quiet = asked.length, spoken = speech.length; await talk('my name is Tim')
     check('voice: private words are not shown or sent to the text AI', asked.length === quiet && !/\bTim\b/.test($('.log').textContent) && !$('.bar input').value)
     emit({ type: 'session.output_transcript.delta', delta: 'Put it in the e-waste bin' })
-    await until(() => events.some(e => e.type === 'voiceStopped'), 'voice guard')
-    check('voice: cut off if it names a bin we did not approve', true)
+    await wait(100)
+    check('voice: private answers and remote speech stay silent', speech.length === spoken && !sent.some(e => e.type === 'session.instructions.append'))
     far.channel.close(); far.close(); await wait(300)
     check('voice lost: typing still works', /blue/i.test((await type('paper')).textContent))
 

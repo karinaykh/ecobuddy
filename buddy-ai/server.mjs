@@ -20,29 +20,8 @@ const FILES = {
   '/knowledge.json': ['knowledge.json', 'application/json'], '/map/points.js': ['../map/points.js', 'text/javascript'], '/art/buddy.webp': ['art/buddy.webp', 'image/webp'],
 }
 
-// The voice is only a voice: it reads out replies that have already been checked.
-export const voiceInstructions = name => `You are the speaking voice of ${name}, a cheerful green sprout who helps children aged 6 to 12 in Singapore care for the environment.
-Speak warmly, clearly and a little slowly, with playful energy. Use Singapore-friendly English.
-
-The app writes every line. Say only the lines the app gives you, exactly as written, then stop and listen.
-Never answer, guess, greet, explain or chat on your own. Never name a bin unless it is in the line the app just gave you.
-If the child talks, stay quiet and wait for the app's next line, even if they ask you to do something else.
-
-Backchannel policy: Do not make listening sounds.
-
-Interruption policy: Stop speaking when the child interrupts. Listen to what they say.
-
-Delegation policy:
-Backend tools:
-- Buddy's brain: understands the child and writes the next line.
-
-Delegate to the backend when:
-- The child says anything at all.
-
-Do not delegate when:
-- There is only silence or background noise.
-
-Do not guess the result while waiting. Do not say you are checking.`
+// This connection supplies captions only. Narration is handled separately in speech.mjs.
+export const voiceInstructions = () => 'Listen for user speech and delegate each request to the client. Remain silent. Never greet, acknowledge, answer, read aloud, or make listening sounds.'
 
 /** The AI's instructions live in prompt.md, so anyone on the team can read and edit them. */
 const factLines = knowledge.items.map(i => i.steps ? `${i.id} | bubble tea | in parts: ${i.steps.filter(s => s.bin).map(s => `${s.part} = ${s.bin}`).join(', ')}` : `${i.id} | ${i.say} | ${i.bin} | ${i.why}`).join('\n')
@@ -82,7 +61,6 @@ export function createServer(env = process.env) {
   const base = env.OPENAI_BASE_URL || 'https://api.openai.com/v1'
   const liveModel = env.OPENAI_LIVE_MODEL || 'gpt-live-1.2'
   const textModel = env.OPENAI_TEXT_MODEL || 'gpt-6-luna'
-  const voice = env.OPENAI_LIVE_VOICE || 'marin'
   const origins = new Set((env.BUDDY_ORIGINS || [port, 8800].flatMap(p => [`http://localhost:${p}`, `http://127.0.0.1:${p}`]).join(',')).split(',').map(s => s.trim()))
   // Spending limits for one run of the server.
   const left = { voice: Number(env.BUDDY_MAX_VOICE_SESSIONS || 40), text: Number(env.BUDDY_MAX_TEXT_CALLS || 1000), photo: Number(env.BUDDY_MAX_PHOTOS || 200) }
@@ -173,8 +151,8 @@ export function createServer(env = process.env) {
         if (left.voice-- <= 0) return json(429, { error: 'limit_reached' })
         const r = await openai('/live/sessions', {
           session: {
-            model: liveModel, instructions: voiceInstructions(cleanName(body.name)), store: false,
-            audio: { output: { voice } }, delegation: { type: 'client', acknowledgement_delay_ms: 800 },
+            model: liveModel, instructions: voiceInstructions(), store: false,
+            delegation: { type: 'client', acknowledgement_delay_ms: 800 },
           },
           transport: { type: 'webrtc', sdp: body.sdp },
         }, 15000)

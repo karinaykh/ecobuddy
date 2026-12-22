@@ -81,111 +81,91 @@ function speechRequest({ reply, by, sent, clip }, k) {
   return { text: reply.lines.join(' ') }
 }
 
-function deviceVoice(voices) {
-  const english = voices.filter(v => v.localService && /^en([-_]|$)/i.test(v.lang))
-  const rank = v => {
-    const region = ['en-us', 'en-au', 'en-gb', 'en-sg'].indexOf(v.lang.toLowerCase().replace('_', '-')) + 1
-    const quality = /premium|enhanced|natural|siri/i.test(v.name) ? 10 : /samantha|serena|karen|daniel|moira|zira/i.test(v.name) ? 5 : 0
-    return quality + region + (v.default ? 1 : 0)
-  }
-  return english.sort((a, b) => rank(b) - rank(a))[0]
-}
+// Cache only approved, public scripts. Never persist a child's question or a generated answer.
+const recordings = new Map()
 
-// One reader per open chat. Unlock Web Audio inside the tap, before waiting for the answer.
-function createReader(server, talking) {
-  const synth = window.speechSynthesis
-  synth?.getVoices() // start loading the local voices
+// One speaker for typed, tapped and spoken questions. A missing clip leaves the text visible.
+function createReader(server, talking, unavailable) {
   let context, resumed, active
   function prepare() {
     try {
       const AudioContext = window.AudioContext || window.webkitAudioContext
-      if (!AudioContext) return
+      if (!AudioContext) return false
       context ||= new AudioContext()
       if (context.state !== 'running') resumed = context.resume().catch(() => {})
       return true
-    } catch {} // device read-aloud still works without Web Audio
+    } catch { return false }
   }
   function stop() {
     const job = active
     if (!job) return
     active = null
     clearTimeout(job.timer)
-    job.request?.abort()
-    if (job.ready) synth.removeEventListener?.('voiceschanged', job.ready)
+    job.request.abort()
     if (job.source) {
       job.source.onended = null
       job.source.stop()
       job.source.disconnect()
+      talking(false)
     }
-    if (job.utterance) synth.cancel()
-    if (job.speaking) talking(false)
   }
-  async function read(text, body) {
+  async function read(body) {
     stop()
-    const job = active = {}
-    const start = () => { if (active === job) { job.speaking = true; talking(true) } }
-    const finish = () => {
-      if (active !== job) return
-      job.source?.disconnect()
-      job.source = job.utterance = null
+    if (!body) return
+    if (!context) return unavailable()
+    const job = active = { request: new AbortController() }
+    const { signal } = job.request
+    const failed = () => {
+      if (job !== active) return
       stop()
+      unavailable()
     }
-    const local = () => {
-      if (active !== job || job.request?.signal.aborted) return
-      job.request?.abort()
-      clearTimeout(job.timer)
-      if (!synth || !window.SpeechSynthesisUtterance) return finish()
-      // Never let the browser pick a remote default for a private reply.
-      job.ready = () => {
-        if (active !== job || job.utterance) return
-        const voice = deviceVoice(synth.getVoices())
-        if (!voice) return
-        clearTimeout(job.timer)
-        const u = job.utterance = new SpeechSynthesisUtterance(text)
-        u.voice = voice; u.lang = voice.lang; u.rate = 1; u.pitch = 1
-        u.onstart = start; u.onend = u.onerror = finish
-        try { synth.speak(u) } catch { finish() }
-      }
-      job.timer = setTimeout(finish, 1500)
-      synth.addEventListener?.('voiceschanged', job.ready)
-      job.ready()
-    }
-    if (!body || !context) return local()
-    const { signal } = job.request = new AbortController()
     try {
       if (context.state !== 'running') {
-        job.timer = setTimeout(local, 500)
+        job.timer = setTimeout(failed, 1000)
         await resumed
         if (signal.aborted) return
-        if (context.state !== 'running') return local()
+        if (context.state !== 'running') return failed()
         clearTimeout(job.timer)
       }
-      job.timer = setTimeout(local, 8000)
+      job.timer = setTimeout(failed, 8000)
       let bytes
       if (body.clip) {
-        const clip = await body.clip
-        if (!clip) return local()
-        bytes = clip.slice().buffer // decodeAudioData takes ownership. Preserve the original for replay.
+        bytes = await body.clip
       } else {
-        const response = await fetch(server + '/api/speech', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal,
-        })
-        if (!response.ok || !/^audio\/(wav|mpeg)\b/i.test(response.headers.get('Content-Type'))) return local()
-        bytes = await response.arrayBuffer()
+        bytes = recordings.get(body.text)
+        if (!bytes) {
+          const response = await fetch(server + '/api/speech', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal,
+          })
+          if (!response.ok || !/^audio\/(wav|mpeg)\b/i.test(response.headers.get('Content-Type'))) return failed()
+          bytes = new Uint8Array(await response.arrayBuffer())
+        }
       }
       if (signal.aborted) return
-      const buffer = await context.decodeAudioData(bytes)
-      if (signal.aborted) return // a later question or a timeout can win during decoding
-      if (context.state !== 'running') return local()
+      if (!bytes?.length) return failed()
+      // Decoding detaches its input. Keep the original bytes for exact replay.
+      const buffer = await context.decodeAudioData(bytes.slice().buffer)
+      if (signal.aborted) return
+      if (context.state !== 'running') return failed()
+      if (body.text && !recordings.has(body.text)) {
+        if (recordings.size >= 16) recordings.delete(recordings.keys().next().value)
+        recordings.set(body.text, bytes)
+      }
       clearTimeout(job.timer)
       const source = context.createBufferSource()
       source.buffer = buffer
       source.connect(context.destination)
-      source.onended = finish
+      source.onended = () => {
+        if (job !== active) return
+        active = null
+        source.disconnect()
+        talking(false)
+      }
       source.start()
       job.source = source
-      start()
-    } catch { local() }
+      talking(true)
+    } catch { failed() }
   }
   return { prepare, read, stop, destroy() { stop(); context?.close().catch(() => {}) } }
 }
@@ -204,7 +184,7 @@ export async function mountBuddy(root, { name, ask: firstQuestion, onEvent = () 
     <div class="side"><div class="me"><slot name="me"></slot></div></div>
     <div class="chat"><div class="log" role="log" aria-label="Your chat" tabindex="0"></div><div class="chips" aria-label="Questions to tap"></div>
       <form class="bar" autocomplete="off"><button type="button" class="round" data-do="camera" aria-label="Show it with the camera">${I.camera}</button><input maxlength="200" enterkeyhint="send" aria-label="Your question" placeholder="${inputHint()}"><button type="button" class="round" data-do="mic" aria-label="Talk">${I.mic}</button><button class="round main" aria-label="Send">${I.send}</button></form></div>
-    <div class="tools"><button class="tool" data-do="sound"></button><button class="tool" data-do="help" style="padding:0 16px">I need help</button><small class="voiceNote" hidden>Buddy uses an AI voice.</small></div>
+    <div class="tools"><button class="tool" data-do="sound"></button><button class="tool" data-do="help" style="padding:0 16px">I need help</button><small class="voiceNote" role="status" hidden>Buddy uses an AI voice.</small></div>
     <div class="cam" hidden><p>Hold it up close, inside the circle.</p><div class="view"><video playsinline muted></video></div><div><button data-do="snap">Take picture</button><button data-do="pick">Choose a photo</button><button data-do="nocam">Go back</button></div><input type="file" accept="image/*" hidden></div>
   </section>`
   root.replaceChildren(host)
@@ -232,10 +212,15 @@ export async function mountBuddy(root, { name, ask: firstQuestion, onEvent = () 
     if (dead) return
     if (on && posed !== 'cheer') { clearTimeout(resting); pose('talk') }
     if (!on && posed === 'talk') pose('stand')
+  }, () => {
+    if (!dead) {
+      $('.voiceNote').textContent = 'Audio unavailable.'
+      report('voiceStopped')
+    }
   })
   function hush() {
     reader.stop()
-    if (voice) voice.audio.muted = true
+    $('.voiceNote').textContent = 'Buddy uses an AI voice.'
   }
   function beginTurn() {
     ++turn; spoken = null; hush()
@@ -243,13 +228,12 @@ export async function mountBuddy(root, { name, ask: firstQuestion, onEvent = () 
     log.querySelectorAll('.wait').forEach(d => d.remove())
     return turn
   }
-  function speak(lines, request = null, fromMic = false) {
+  function speak(request = null) {
     if (dead) return
-    spoken = { lines, request, fromMic }
-    if (!sound) return
-    const text = lines.join(' ')
-    if (fromMic && voice && !voice.ended && !voice.closing) return voice.say(text)
-    reader.read(text, ai ? request : null)
+    spoken = request
+    if (!sound || !ai) return
+    $('.voiceNote').textContent = request ? 'Buddy uses an AI voice.' : 'Text only for this reply.'
+    reader.read(request)
   }
   const drawSound = () => { const b = $('[data-do=sound]'); b.innerHTML = sound ? I.sound : I.mute; b.setAttribute('aria-label', sound ? 'Turn sound off' : 'Turn sound on') }
 
@@ -276,7 +260,7 @@ export async function mountBuddy(root, { name, ask: firstQuestion, onEvent = () 
       log.scrollTop = log.scrollHeight - Math.max(log.clientHeight, height + 8)
     })
   }
-  function show(reply, request = null, fromMic = false) {
+  function show(reply, request = null) {
     if (dead) return
     if (reply.kind === 'where') { if (reply.about) last = reply.about; return findPlace(reply.place, reply.town) }
     if (reply.kind === 'upset' && ++sad > 1) reply = unheard() // told us twice: "tell a grown-up" was not enough
@@ -290,7 +274,7 @@ export async function mountBuddy(root, { name, ask: firstQuestion, onEvent = () 
     drawChips([...reply.chips, ...(reply.photo && (reply.card || reply.kind === 'ask') ? ["That's not it"] : [])])
     pose(care ? 'stand' : ['lost', 'blurry', 'person', 'privatePhoto', 'notIt'].includes(reply.kind) ? 'oops' : reply.card ? 'cheer' : reply.kind === 'hello' ? 'hello' : 'talk')
     settle('stand', 2600)
-    speak(reply.lines, request, fromMic)
+    speak(request)
     if (reply.card?.itemId || reply.about) last = reply.card?.itemId || reply.about
     report(isWorry(reply.kind) ? (reply.kind === 'private' || reply.kind === 'trick' ? reply.kind : 'grownup') : 'answered', { kind: reply.kind, ...(reply.card?.itemId ? { itemId: reply.card.itemId } : {}) })
   }
@@ -306,7 +290,7 @@ export async function mountBuddy(root, { name, ask: firstQuestion, onEvent = () 
     const mine = beginTurn()
     looking = place
     bubble('buddy', lines.map(l => `<p>${esc(l)}</p>`).join('') + `<div class="foot"><div class="pick"><select aria-label="Pick a town"><option value="">Pick a town</option>${TOWNS.map(t => `<option>${t[0]}</option>`).join('')}</select></div><button data-do="near">${I.pin}Near me</button><span class="tiny">Your spot stays on this device.</span></div>`).place = place
-    drawChips([]); pose('talk'); settle('stand', 2600); speak(lines)
+    drawChips([]); pose('talk'); settle('stand', 2600); speak()
     return mine
   }
   async function nearMe(place) {
@@ -330,16 +314,16 @@ export async function mountBuddy(root, { name, ask: firstQuestion, onEvent = () 
     const said = bubble('buddy', lines.map(l => `<p>${esc(l)}</p>`).join('') + `<ol class="spots" aria-label="Near ${esc(spot.name)}">${rows}</ol><div class="foot"><button data-do="map">See them on the map${I.right}</button><button data-do="town" class="go2">${me ? 'Near me' : 'Near ' + esc(spot.name)}. Change?</button>${from}</div>`)
     said.place = place
     if (said.offsetHeight > log.clientHeight) log.scrollTop = said.offsetTop - log.offsetTop // start at the top of a long list
-    pose('cheer'); settle('stand', 2600); speak(lines)
+    pose('cheer'); settle('stand', 2600); speak()
     report('places', { cat: place.cat }) // never the town
   }
 
   // ---------- one question in, one answer out ----------
-  async function send(text, photo = null, fromMic = false) {
+  async function send(text, photo = null) {
     text = text.trim(); if (dead || (!text && !photo)) return
     const town = looking && !photo && onlyTown(text)
     if (town) { bubble('child', `<p>${esc(text)}</p>`); return findPlace(looking, town) }
-    const mine = beginTurn(), canRead = ai && !photo && !fromMic && !townIn(text)
+    const mine = beginTurn(), canRead = ai && !photo && !townIn(text)
     const readAloud = canRead && sound && reader.prepare()
     const privately = text && localReply(text, k).reply.kind === 'private'
     drawChips([])
@@ -353,7 +337,7 @@ export async function mountBuddy(root, { name, ask: firstQuestion, onEvent = () 
     const { reply } = answer
     if (!isWorry(reply.kind) && reply.kind !== 'where') talk = [...talk, { who: 'child', text: text || 'What is this?' }, { who: 'buddy', text: reply.lines.join(' ') }].slice(-6)
     const request = canRead && reply.lines.join(' ') !== text ? speechRequest(answer, k) : null
-    show({ ...reply, photo: Boolean(photo) }, request, fromMic)
+    show({ ...reply, photo: Boolean(photo) }, request)
   }
 
   // ---------- camera: one photo of one thing ----------
@@ -395,11 +379,11 @@ export async function mountBuddy(root, { name, ask: firstQuestion, onEvent = () 
   // ---------- voice: starts only when the child taps the microphone ----------
   async function wake() {
     waking = true; mic.disabled = true
-    const v = new LiveVoice({ server, name: me, knowledge: k, hooks: {
-      onHeard: t => { if (micTurn !== turn) return; input.value = ''; t ? send(t, null, true) : show({ kind: 'lost', lines: ["I didn't hear that. Try again!"], chips: starters(k).slice(0, 3) }, null, true) },
-      onCaption: t => { if (micTurn === turn) input.value = t }, onSpeaking: on => { if (sound && !voice?.audio.muted) on ? pose('talk') : posed === 'talk' && pose('stand') },
+    const v = new LiveVoice({ server, hooks: {
+      onHeard: t => { if (micTurn !== turn) return; input.value = ''; t ? send(t) : show({ kind: 'lost', lines: ["I didn't hear that. Try again!"], chips: starters(k).slice(0, 3) }) },
+      onCaption: t => { if (micTurn === turn) input.value = t },
       onListening: on => { mic.classList.toggle('on', on); mic.setAttribute('aria-label', on ? 'Stop' : 'Talk'); input.placeholder = on ? 'Listening…' : inputHint(); if (on) { clearTimeout(resting); pose('listen') } },
-      onGuard: () => report('voiceStopped'), onEnd: () => { voice = null; mic.classList.remove('on'); input.placeholder = inputHint() },
+      onEnd: () => { if (voice !== v) return; voice = null; mic.classList.remove('on'); mic.setAttribute('aria-label','Talk'); input.placeholder = inputHint() },
     } })
     try { await v.start(); if (dead) return v.close(); voice = v } catch (e) { console.warn('Buddy voice did not start:', e.name) } finally { waking = false; mic.disabled = false }
   }
@@ -408,6 +392,7 @@ export async function mountBuddy(root, { name, ask: firstQuestion, onEvent = () 
     if (waking) return
     if (voice?.listening) { downAt = 0; return voice.stop() }
     micTurn = beginTurn()
+    if (ai && sound) reader.prepare() // unlock playback inside the mic gesture
     downAt = Date.now()
     if (!voice && ai) { pose('listen'); await wake() }
     if (dead || micTurn !== turn) return
@@ -441,7 +426,7 @@ export async function mountBuddy(root, { name, ask: firstQuestion, onEvent = () 
         sound = !sound; drawSound()
         if (!sound) return hush()
         if (ai) reader.prepare()
-        if (spoken) speak(spoken.lines, spoken.request, spoken.fromMic)
+        if (spoken) speak(spoken)
     }
   })
   dom.addEventListener('change', e => { if (e.target.matches('.pick select') && e.target.value) findPlace(e.target.closest('.msg').place, e.target.value) })

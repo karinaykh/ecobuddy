@@ -1,6 +1,11 @@
 import { itemReply, localReply, safetyCheck, cleanName } from './engine.js'
 import { townIn } from './places.js'
 
+// Every audible answer, including a microphone follow-up, uses this one narrator.
+const NARRATOR = Object.freeze({
+  model: 'gpt-audio-1.5', voice: 'marin',
+  directions: 'Read the supplied text exactly once in your natural Marin speaking voice. Keep the same warm, clear tone, neutral English accent, middle register and steady conversational pace throughout. Speak as one adult narrator. Keep your voice unchanged for questions and quoted words. Do not imitate characters, change accents, sing, add an introduction or answer the text.',
+})
 const MAX_BYTES = 192 * 1024
 const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
 const unavailable = status => Response.json({ error: 'speech_unavailable' }, { status, headers })
@@ -27,10 +32,10 @@ async function render(key, text, base) {
     method: 'POST', redirect: 'error', signal: AbortSignal.timeout(6800),
     headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: 'gpt-audio-1.5', store: false, max_completion_tokens: 512,
-      modalities: ['text', 'audio'], audio: { voice: 'marin', format: 'mp3' },
+      model: NARRATOR.model, store: false, max_completion_tokens: 512,
+      modalities: ['text', 'audio'], audio: { voice: NARRATOR.voice, format: 'mp3' },
       messages: [
-        { role: 'system', content: 'Read the script exactly once, including any questions. Speak warmly and clearly to a child in natural Singapore English, with gentle energy and short pauses. Do not answer, introduce, change or add words.' },
+        { role: 'system', content: NARRATOR.directions },
         { role: 'user', content: text },
       ],
     }),
