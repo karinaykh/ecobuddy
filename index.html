@@ -34,9 +34,12 @@ nav [aria-current=page]{background:var(--green);color:#101831}
 #stats{justify-self:end;white-space:nowrap}
 #stats button{background:#222e50;padding:0 10px;border-radius:24px;gap:5px;justify-content:center;font-size:16px}
 #stats svg{width:21px;flex:none}
-#stats .shop{background:#ffcf63;color:var(--navy);padding:4px 13px 4px 4px;gap:8px}
-#stats .shop[aria-current=page]{background:var(--green)}
-.wallet{display:flex;align-items:center;gap:5px;padding:0 9px;height:36px;border-radius:24px;background:var(--navy);color:white}
+#stats .shop{padding:0;background:transparent;gap:9px}
+.wallet,.storefront{display:flex;align-items:center;justify-content:center;height:44px;border-radius:24px;background:#222e50}
+.wallet{gap:5px;padding:0 12px}
+.storefront{width:44px}
+#stats .storefront svg{width:23px;height:23px}
+#stats .shop[aria-current=page] .storefront{background:var(--green);color:var(--navy)}
 .family-guide{display:block;margin:18px auto 0;color:#c3d0ee;font-size:15px;text-decoration:underline;text-underline-offset:4px}
 .hero{border-radius:36px;position:relative;background:radial-gradient(ellipse at 76% 40%,#359ffe,transparent 55%),linear-gradient(120deg,#2541db,#1160ff 62%,#248dfc);overflow:hidden;isolation:isolate}
 .hero:before{content:"";position:absolute;inset:0;background:radial-gradient(#c7eeff 1.3px,transparent 1.7px) 0 0/18px 18px;opacity:.24;mask-image:linear-gradient(115deg,black,transparent 18%,transparent 70%,black);z-index:-1}
@@ -78,10 +81,6 @@ dialog::backdrop{background:#020620b8}
 .reset:not([hidden]){display:block;color:#ffaba8;margin-top:12px}
 #toast:not(:empty){position:fixed;top:15px;left:50%;transform:translateX(-50%);background:var(--green);color:#101831;border-radius:30px;padding:14px 20px;z-index:50;pointer-events:none}
 @media(hover:hover){button:not(:disabled):hover{transform:translateY(-3px)}.collection button:hover img{transform:rotate(-6deg) scale(1.08)}nav button:hover:not([aria-current=page]){background:#26365b}}
-@media(min-width:931px) and (max-width:1250px){
- #stats{gap:5px}#stats button{font-size:15px;padding:0 8px}#stats .shop{gap:6px;padding-right:10px}
- #stats .shop .ic{display:none}
-}
 @media(max-width:1150px){nav button{min-width:44px;flex-direction:column;font-size:14px;gap:3px;padding:6px 8px;border-radius:16px}.brand{font-size:26px}.cta button{font-size:17px;padding:12px 16px}.collection,.days{gap:12px}}
 @media(max-width:930px){
 body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}#top{display:flex;min-height:78px;gap:8px}#stats{margin-left:auto}
@@ -103,19 +102,18 @@ nav:has(:is([data-page=buddy],[data-page=missions],[data-page=map])[aria-current
 @media(max-width:480px){
  #top{gap:5px}
  #top .brand .mascot{width:33px;height:30px}
- #stats{gap:5px}
- #stats button{padding:0 7px;font-size:14px}
+ #stats,#stats .shop{gap:5px}
+ #stats button{padding:0 7px;font-size:15px}
  #stats svg{width:18px}
- #stats .shop{gap:6px;padding-right:9px}
- #stats .shop .ic{display:none}
- .wallet{gap:3px;padding:0 6px}
+ .wallet{gap:4px;padding:0 8px}
 }
 @media(max-width:370px){
  #top .brand{font-size:18px;gap:2px}
- #top .brand .mascot{width:27px}
- #stats button{font-size:13px;padding:0 5px;gap:3px}
- #stats .shop{padding:4px 7px 4px 4px;gap:4px}
+ #top .brand .mascot{width:26px}
+ #stats,#stats .shop{gap:4px}
+ #stats button{font-size:14px;padding:0 5px;gap:3px}
  #stats svg{width:16px}
+ .wallet{gap:3px;padding:0 6px}
 }
 @media(max-width:340px){#top .brand .mascot{display:none}}
 .still *, .still *::before,.still *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
@@ -1900,7 +1898,7 @@ const icons={
  game:'M8 6h8q4 0 5 6l1 6q-1 5-7-1H9q-6 6-7 1l1-6q1-6 5-6M6 12h4m-2-2v4m7-1h.2m2-3h.2',
  missions:'M8 5H5v16h14V5h-3M9 3h6v4H9ZM8 13l3 3 5-5',
  map:'M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
- rewards:'M3 9h18v4H3ZM5 13v8h14v-8M12 9v12m0-12q-10-1-6-6 4-2 6 6 2-8 6-6 4 5-6 6',
+ shop:'M4 4h16l2 6a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0L4 4ZM4 13v8h16v-8M10 21v-5h4v5',
  right:'M4 12h16m-7-7 7 7-7 7',chat:'M3 11a9 8 0 1 1 6 8l-6 2 2-5Q3 14 3 11ZM8 11h.1m4 0h.1m4 0h.1',
 }
 function icon(k){return `<svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[k]}"/></svg>`}
@@ -1924,7 +1922,7 @@ function save(){
 }
 let currentPage = 'home'
 function drawStats(){
- $('#stats').innerHTML=`<button aria-label="${missionsDone()} of ${weeklyTasks().length} missions done this week, view missions" onclick="go('missions')"><span style="display:contents;fill:#7ddc3c">${leaf}</span>${missionsDone()}/${weeklyTasks().length}</button><button class="shop" data-page="rewards" aria-current="${currentPage==='rewards'?'page':'false'}" aria-label="My Buddy shop, ${state.coins} coins" onclick="go('rewards')"><span class="wallet"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffbe1b" stroke="#ffeb66" stroke-width="3"/><path fill="#ffec80" d="m12 4 2 5 5 1-4 4 1 5-4-3-4 3 1-5-4-4 5-1Z"/></svg>${state.coins}</span>${icon('rewards')}My Buddy</button>`
+ $('#stats').innerHTML=`<button aria-label="${missionsDone()} of ${weeklyTasks().length} missions done this week, view missions" onclick="go('missions')"><span style="display:contents;fill:#7ddc3c">${leaf}</span>${missionsDone()}/${weeklyTasks().length}</button><button class="shop" data-page="rewards" title="My Buddy shop" aria-current="${currentPage==='rewards'?'page':'false'}" aria-label="My Buddy shop, ${state.coins} coins" onclick="go('rewards')"><span class="wallet"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffbe1b" stroke="#ffeb66" stroke-width="3"/><path fill="#ffec80" d="m12 4 2 5 5 1-4 4 1 5-4-3-4 3 1-5-4-4 5-1Z"/></svg>${state.coins}</span><span class="storefront">${icon('shop')}</span></button>`
 }
 let timer
 function earn(id,title,coins){
