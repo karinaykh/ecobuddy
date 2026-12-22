@@ -5,14 +5,12 @@ window.COINS = {
   questionsPerDay: 3,
   gameFinish: 5,       // each game, once a day
   gameGoal: 5,         // extra for reaching the game's goal, once a day
-  mission: 20,         // the first mission each day. More missions are extra good deeds
-  greenDays: 3,        // days with a mission, Monday to Sunday
-  greenBonus: 20       // once a week
+  mission: 30,         // each of the week's three missions
+  weekBonus: 30        // extra for doing all three, once a week
 }
 // Explore and Ask Buddy never pay, so children can wander and ask freely. Nothing ever takes coins away.
 
 ;(() => {
-  const isMission = row => row.id.startsWith('mission-')
   const rowToday = id => state.log.find(row => row.id === id && row.date === today())
 
   // Tops a game up to what the child has reached today, so playing again never pays twice.
@@ -27,24 +25,19 @@ window.COINS = {
   }
   window.gameCoinsText = (more, goal, tip) => (more ? 'You earned ' + more + ' coins! ' : goal ? 'You have today’s coins. Now play for fun!' : '') + (goal ? '' : tip)
 
-  // What a mission is worth right now.
-  window.missionCoins = id => {
-    const row = rowToday(id)
-    if (row) return row.coins
-    return state.log.some(r => isMission(r) && r.coins && r.date === today()) ? 0 : COINS.mission
-  }
-
-  function monday() {
+  // Missions are weekly, Monday to Sunday in Singapore. A mission done on any day counts for the whole week.
+  window.weekStart = () => {
     const now = Date.parse(today())
     return new Date(now - (new Date(now).getUTCDay() + 6) % 7 * 86400000).toISOString().slice(0, 10)
   }
-  window.greenDays = () => new Set(state.log.filter(row => isMission(row) && row.date >= monday()).map(row => row.date)).size
-  window.greenDots = () => `<span class="green" role="img" aria-label="${Math.min(greenDays(), COINS.greenDays)} of ${COINS.greenDays} green days this week">${Array.from({length: COINS.greenDays}, (_, i) => `<i class="${i < greenDays() ? 'on' : ''}">${leaf}</i>`).join('')}</span>`
-  // Call after a mission. Returns the bonus if the child just reached it.
-  window.payGreenDays = () => {
-    if (greenDays() < COINS.greenDays || state.log.some(row => row.id === 'green-week' && row.date >= monday())) return 0
-    earn('green-week', COINS.greenDays + ' green days this week!', COINS.greenBonus)
-    return COINS.greenBonus
+  window.rowThisWeek = id => state.log.find(row => row.id === id && row.date >= weekStart())
+  window.missionsDone = () => weeklyTasks().filter(task => task.done).length
+  window.missionDots = () => `<span class="green" role="img" aria-label="${missionsDone()} of ${weeklyTasks().length} missions done this week">${weeklyTasks().map((_, i) => `<i class="${i < missionsDone() ? 'on' : ''}">${leaf}</i>`).join('')}</span>`
+  // Call after a mission. Returns the bonus if the child just finished the week.
+  window.payWeek = () => {
+    if (missionsDone() < weeklyTasks().length || rowThisWeek('week-done')) return 0
+    earn('week-done', 'All missions done this week!', COINS.weekBonus)
+    return COINS.weekBonus
   }
 
   // Games tell Buddy what the child mixed up. He asks about it from the next day.

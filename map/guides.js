@@ -670,7 +670,7 @@ window.ECO_GUIDES={
   {
    "word": "pizza box",
    "also": [
-    "greasy box"
+    "greasy box", "oily pizza box", "dirty pizza box"
    ],
    "cat": null,
    "alt": [],
@@ -866,14 +866,11 @@ window.ECO_GUIDES={
   },
   {
    "word": "broken toy",
-   "also": [
-    "spoilt toy"
-   ],
+   "also": ["spoilt toy", "broken battery toy", "broken electric toy"],
    "cat": null,
-   "alt": [
-    "ewaste"
-   ],
-   "tip": "Try fixing it. Battery toys go to e-waste. Others: general waste."
+   "advice": true,
+   "alt": [],
+   "tip": "Ask a grown-up to help fix it. Does it use batteries or a plug? Check the guide below."
   },
   {
    "word": "soft toy",
@@ -1117,10 +1114,8 @@ window.ECO_GUIDES={
     "button cell"
    ],
    "cat": "ewaste",
-   "alt": [
-    "lights"
-   ],
-   "tip": "Grown-up job. Never the blue bin or general waste."
+   "alt": [],
+   "tip": "Give it to a grown-up. They can tape the ends. Tap Near me to find a battery bin."
   },
   {
    "word": "leaking battery",
@@ -1244,14 +1239,11 @@ window.ECO_GUIDES={
   },
   {
    "word": "broken bulb",
-   "also": [
-    "broken light"
-   ],
+   "also": ["broken light", "broken light bulb", "shattered bulb", "cracked bulb", "broken LED bulb"],
    "cat": null,
-   "alt": [
-    "lights"
-   ],
-   "tip": "Do not touch. Call a grown-up right away."
+   "advice": true,
+   "alt": [],
+   "tip": "Do not touch it. Get a grown-up right away."
   },
   {
    "word": "desk lamp",

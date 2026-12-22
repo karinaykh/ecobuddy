@@ -190,6 +190,12 @@
   const owns = item => !item.price || state.owned.includes(item.id)
 
   // ---------- Put Buddy together ----------
+  function headPart(view, p, on='') {
+    const s = SHAPES[view]
+    const [lx,ly,la,lb,lr] = s.headLight, x = s.stem
+    return `<g transform="rotate(${p.lean||0} ${s.mid+30} 690)"><g class="mc-head">${leaves(view)}<path d="${s.head}" fill="${SH}"/><g clip-path="url(#mcH${view})"><ellipse cx="${lx}" cy="${ly}" rx="${la}" ry="${lb}" fill="${G}" transform="rotate(${lr} ${lx} ${ly})"/><path d="${s.rim}" fill="none" stroke="${HI}" stroke-width="13" stroke-linecap="round"/><g fill="#f8ffdc"><ellipse cx="${s.spot[0]}" cy="${s.spot[1]}" rx="25" ry="13" transform="rotate(-18 ${s.spot.join(' ')})"/><ellipse cx="${s.spot[0]+27}" cy="${s.spot[1]-9}" rx="14" ry="9"/></g></g>
+      <path d="${s.head}" fill="none" stroke="${O}" stroke-width="15"/><path d="M${x-22} 351Q${x} 360 ${x+22} 353L${x+17} 324H${x-9}Z" fill="#99d911"/>${face(view, p)}${on}</g></g>`
+  }
   function parts(pose, want, wear) {
     const p = POSES[pose] || POSES.hello
     const flip = want === 'right' || want === 'side-right', view = want === 'right' ? 'left' : want === 'side-right' ? 'side' : SHAPES[want] ? want : 'left'
@@ -220,9 +226,7 @@
       }
     }
     const body = `<g class="mc-body"><path d="${s.body}" fill="${SH}"/><g clip-path="url(#mcB${view})"><path d="${s.bodyLight}" fill="${G}"/><path d="M140 640H650V700Q${s.mid} 796 140 700Z" fill="#a3d64e" opacity=".75"/><path d="${s.bodyRim}" fill="none" stroke="${HI}" stroke-width="10" stroke-linecap="round"/></g><path d="${s.body}" fill="none" stroke="${O}" stroke-width="15" stroke-linejoin="round"/></g>`
-    const [lx,ly,la,lb,lr] = s.headLight, x = s.stem
-    const head = `<g transform="rotate(${p.lean||0} ${s.mid+30} 690)"><g class="mc-head">${leaves(view)}<path d="${s.head}" fill="${SH}"/><g clip-path="url(#mcH${view})"><ellipse cx="${lx}" cy="${ly}" rx="${la}" ry="${lb}" fill="${G}" transform="rotate(${lr} ${lx} ${ly})"/><path d="${s.rim}" fill="none" stroke="${HI}" stroke-width="13" stroke-linecap="round"/><g fill="#f8ffdc"><ellipse cx="${s.spot[0]}" cy="${s.spot[1]}" rx="25" ry="13" transform="rotate(-18 ${s.spot.join(' ')})"/><ellipse cx="${s.spot[0]+27}" cy="${s.spot[1]-9}" rx="14" ry="9"/></g></g>
-      <path d="${s.head}" fill="none" stroke="${O}" stroke-width="15"/><path d="M${x-22} 351Q${x} 360 ${x+22} 353L${x+17} 324H${x-9}Z" fill="#99d911"/>${face(view, p)}${layer('on')}</g></g>`
+    const head = headPart(view, p, layer('on'))
     const all = `<ellipse class="mc-shadow" cx="${side?372:s.mid}" cy="1062" rx="${side?175:250}" ry="24" fill="#1d5c1f" opacity=".28"/><g class="mc-all">${layer('behind')}${behind}${body}${layer('shoes')}${side?middle:''}${layer('under')}${side?'':middle}${head}${layer('over')}${top}</g>`
     return `${whole('sky')}${flip ? mirror(all) : all}${whole('pal')}${p.extra||''}`
   }
@@ -234,6 +238,8 @@
     if (bounce && !calm()) svg.animate([{transform:'scale(1.05,.94)'},{transform:'scale(.98,1.03)',offset:.45},{transform:'none'}],{duration:320,easing:'ease-out'})
   }
   window.mascotHead = () => mascot({view:'right', pose:'stand', wear:{neck:'scarf'}}).replace('0 0 930 1110','-100 24 870 700').replace('class="mascot','class="mc-crop mascot')
+  // Just his head, smiling at you. For small buttons.
+  window.mascotFace = () => `<svg class="${attrs('hello','front')}" viewBox="120 60 560 652" aria-hidden="true">${headPart('front', POSES.hello)}</svg>`
   window.buddyName = () => (state.name || 'EcoBuddy').replace(/[&<>"']/g, c => '&#'+c.charCodeAt(0)+';')
 
   // ---------- Home scene (Marina Bay garden) ----------
@@ -249,7 +255,7 @@
     <g fill="none" stroke="#4fafc2"><circle cx="1376" cy="282" r="52" stroke-width="7"/><circle cx="1376" cy="282" r="42" stroke-width="2.500"/><path d="M1376 230V334M1324 282H1428M1339 245l74 74M1413 245l-74 74" stroke-width="2"/><path d="M1376 282l-24 66M1376 282l24 66" stroke-width="5"/></g>
     <g fill="#fff" stroke="#6cbccb" stroke-width="3" stroke-linejoin="round"><path d="M1160 350Q1112 348 1106 306Q1140 312 1160 350ZM1160 350Q1210 348 1216 306Q1180 312 1160 350ZM1160 350Q1126 326 1134 294Q1158 312 1160 350ZM1160 350Q1194 326 1188 294Q1164 312 1160 350Z"/><path d="M1160 352Q1138 326 1160 300Q1182 326 1160 352Z"/><path d="M1134 350h52v10h-52Z"/></g>
     ${puff([[1060,352,16],[1084,356,14],[1108,360,10]],'#7ccf55','#3f9e45',3)}${puff([[1236,360,10],[1256,354,12],[1280,356,13],[1304,350,14],[1330,354,13]],'#ff9db4','#e0708d',3)}${puff([[1356,352,17],[1384,346,20],[1414,348,20]],'#7ccf55','#3f9e45',3)}
-    <path d="M960 366H1430V384H960Z" fill="#bfe8a5"/><path d="M960 376H1430V500H960Z" fill="#a5ebf4"/><path d="M1090 398h70M1190 394h60M1290 404h90M1150 420h110M1300 428h60M1060 418h50" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+    <path d="M762 366H1430V384H762Z" fill="#bfe8a5"/><path d="M762 376H1430V510H762Z" fill="#a5ebf4"/><path d="M1090 398h70M1190 394h60M1290 404h90M1150 420h110M1300 428h60M1060 418h50M880 396h64M960 414h70M900 440h52M1000 392h40" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
     ${puff([[1086,446,30],[1124,428,32],[1164,440,30],[1204,452,30],[1238,470,24],[1110,476,34],[1160,482,34]],'#7bd04a','#2f8a35')}${sprig([[1096,440,-20],[1136,426,10],[1190,448,30],[1120,470,-40],[1170,470,0]])}
     ${puff([[640,488,34],[676,452,36],[716,410,38],[762,390,38],[806,420,40],[746,446,50],[704,486,44],[790,480,50]],'#7bd04a','#2f8a35')}${sprig([[660,460,-20],[704,416,10],[752,398,30],[730,452,-30],[772,440,20],[690,490,0],[640,492,-30]])}
     <path d="M0 549Q300 556 540 522Q760 480 1000 488Q1250 482 1430 500V573H0Z" fill="url(#mcGrass)"/><path d="M0 551l8-14 6 12 9-18 6 18 10-12 4 12M84 552l6-12 7 12 8-16 5 16M220 550l7-14 7 14 8-20 7 19 9-12 4 12M384 543l7-14 7 12 9-18 5 16M520 527l7-18 9 14 9-20 7 16 10-10" fill="#8fd63f" stroke="#5fb436" stroke-width="3" stroke-linejoin="round"/>
@@ -257,7 +263,7 @@
     ${daisy(735,462,1)}${daisy(678,492,.7)}${daisy(690,532,1.1)}${daisy(1160,456,.8)}${daisy(1112,530,1)}${daisy(1190,498,1.4)}
     ${frond(1430,470,150,-128,'#7ccb3a')}${frond(1420,520,190,-158,'#8fd63f')}${frond(1400,566,170,-176,'#6cbf38')}${frond(1430,590,200,-150,'#a2df4a')}
     <g class="mc-branch"><path d="M1190-10Q1300 40 1440 116" fill="none" stroke="#6b3d14" stroke-width="30"/><path d="M1190-10Q1300 40 1440 116" fill="none" stroke="#a9692c" stroke-width="19"/><path d="M1310 48Q1330 10 1320-10" fill="none" stroke="#8a5220" stroke-width="13"/>${[[1210,2,70,172],[1200,0,74,128],[1236,14,72,100],[1262,28,84,118],[1296,46,80,82],[1330,60,76,60],[1240,0,66,20],[1380,86,74,96],[1410,100,70,130],[1330,16,80,20],[1390,60,70,-20]].map(([x,y,l,a],i)=>frond(x,y,l,a,i%2?'#8fd63f':'#6cbf38')).join('')}</g>
-    <g transform="translate(772 196) rotate(16)"><g class="mc-fly" stroke="#5a2a0a" stroke-width="5" stroke-linejoin="round"><path d="M0 0C-8-40-44-56-46-22C-46-4-22 6 0 4ZM0 4C-24 4-40 14-32 28C-20 38-4 22 0 8Z" fill="#ff9226"/><path d="M4 0C10-38 34-46 34-18C34 0 18 6 4 4Z" fill="#ffb03a"/><path d="M-30-22q8-6 14 4M-20 18l10-6" stroke="#ffe27a" fill="none"/></g><path d="M2-6 6 26" stroke="#5a2a0a" stroke-width="9" stroke-linecap="round"/><path d="M2-8Q8-24 20-26M2-8Q0-24 8-32" fill="none" stroke="#5a2a0a" stroke-width="3"/></g></svg>`
+    <g transform="translate(772 196) rotate(16)"><g class="mc-fly" stroke="#5a2a0a" stroke-width="5" stroke-linejoin="round"><path d="M0 0C-8-40-44-56-46-22C-46-4-22 6 0 4ZM0 4C-24 4-40 14-32 28C-20 38-4 22 0 8Z" fill="#ff9226"/><path d="M4 0C12-40 43-53 45-22C45-4 24 6 4 4ZM4 4C26 4 40 14 32 27C21 37 7 22 4 8Z" fill="#ffb03a"/><path d="M-30-22q8-6 14 4M-20 18l10-6M32-22q-8-6-13 4M22 18l-10-6" stroke="#ffe27a" fill="none"/></g><path d="M2-6 6 26" stroke="#5a2a0a" stroke-width="9" stroke-linecap="round"/><path d="M1-8Q0-24-8-34M3-8Q5-24 13-34" fill="none" stroke="#5a2a0a" stroke-width="3"/></g></svg>`
 
   const pencil = '<svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="m4 20 1-5L16 4l4 4L9 19ZM14 6l4 4"/></svg>'
   const tag = () => `<button class="mc-tag" aria-label="Change ${buddyName()}’s name" onclick="nameBuddy()">${buddyName()} ${pencil}</button>`
@@ -267,7 +273,7 @@
   window.mascotScene = () => {
     const enter = !arrived && !calm() && !document.hidden; arrived = true
     if (enter) setTimeout(arrive, 2900)
-    return `<div class="mc-scene">${scene()}<button class="mc-me${enter?' mc-enter':''}" aria-label="${buddyName()}. Open My Buddy" onclick="go('rewards')">${mascot(enter ? {view:'side', pose:'walk'} : {})}</button>${tag()}</div>`
+    return `<div class="mc-scene">${scene()}<button class="mc-me${enter?' mc-enter':''}" aria-label="${buddyName()}. Open My Buddy" onclick="go('rewards')">${mascot(enter ? {view:'side', pose:'walk'} : {})}</button></div>`
   }
   const arrive = () => { const me = document.querySelector('.mc-enter'); if (me) { me.classList.remove('mc-enter'); setPose(me.firstElementChild, {view:'left', pose:'hello'}) } }
   document.addEventListener('animationend', e => { if (e.animationName === 'mcenter') arrive() })
@@ -466,7 +472,7 @@
     .mc-scene{position:absolute;inset:auto 0 0;aspect-ratio:1430/573}.mc-bg{position:absolute;left:0;top:0;width:100%;height:100%}
     .mc-me{position:absolute;left:53.2%;top:1.75%;width:28.9%;height:86%;border-radius:40%}
     button.mc-me:hover,button.mc-me:active,button.mb-me:hover,button.mb-me:active{transform:none}
-    .mc-tag{position:absolute;left:65.5%;bottom:1.5%;min-height:44px;translate:-50% 0;background:#fff;color:#0f4a22;border:3px solid #0f4a22;border-radius:30px;padding:0 16px;display:flex;align-items:center;gap:8px;font:700 19px Fredoka,Nunito,sans-serif;white-space:nowrap}
+    .mc-tag{position:absolute;left:50%;bottom:82px;min-height:44px;translate:-50% 0;background:#fff;color:#0f4a22;border:3px solid #0f4a22;border-radius:30px;padding:0 16px;display:flex;align-items:center;gap:8px;font:700 19px Fredoka,Nunito,sans-serif;white-space:nowrap}
     .mc-tag .ic{width:18px;height:18px}
     .mc-name{display:grid;gap:14px;text-align:center}.mc-name p{margin:0}
     .mc-name input{background:#fff;color:#101831;border:0;border-radius:18px;padding:14px;font:700 26px Fredoka,Nunito,sans-serif;text-align:center;width:100%}
@@ -477,7 +483,6 @@
     .mb-stage{position:relative;height:min(560px,68vh,44vw);border-radius:32px;overflow:hidden;background:radial-gradient(ellipse 90% 46% at 50% 104%,#8fd43c 98%,transparent),linear-gradient(#a9ecff,#d9fff6)}
     .mb-me{position:absolute;top:28px;bottom:150px;left:50%;aspect-ratio:930/1110;translate:-50% 0}
     .mb-turn{position:absolute;top:44%;left:14px;width:56px;height:56px;border-radius:50%;background:#fff;color:#0f4a22;display:grid;place-items:center;border:3px solid #0f4a22}.mb-turn+.mb-turn{left:auto;right:14px}.mb-turn+.mb-turn .ic{transform:scaleX(-1)}.mb-turn .ic{width:28px;height:28px}
-    .mb-stage .mc-tag{left:50%;bottom:82px}
     .mb-bar{position:absolute;inset:auto 0 0;min-height:72px;display:flex;align-items:center;justify-content:center;text-align:center;gap:12px;color:#0f4a22;padding:8px 12px;font-size:20px}
     .mb-bar:has(button){background:#fff}.mb-bar .btn{background:#0f4a22;color:#fff;min-height:48px;padding:8px 20px;white-space:nowrap}.mb-no{color:#0f4a22;text-decoration:underline;font-size:16px;white-space:nowrap}
     .mb-moves{display:flex;gap:8px;margin-top:12px}.mb-moves button{flex:1;background:#26345d;border-radius:18px;font:700 17px Fredoka,Nunito,sans-serif;min-height:48px}.mb-moves [aria-pressed=true]{background:#bbff55;color:#101831}
@@ -490,12 +495,12 @@
     .mb-shop .is-on{border-color:#bbff55;box-shadow:0 0 0 3px #101831 inset}.mb-shop .is-try{border-color:#fff}
     .mb-board{background:#1b284d;border-radius:26px;padding:22px;margin-top:22px}.mb-board p{margin:8px 0;color:#d6dfff}
     .mb-board ol{list-style:none;display:grid;gap:4px;padding:0;margin:0}.mb-board li{padding:10px 12px;display:grid;grid-template-columns:auto 1fr auto;gap:12px}.mb-you{background:#bbff55;color:#101831;border-radius:16px}
-    @media(max-width:930px){.mc-hero h1{font-size:7vw}.mc-tag{font-size:16px}
-      .mb-layout{grid-template-columns:1fr;gap:16px}.mb-side{background:var(--navy);padding-bottom:10px;border-radius:0 0 26px 26px;top:0}.mb-stage{height:min(360px,40vh)}.mb-stage .mc-tag{bottom:62px;min-height:44px}.mb-bar{min-height:58px;font-size:18px}.mb-me{top:20px;bottom:114px}.mb-moves{gap:6px;margin-top:8px}.mb-moves button{font-size:15px;min-height:44px}}
+    @media(max-width:930px){.mc-hero h1{font-size:7vw}
+      .mb-layout{grid-template-columns:1fr;gap:16px}.mb-side{background:var(--navy);padding-bottom:10px;border-radius:0 0 26px 26px;top:0}.mb-stage{height:min(360px,40vh)}.mc-tag{bottom:62px;font-size:16px}.mb-bar{min-height:58px;font-size:18px}.mb-me{top:20px;bottom:114px}.mb-moves{gap:6px;margin-top:8px}.mb-moves button{font-size:15px;min-height:44px}}
     @media(max-width:680px){
       .hero.mc-hero{aspect-ratio:auto}.mc-hero .intro{padding:23px 10px 82vw}.mc-hero h1{font-size:clamp(46px,12.8vw,68px)}
       .mc-hero .cta{margin-top:14px;flex-wrap:wrap}.mc-scene{aspect-ratio:800/573;inset:auto -13% 0}.mc-bg{width:178.75%;left:-70%}.mc-branch{display:none}
-      .mc-me{left:25.1%;width:51.6%}.mc-tag{left:50%}
+      .mc-me{left:25.1%;width:51.6%}
       .brand .mascot{width:42px;height:34px}.mb-shop strong{font-size:17px}.mb-spot{gap:12px}.mb-tabs{gap:6px}.mb-tabs button{font-size:15px;border-radius:16px}.mb-tabs svg{height:30px}}
   </style>`)
 })()
