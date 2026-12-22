@@ -45,7 +45,8 @@
   }
 
   /* ---------- Words: a small forgiving search ---------- */
-  const SMALL = new Set('a an the my our some old used broken empty dirty clean new of for and to i have got'.split(' '))
+  const SMALL = new Set('a an the my our some old used empty clean new of for and to i have got is are'.split(' '))
+  const CONDITION = new Set('broken spoilt shattered dirty greasy oily leaking swollen damaged cracked'.split(' '))
   const stem = w => w.length < 4 ? w : w.replace(/ies$/, 'y').replace(/(ch|sh|x|ss|z)es$/, '$1').replace(/([^s])s$/, '$1')
   const norm = s => String(s).toLowerCase().normalize('NFKD').replace(/[^a-z0-9 ]+/g, ' ').trim().split(/\s+/).map(stem).join(' ')
   function typos(a, b) {   // edit distance with swapped neighbours counted once
@@ -77,10 +78,22 @@
     const kept = q.split(' ').filter(w => !SMALL.has(w)).join(' ')
     if (kept) q = kept
     if (!q) return []
+    // A partial word match must never turn a broken bulb into a working one,
+    // or suggest a broken toy for an unrelated damaged item.
+    const parts = q.split(' '), conditions = parts.filter(w => CONDITION.has(w))
+    const match = word => {
+      const t = norm(word)
+      if (conditions.length) {
+        const words = t.split(' ')
+        if (!conditions.every(w => words.includes(w))) return 0
+        if (!words.some(w => !CONDITION.has(w) && parts.includes(w))) return 0
+      }
+      return score(q, t)
+    }
     const all = (window.ECO_GUIDES?.items || []).concat(ORDER.map(id => ({ word: cat(id).label, also: [], cat: id, alt: [], whole: true })))
     return all.map(item => {
-      const syn = (item.also || []).map(w => [score(q, norm(w)) * .98, w]).sort((a, b) => b[0] - a[0])[0] || [0]
-      const own = score(q, norm(item.word))
+      const syn = (item.also || []).map(w => [match(w) * .98, w]).sort((a, b) => b[0] - a[0])[0] || [0]
+      const own = match(item.word)
       return { item, s: Math.max(own, syn[0]), via: syn[0] > own ? syn[1] : '' }
     }).filter(r => r.s > 0).sort((a, b) => b.s - a.s).slice(0, 6)
   }
@@ -110,6 +123,10 @@
       const key = a.join('|')
       if (!memo.has(key)) memo.set(key, a.some(v => { const t = ` ${norm(v)} `; return words.some(w => t.includes(` ${w} `) || ` ${w} `.includes(t)) }))
       return memo.get(key)
+    }
+    // Only list bins explicitly accepting the selected battery or bulb.
+    if (['batteries', 'leaking battery', 'light bulb'].includes(item.word)) {
+      return { list: all.filter(i => D.pts[i][7]?.a?.some(v => norm(v) === (item.word === 'light bulb' ? 'bulb' : 'battery'))), sure: true }
     }
     const list = all.filter(i => { const a = D.pts[i][7]?.a; return !a?.length || fits(a) })
     if (memo.size < 2 && ![...memo.values()].some(Boolean)) return { list: all, sure: true }
@@ -204,7 +221,7 @@
           <p class="at-say" role="status"></p>
         </section>
       </div>
-      <section class="at-buddy">${ic('two')}<p><strong>Go with a grown-up.</strong> Pick a place together, and let them handle batteries, glass and heavy things.</p><button type="button" class="at-done">${ic('tick')}I recycled it!</button></section>
+      <section class="at-buddy">${ic('two')}<p><strong>Go with a grown-up.</strong> Pick a place together, and let them handle batteries, glass and heavy things.</p><button type="button" class="at-done">${ic('tick')}My diary</button></section>
       <section class="at-serve" hidden></section>
       <section class="at-foot">
         <p><strong>Places can change.</strong> Bins move and shops close, so check with a grown-up before a long trip.${D.src.generated ? ` This map was made on ${nice(String(D.src.generated).slice(0, 10))}.` : ''}</p>
@@ -692,8 +709,8 @@
           </div>
           ${src ? `<p class="at-src">From: ${web(src.url) ? `<a href="${web(src.url)}" target="_blank" rel="noopener">${esc(src.name)}</a>` : esc(src.name)}${src.date ? `, ${nice(src.date)}` : ''}. Places can change, so check first.</p>` : ''}
         </div>
-        <div class="at-go"><p>${ic('two')}Go with a grown-up. Opens Google Maps.</p>
-          <div>${link(`https://www.google.com/maps/dir/?api=1&amp;destination=${where}&amp;travelmode=walking`, 'walk', 'Take me there', 'at-main-btn')}<button type="button" class="at-btn at-done">${ic('tick')}<span>I recycled it!</span></button></div></div>
+        <div class="at-go"><p>${ic('two')}Go with a grown-up. Check the start in Google Maps.</p>
+          <div>${link(`https://www.google.com/maps/dir/?api=1&amp;destination=${where}&amp;travelmode=walking`, 'walk', 'Take me there', 'at-main-btn')}<button type="button" class="at-btn at-done">${ic('tick')}<span>My diary</span></button></div></div>
       </div>`)
       if (!stage.hidden) { const [a, b] = spot(i); const near = Math.max(s, T ? 7000 : 5000); flyTo(a, b - 34 / near, near) }
     }
@@ -707,6 +724,10 @@
     const townPick = id => `<label for="${id}">Pick your town</label><select id="${id}" class="at-town"><option value="">Choose a town</option>${TOWNS.map(t => t[0]).sort().map(t => `<option${me?.name === t ? ' selected' : ''}>${t}</option>`).join('')}</select>`
     // What to say when a choice has no pins: the rubbish bin, an official finder, or a grown-up.
     function help(head, end) {
+      if (item?.unknown) return `${head}We don’t know this one yet${end}<p>Try another word or tap a picture.</p>`
+      if (item?.word === 'broken bulb') return `${head}Stay away from the pieces${end}<p>Let a grown-up handle them.</p>`
+      if (item?.word === 'broken toy') return `${head}Does it use power?${end}<p>Yes? Ask a grown-up to find a bin for electric toys. If it has no power parts and cannot be fixed, it goes in the rubbish bin.</p>${link('https://alba-ewaste.sg/types-e-waste/', 'out', 'Electric toy guide', 'at-main-btn')}`
+
       const v = finder(picked), bin = item && !item.cat
       const [title, text] = bin ? ['No recycling spot for this one', 'It goes in the rubbish bin at home.']
         : v ? [picked === 'return' ? 'Find a machine near you' : 'No walk-in place yet', v.how]
@@ -746,7 +767,11 @@
       me = { lat, lng, name, guess, x: (lng - WEST) / LNG, y: (NORTH - lat) / LAT * H }
       if (listBox.hidden) closest(); else { shut(true); freshList(); listBox.querySelector('h2').focus({ preventScroll: true }); say('The list now starts near ' + (name === 'you' ? 'you' : name) + '.') }
     }
-    function byDistance(o, n) { return Array.from(list, i => [i, (D.x[i] - o.x) ** 2 + (D.y[i] * H - o.y) ** 2]).sort((a, b) => a[1] - b[1]).slice(0, n).map(a => a[0]) }
+    function byDistance(o, n) {
+      // The artwork stretches the island. Use the displayed distance for a known origin.
+      const distance = me && o === me ? metres : i => (D.x[i] - o.x) ** 2 + (D.y[i] * H - o.y) ** 2
+      return Array.from(list, i => [i, distance(i)]).sort((a, b) => a[1] - b[1]).slice(0, n).map(a => a[0])
+    }
     function closest() {
       if (!list.length) return noPlace()
       const top = byDistance(me, 5)
@@ -755,7 +780,7 @@
         <h2 id="at-side-title" tabindex="-1">${top.length} closest</h2>
         <p>For: ${esc(pickText())}.${me.guess ? ' ' + me.guess : ''}</p>
         <ol class="at-rows">${top.map(row).join('')}</ol>
-        <p class="at-safe">Distances are straight lines. Walking times are a guess.</p>
+        <p class="at-safe">Distances are straight lines. Walking times are a guess. In Google Maps, check where your walk starts.</p>
         <button type="button" class="at-btn" data-do="ask">Change my spot</button></div></div>`)
       if (!stage.hidden) fit(top, 650, me); else draw()
     }
@@ -775,7 +800,7 @@
       if (listBox.hidden) return
       if (!list.length) { listBox.innerHTML = `<div class="at-help">${help('<h2 tabindex="-1">', '</h2>')}</div>`; return }
       const c = me || { x: (W / 2 - ox) / s || .5, y: (HH / 2 - oy) / s || H / 2 }, ids = byDistance(c, many)
-      listBox.innerHTML = `<div class="at-from"><h2 tabindex="-1">${places(list.length)}</h2><p>${me ? `Closest to ${esc(me.name)} first.` : 'Pick your town to see the closest places first.'}</p><div>${townPick('at-town2')}</div></div>
+      listBox.innerHTML = `<div class="at-from"><h2 tabindex="-1">${places(list.length)}</h2><p>${me ? `Closest to ${esc(me.name)} first. ${me.guess || ''}` : 'Pick your town to see the closest places first.'}</p><div>${townPick('at-town2')}</div></div>
         <ol class="at-rows">${ids.map(row).join('')}</ol>${list.length > many ? `<button type="button" class="at-btn" data-do="more">Show 20 more</button>` : ''}`
     }
     function showList(yes) {
@@ -788,24 +813,28 @@
     /* ----- Choosing a thing ----- */
     function pick(id, it = null, first = false) {
       picked = id || null; item = it
-      const bin = it && !it.cat
+      const bin = !!it && !it.cat
+      $('.at-buddy .at-done').hidden = bin
       const r = bin ? { list: [], sure: true } : choose(D, picked, it)
       list = r.list; sure = r.sure
       const key = (picked || '') + '/' + (it && !it.whole ? it.word : '')
       levels = D.trees.get(key + H)
       if (!levels) { levels = cluster(D, list, H); if (D.trees.size > 14) D.trees.delete(D.trees.keys().next().value); D.trees.set(key + H, levels) }
-      level = -1; morph = null; hover = -1
+      level = -1; morph = null; hover = -1; shown.length = 0; aim = -1
       for (const b of el.querySelectorAll('.at-pick [data-cat]')) b.setAttribute('aria-pressed', String(!bin && b.dataset.cat === (picked || '')))
       const c = picked && cat(picked), alts = it ? (it.alt || []).filter(a => BASIC[a] && a !== picked) : [], serves = serve()
-      $('.at-now').innerHTML = `${c ? `<i style="--c:${c.color}">${catIcon(picked)}</i>` : ''}<div><h2 tabindex="-1">${bin ? `${esc(cap(it.word))}: general waste` : esc(it && !it.whole ? cap(it.word) : c ? c.label : 'All recycling places')}</h2>
+      $('.at-now').innerHTML = `${c ? `<i style="--c:${c.color}">${catIcon(picked)}</i>` : ''}<div><h2 tabindex="-1">${bin ? esc(cap(it.word)) + (it.unknown || it.advice ? '' : ': general waste') : esc(it && !it.whole ? cap(it.word) : c ? c.label : 'All recycling places')}</h2>
         <p>${bin ? '' : `<b>${it && !it.whole ? esc(c.label) + ', ' : ''}${list.length ? places(list.length) : cap(finder(picked) ? 'find one online' : 'no walk-in place yet')}.</b> `}${esc(it?.tip || c?.say || 'Tap a bubble to zoom in. Tap a pin to open it.')}${sure ? '' : ' Not every place takes this one, so check its card first.'}</p>
         ${alts.length ? `<div class="at-alts"><span>Or try</span>${alts.map(a => `<button type="button" data-alt="${a}" style="--c:${cat(a).color}">${esc(cat(a).label)}</button>`).join('')}</div>` : ''}${picked && serves && list.length && list.length < 10 ? `<div class="at-alts"><span>Or</span><button type="button" data-do="serves" style="--c:${c.color}">Get it collected</button></div>` : ''}</div>`
+      $('.at-near').hidden = bin
+      $('.at-view').hidden = bin
+      canvas.tabIndex = bin ? -1 : 0
       const none = $('.at-none')
       none.hidden = list.length > 0
       none.innerHTML = list.length ? '' : help('<strong>', '</strong>')
       if (first) return
       many = 20
-      if (mode === 'near' && me) closest()
+      if (!bin && mode === 'near' && me) closest()
       else { shut(true); if (!stage.hidden) me && list.length ? fit(byDistance(me, 5), 650, me) : fit(list, 650) }
       freshList()
       if (document.activeElement === document.body) $('.at-now h2').focus({ preventScroll: true })   // the thing just pressed has gone
@@ -836,16 +865,25 @@
       found = findItems(text); mark = found.length ? 0 : -1
       hits.innerHTML = found.length ? found.map((f, i) => {
         const c = f.item.cat && cat(f.item.cat)
-        return `<li role="option" id="at-hit${i}" data-i="${i}" aria-selected="${i === mark}"><i style="--c:${c ? c.color : '#d6deef'}">${c ? catIcon(f.item.cat) : ic('x')}</i><span><b>${esc(cap(f.item.word))}</b><small>${f.item.whole ? 'Show all of these' : c ? esc(c.label) : 'General waste'}${f.via ? `, also called ${esc(f.via)}` : ''}</small></span></li>`
+        return `<li role="option" id="at-hit${i}" data-i="${i}" aria-selected="${i === mark}"><i style="--c:${c ? c.color : '#d6deef'}">${c ? catIcon(f.item.cat) : ic('x')}</i><span><b>${esc(cap(f.item.word))}</b><small>${f.item.whole ? 'Show all of these' : c ? esc(c.label) : f.item.advice ? 'Get a grown-up' : 'General waste'}${f.via ? `, also called ${esc(f.via)}` : ''}</small></span></li>`
       }).join('') : '<li class="at-nohit" role="option" aria-disabled="true" aria-selected="false">We do not know that one yet. Try another word, or tap a picture.</li>'
       drop(true)
       if (mark >= 0) input.setAttribute('aria-activedescendant', 'at-hit0'); else input.removeAttribute('aria-activedescendant')
     }
     function take(i) { const f = found[i]; if (!f) return; input.value = cap(f.item.word); $('.at-clear').hidden = false; drop(false); input.blur(); pick(f.item.cat, f.item) }
+    const unknown = () => pick(null, { word: 'Unknown item', cat: null, unknown: true, tip: 'Ask a grown-up before you put it in a bin.' })
     on(input, 'input', lookup); on(input, 'focus', () => { if (input.value) { input.select(); lookup() } }); on(input, 'blur', () => drop(false))
     on(input, 'keydown', e => {
       if (e.key === 'Escape') { if (!hits.hidden) { e.stopPropagation(); drop(false) } return }
-      if (e.key === 'Enter') { e.preventDefault(); if (hits.hidden) lookup(); return take(mark) }
+      if (e.key === 'Enter' && !e.isComposing) {
+        e.preventDefault()
+        if (hits.hidden) lookup()
+        if (mark >= 0) return take(mark)
+        if (!input.value.trim()) return
+        drop(false)
+        input.blur()
+        return unknown()
+      }
       if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' || !found.length) return
       e.preventDefault()
       if (hits.hidden) return lookup()
@@ -865,9 +903,10 @@
       if (!b) return
       if (b.matches('.at-pick [data-cat]')) { wipe(); return pick(b.dataset.cat === picked ? null : b.dataset.cat) }
       if (b.dataset.alt) { const t = item; return pick(b.dataset.alt, t && { ...t, cat: b.dataset.alt, alt: [t.cat, ...t.alt].filter(a => a !== b.dataset.alt), tip: '' }) }
+      if (b.matches('.at-near, .at-view') && input.value.trim() && !found.length && !item?.unknown) return unknown()
       if (b.matches('.at-near')) return me ? closest() : nearMe()
       if (b.matches('.at-view')) return showList(listBox.hidden)
-      if (b.matches('.at-done')) return go('missions')
+      if (b.matches('.at-done')) return go('missions', 'diary')
       if (b.dataset.p) return place(+b.dataset.p, side.contains(b) ? backTo : null)
       const act = { shut: () => shut(), back: () => { const f = trail; trail = null; f?.() }, gps, ask: () => nearMe(), more: () => { const was = many; many += 20; freshList(); listBox.querySelectorAll('.at-rows button')[was]?.focus({ preventScroll: true }) }, serves: () => { const h = $('.at-serve h2'); h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'start', behavior: isStill() ? 'auto' : 'smooth' }) }, serve: () => { allServe = true; serve(); $('.at-serve').querySelectorAll('a')[0]?.focus({ preventScroll: true }) } }[b.dataset.do]
       if (act) act()

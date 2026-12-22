@@ -16,9 +16,10 @@ A kid-friendly map of places in Singapore to recycle, donate and repair. Plain s
 
 ## How the app loads it
 
-`index.html` loads these files only when a child opens the Map page: `atlas.css`, `points.js`, `guides.js` and `island.js`, then `services.js`, then `atlas.js`.
+`index.html` loads these files only when a child opens the Map page: `atlas.css`, `points.js`, `guides.js` and `island.js`, then `services.js` and `atlas.js` together.
 
 - If `island.js` fails, the pins still show without the picture.
+- If `services.js` fails, only the collection list is missing.
 - If any other file fails, the app shows the old simple map and tries again next time.
 
 ## Rebuild the points
